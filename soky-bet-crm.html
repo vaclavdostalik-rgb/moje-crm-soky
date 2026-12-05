@@ -530,6 +530,7 @@
     <button class="btn" onclick="openBackupModal()">📂 Obnovit</button>
     <button class="btn" onclick="crmThemeMenu()">🎨 Barvy</button>
     <button class="btn" onclick="linkMenu()">🔗 Propojení</button>
+    <button class="btn" onclick="openMailList()">📧 E-maily</button>
   </div>
 </header>
 
@@ -10599,6 +10600,60 @@ window.linkImport=()=>{const i=document.createElement('input');i.type='file';i.a
   await persistContacts();await persistCustomerMeta();ov.remove();renderAll();showToast('Načteno z druhého CRM.');};
  $('lk-no').onclick=()=>ov.remove();$('lk-new').onclick=()=>run(false);$('lk-all').onclick=()=>{if(confirm('Opravdu přepsat změněné kontakty a zákazníky?'))run(true);};};i.click();};
 window.linkMenu=()=>{const ov=modal(`<h3 style="margin:0">🔗 Propojení s druhým CRM</h3><div class="meta-line">Sdílejí se jen kontakty a zákazníci, a jen když to sám spustíš.</div><button type="button" class="btn btn-primary" id="lk-out">📤 Poslat kontakty a zákazníky do druhého CRM (uloží soubor)</button><button type="button" class="btn" id="lk-in">📥 Načíst kontakty a zákazníky z druhého CRM (vybrat soubor)</button><div style="text-align:right"><button type="button" class="btn" id="lk-x">Zavřít</button></div>`);$('lk-x').onclick=()=>ov.remove();$('lk-out').onclick=()=>{ov.remove();linkExport();};$('lk-in').onclick=()=>{ov.remove();linkImport();};};
+
+// --- e-maily (iCloud Mail): vložení, automatické přiřazení k projektu / zákazníkovi / kontaktu, kód [SB-…]
+let emails=[];dbGet('emails').then(v=>{emails=Array.isArray(v)?v:[];}).catch(()=>{});
+const persistEmails=()=>dbSet('emails',emails);
+const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const mailRe=/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+const pCode=p=>'[SB-'+(p.nabidka||p.id)+']';
+function parseMail(t){const g=re=>{const x=re.exec(t);return x?x[1].trim():'';},m={from:g(/^(?:Od|From)\s*:\s*(.+)$/im),subject:g(/^(?:Předmět|Subject|Věc)\s*:\s*(.+)$/im),body:t};
+ if(m.from||m.subject)m.body=t.replace(/^(?:Od|From|Komu|To|Kopie|Cc|Předmět|Subject|Věc|Datum|Date)\s*:.*$/gim,'').trim();return m;}
+window._matchMail=matchMail;
+function matchMail(from,subject,body){const text=nrm(subject+' '+body+' '+from),res=[],raw=subject+' '+body;
+ const add=(kind,id,label,score,zak)=>{const e=res.find(r=>r.kind===kind&&r.id===id);if(e)e.score=Math.max(e.score,score);else res.push({kind,id,label,score,zak});};
+ const tag=/\[SB-([^\]]+)\]/i.exec(raw);
+ projects.forEach(p=>{const lab='📋 '+(p.stavba||p.zakaznik||p.nabidka),nb=nrm(p.nabidka);
+  if(tag&&[p.nabidka,p.id].some(v=>v&&String(v).toLowerCase()===tag[1].toLowerCase()))add('project',p.id,lab,100,p.zakaznik);
+  else{if(nb.length>=5&&text.includes(nb))add('project',p.id,lab+' (nabídka '+p.nabidka+')',80,p.zakaznik);const sv=nrm(p.stavba);if(sv.length>=6&&text.includes(sv))add('project',p.id,lab,40,p.zakaznik);}});
+ const ems=(from.match(mailRe)||[]).map(x=>x.toLowerCase());
+ contacts.forEach(c=>{if(c.email&&ems.includes(String(c.email).toLowerCase())){add('contact',c.id,'👤 '+c.name+(c.org?' ('+c.org+')':''),60,c.org);if(c.org)add('firm',c.org,'🏗 '+c.org,45,c.org);}});
+ new Set([...projects.map(p=>p.zakaznik),...Object.keys(customerMeta),...contacts.map(c=>c.org)].filter(Boolean)).forEach(n=>{const nn=nrm(n);if(nn.length>=4&&text.includes(nn))add('firm',n,'🏗 '+n,30,n);});
+ return res.sort((a,b)=>b.score-a.score).slice(0,6);}
+window.openMailImport=()=>{const ov=modal(`<h3 style="margin:0">📧 Vložit e-mail</h3>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><button type="button" class="btn btn-sm" id="ml-paste">📋 Vložit ze schránky</button><span class="meta-line">V Mailu označ text e-mailu, dej Kopírovat a klepni sem.</span></div>
+ <input id="ml-from" type="text" placeholder="Od (jméno nebo e-mail)"><input id="ml-subj" type="text" placeholder="Předmět"><textarea id="ml-body" rows="8" placeholder="Text e-mailu…"></textarea>
+ <button type="button" class="btn btn-primary" id="ml-find">🔎 Najít přiřazení</button><div id="ml-cands" style="display:flex;flex-direction:column;gap:6px;"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><label class="btn btn-sm" style="cursor:pointer;">📎 Přílohy z e-mailu (volitelně)<input id="ml-files" type="file" multiple style="display:none"></label><select id="ml-type" style="width:auto;min-height:38px;"></select><span id="ml-fn" class="meta-line"></span></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;"><button type="button" class="btn" id="ml-no">Zavřít</button><button type="button" class="btn" id="ml-reply">✉️ Odpovědět s kódem</button><button type="button" class="btn btn-primary" id="ml-save">💾 Uložit e-mail</button></div>`);
+ const src=$('att-type'),ty=$('ml-type');if(src)Array.from(src.options).forEach(o=>ty.add(new Option(o.textContent,o.value)));
+ let cands=[];const sel=()=>{const r=document.querySelector('input[name=mlc]:checked');return r&&r.value!=='-1'?cands[+r.value]:null;};
+ const find=()=>{cands=matchMail($('ml-from').value,$('ml-subj').value,$('ml-body').value);$('ml-cands').innerHTML=cands.length?cands.map((c,i)=>`<label style="display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 10px;"><input type="radio" name="mlc" value="${i}" ${i===0?'checked':''}><span style="flex:1">${esc(c.label)}</span><span class="meta-line">${c.score>=80?'jistě':c.score>=45?'pravděpodobně':'možná'}</span></label>`).join('')+`<label style="display:flex;gap:8px;align-items:center;padding:4px 10px;"><input type="radio" name="mlc" value="-1"> Bez přiřazení (jen uložit)</label>`:'<div class="meta-line">Nic jsem nenašel. E-mail se uloží bez přiřazení.</div>';};
+ $('ml-no').onclick=()=>ov.remove();$('ml-find').onclick=find;
+ $('ml-paste').onclick=async()=>{try{const t=await navigator.clipboard.readText(),m=parseMail(t);$('ml-from').value=m.from;$('ml-subj').value=m.subject;$('ml-body').value=m.body;find();}catch(e){alert('Schránku nejde přečíst, vlož text ručně.');}};
+ $('ml-files').onchange=e=>{$('ml-fn').textContent=Array.from(e.target.files).map(f=>f.name).join(', ');};
+ $('ml-reply').onclick=()=>{const c=sel(),pr=c&&c.kind==='project'?projects.find(x=>x.id===c.id):null,to=($('ml-from').value.match(mailRe)||[''])[0],sj=$('ml-subj').value.replace(/\s*\[SB-[^\]]+\]/g,'').replace(/^(re:\s*)+/i,'');location.href='mailto:'+to+'?subject='+encodeURIComponent('Re: '+sj+(pr?' '+pCode(pr):''));};
+ $('ml-save').onclick=async()=>{const from=$('ml-from').value.trim(),subj=$('ml-subj').value.trim(),body=$('ml-body').value.trim();if(!subj&&!body)return alert('Vlož text nebo předmět e-mailu.');
+  const c=sel(),pr=c&&c.kind==='project'?projects.find(x=>x.id===c.id):null,ct=c&&c.kind==='contact'?contacts.find(x=>x.id===c.id):null,firm=pr?pr.zakaznik:c?(c.kind==='firm'?c.id:c.zak):'';
+  const rec={id:'EM-'+Date.now()+'-'+Math.random().toString(36).slice(2,5),date:todayISO(),from,subject:subj,body,projectId:pr?pr.id:'',firm:firm||'',contactId:ct?ct.id:'',files:[]};
+  for(const f of Array.from($('ml-files').files)){const id='ATT-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);await dbSet('file_'+id,{buffer:await readFileAsArrayBuffer(f),type:f.type||'application/octet-stream',name:f.name});
+   attachments.unshift({id,title:f.name.replace(/\.[^.]+$/,''),type:$('ml-type').value,fileName:f.name,mimeType:f.type||'application/octet-stream',size:f.size,hasFile:true,projectId:rec.projectId,zakaznik:rec.firm,mfgName:'',repCode:'',castka:0,currency:'CZK',fxRateAtImport:getEurToCzkRate(),validUntil:'',note:'Z e-mailu: '+subj,date:todayISO()});rec.files.push(id);}
+  if(rec.files.length)await persistAttachments();
+  const n=new Date(),pre=String(n.getDate()).padStart(2,'0')+String(n.getMonth()+1).padStart(2,'0')+String(n.getFullYear()).slice(-2)+'_VD_ ',txt=pre+'Od: '+from+'\nPředmět: '+subj+(pr?'\nProjekt: '+(pr.stavba||pr.nabidka):'')+'\n'+body.slice(0,1500);
+  const note=(t,k,l)=>entityNotes.unshift({id:'EN-'+Date.now()+'-'+Math.random().toString(36).slice(2,5),entityType:t,entityKey:k,entityLabel:l,noteType:'📧 E-mail',subject:subj,mfgNames:[],text:txt,date:todayISO(),timestamp:Date.now()});
+  if(rec.firm)note('firm',rec.firm,rec.firm);if(ct)note('contact',ct.id,ct.name);if(rec.firm||ct)await persistEntityNotes();
+  emails.unshift(rec);await persistEmails();ov.remove();renderAll();showToast('E-mail uložen'+(pr?' k projektu.':firm?' k zákazníkovi.':'.'));};};
+window.openMailList=()=>{const ov=modal(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h3 style="margin:0">📧 E-maily (${emails.length})</h3><button type="button" class="btn btn-primary" id="el-new">+ Vložit e-mail</button></div><input id="el-q" type="text" placeholder="Hledat (předmět, odesílatel, zákazník, projekt)…"><div id="el-list" style="display:flex;flex-direction:column;gap:7px;"></div><div style="text-align:right"><button type="button" class="btn" id="el-x">Zavřít</button></div>`);
+ const draw=()=>{const q=nrm($('el-q').value),L=emails.filter(e=>!q||nrm([e.subject,e.from,e.firm,e.body,(projects.find(p=>p.id===e.projectId)||{}).stavba].join(' ')).includes(q));
+  $('el-list').innerHTML=L.length?L.map(e=>{const pr=projects.find(p=>p.id===e.projectId);return `<div style="background:#fff;border:1px solid var(--border);border-radius:9px;padding:9px 11px;"><div style="font-weight:700">${esc(e.subject||'(bez předmětu)')}</div><div class="meta-line">${fmtDate(e.date)} • ${esc(e.from||'')} ${e.firm?'• 🏗 '+esc(e.firm):''}</div><div style="white-space:pre-wrap;font-size:13px;margin:4px 0;">${esc((e.body||'').slice(0,220))}</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${pr?`<button type="button" class="btn btn-sm" onclick="document.getElementById('el-x').click();openProjectModal('${esc(pr.id)}')">📋 ${esc(pr.stavba||pr.nabidka||'projekt')}</button>`:''}<button type="button" class="btn btn-sm btn-danger" onclick="delEmail('${esc(e.id)}')">🗑</button></div></div>`;}).join(''):'<div class="meta-line">Zatím žádné e-maily.</div>';};
+ window._elDraw=draw;draw();$('el-q').oninput=draw;$('el-x').onclick=()=>ov.remove();$('el-new').onclick=()=>{ov.remove();openMailImport();};};
+window.delEmail=async id=>{if(!confirm('Smazat tento e-mail z CRM? (Poznámky u zákazníka zůstanou.)'))return;emails=emails.filter(e=>e.id!==id);await persistEmails();if(window._elDraw)window._elDraw();};
+// e-maily v detailu projektu + kód do předmětu
+function projMailBox(id){const pr=projects.find(x=>x.id===id),anchor=$('projCompareOffersBtn');if(!pr||!anchor)return;const host=anchor.closest('.box');if(!host)return;let b=$('proj-mail-box');
+ if(!b){b=document.createElement('div');b.id='proj-mail-box';b.className='box';b.style.cssText='border-color:#bfdbfe;';host.insertAdjacentElement('afterend',b);}
+ const L=emails.filter(e=>e.projectId===id);
+ b.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><h3 style="margin:0;">📧 E-maily k projektu (${L.length})</h3><span style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" onclick="location.href='mailto:?subject='+encodeURIComponent('${esc(pCode(pr))}')">✉️ Nový e-mail s kódem ${esc(pCode(pr))}</button><button type="button" class="btn btn-sm btn-primary" onclick="openMailImport()">+ Vložit e-mail</button></span></div>`+(L.length?L.map(e=>`<div style="padding:6px 0;border-top:1px solid var(--border);"><b>${esc(e.subject||'(bez předmětu)')}</b><div class="meta-line">${fmtDate(e.date)} • ${esc(e.from||'')}</div></div>`).join(''):'<div class="meta-line">Zatím žádné e-maily. Kód projektu do předmětu zajistí automatické přiřazení odpovědí.</div>');}
+const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_op.apply(this,arguments);try{projMailBox(id);}catch(e){}return r;};
 })();
 
 // Soky-bet: bez výrobců
