@@ -622,7 +622,7 @@
     </div>
 
 
-    <div class="box" style="margin-bottom:14px;"><div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;"><h3 style="margin:0;">🌤 Počasí</h3><button type="button" class="btn btn-sm" onclick="wxHere()">📍 Kde jsem</button><input id="wx-city" type="text" placeholder="Nebo město, kam jedu…" style="flex:1; min-width:160px; min-height:38px;" onkeydown="if(event.key==='Enter')wxSearch()"><button type="button" class="btn btn-sm btn-primary" onclick="wxSearch()">Hledat</button></div><div id="wx-body" class="meta-line" style="margin-top:8px; font-size:14px;">Vyber lokaci.</div></div>
+    <div class="box" style="margin-bottom:14px;"><div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;"><h3 style="margin:0;">🌤 Počasí</h3><button type="button" class="btn btn-sm" onclick="wxHere()">📍 Kde jsem</button><input id="wx-city" type="text" list="wx-list" autocomplete="off" placeholder="Nebo město, kam jedu…" style="flex:1; min-width:160px; min-height:38px;" oninput="wxSuggest(this.value)" onkeydown="if(event.key==='Enter')wxSearch()"><datalist id="wx-list"></datalist><button type="button" class="btn btn-sm btn-primary" onclick="wxSearch()">Hledat</button></div><div id="wx-body" class="meta-line" style="margin-top:8px; font-size:14px;">Vyber lokaci.</div></div>
 
     <!-- FULL WEEK (MONDAY - SUNDAY) + QUICK CALENDAR NOTE (iCloud / Prodoma) -->
     <div class="box" style="border-color:#99f6e4; background:var(--teal-bg); margin-bottom:14px;">
@@ -6469,22 +6469,22 @@ function renderToday() {
 
   // KPI cards
   kpiEl.innerHTML = `
-    <div class="kpi-card">
+    <div class="kpi-card" style="cursor:pointer;" onclick="kpiJump('todayMeetingsList')">
       <div class="kpi-label">🤝 Schůzky (dnes / 7 d.)</div>
       <div class="kpi-val" style="color:var(--teal);">${todayTomorrowMtgs} <span style="font-size:13px; color:var(--muted); font-weight:600;">/ ${nearMeetings.length} týden</span></div>
       <div class="kpi-sub">Naplánovaná jednání</div>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card" style="cursor:pointer;" onclick="kpiJump('todayFollowupsList')">
       <div class="kpi-label">📅 Termíny projektů</div>
       <div class="kpi-val" style="color:${overdueFollowups ? 'var(--danger)' : 'var(--primary)'};">${overdueFollowups} <span style="font-size:13px; color:var(--muted); font-weight:600;">/ ${nearFollowups.length} týden</span></div>
       <div class="kpi-sub">${overdueFollowups ? 'K vyřízení dnes / po termínu' : 'Vše v termínu'}</div>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card" style="cursor:pointer;" onclick="kpiJump('todayExpiringList')">
       <div class="kpi-label">⏰ Končící nabídky</div>
       <div class="kpi-val" style="color:${expiringAtts.length ? 'var(--warning)' : 'var(--success)'};">${expiringAtts.length}</div>
       <div class="kpi-sub">Do 7 dnů nebo po platnosti</div>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card" style="cursor:pointer;" onclick="kpiJump('unifiedTodoList')">
       <div class="kpi-label">✅ Otevřené úkoly</div>
       <div class="kpi-val" style="color:var(--primary);">${openTodos.length}</div>
       <div class="kpi-sub">Vlastní + schůzky + porady</div>
@@ -10504,7 +10504,10 @@ async function loadWeather(){const b=$('wx-body'),L=LS('soky_wx_loc');if(!b||!L)
   b.innerHTML=`<b>📍 ${esc(L.name)}</b> &nbsp; ${wi(c.weather_code)} <b>${Math.round(c.temperature_2m)} °C</b> • vítr ${Math.round(c.wind_speed_10m)} km/h<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;">`+d.time.map((t,i)=>`<span>${i?new Date(t).toLocaleDateString('cs-CZ',{weekday:'short'}):'Dnes'} ${wi(d.weather_code[i])} ${Math.round(d.temperature_2m_min[i])}/${Math.round(d.temperature_2m_max[i])} °C • ${d.precipitation_probability_max[i]??0} %</span>`).join('')+'</div>';
  }catch(e){b.textContent='Počasí se nepodařilo načíst (je iPad online?).';}}
 window.wxHere=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{LS('soky_wx_loc',{name:'Moje poloha',lat:p.coords.latitude,lon:p.coords.longitude});loadWeather();},()=>alert('Poloha není povolená. Povol ji v Nastavení → Safari → Poloha, nebo napiš město.')):alert('Poloha není dostupná.');
-window.wxSearch=async()=>{const n=($('wx-city')||{}).value;if(!n)return;try{const r=(await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=cs&name='+encodeURIComponent(n))).json()).results;
+window._wxMap={};let _wxT;
+window.wxSuggest=q=>{clearTimeout(_wxT);q=(q||'').trim();if(q.length<2)return;_wxT=setTimeout(async()=>{try{const r=(await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=cs&name='+encodeURIComponent(q))).json()).results||[];window._wxMap={};const dl=$('wx-list');if(!dl)return;dl.innerHTML='';r.forEach(x=>{const l=[x.name,x.admin1,x.country].filter(Boolean).join(', ');window._wxMap[l]=x;const o=document.createElement('option');o.value=l;dl.appendChild(o);});const v=($('wx-city')||{}).value;if(window._wxMap[v])wxSearch();}catch(e){}},250);};
+window.kpiJump=id=>{const e=document.getElementById(id);if(!e)return;const b=e.closest('.box')||e;b.scrollIntoView({behavior:'smooth',block:'center'});const o=b.style.boxShadow;b.style.transition='box-shadow .3s';b.style.boxShadow='0 0 0 4px #7c3aed';setTimeout(()=>{b.style.boxShadow=o;},1600);};
+window.wxSearch=async()=>{const n=($('wx-city')||{}).value;if(!n)return;const pk=window._wxMap&&window._wxMap[n];if(pk){LS('soky_wx_loc',{name:pk.name,lat:pk.latitude,lon:pk.longitude});loadWeather();return;}try{const r=(await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=cs&name='+encodeURIComponent(n))).json()).results;
  if(!r||!r[0])return alert('Město nenalezeno.');LS('soky_wx_loc',{name:r[0].name,lat:r[0].latitude,lon:r[0].longitude});loadWeather();}catch(e){alert('Hledání selhalo (je iPad online?).');}};
 addEventListener('load',()=>{loadWeather();setInterval(loadWeather,1800000);});
 // barvy
