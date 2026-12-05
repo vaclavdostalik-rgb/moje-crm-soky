@@ -548,6 +548,12 @@
   <button class="tab-btn active" id="tabBtn-projects" onclick="switchTab('projects')">
     📋 Projekty <span class="tab-badge" id="badge-projects">0</span>
   </button>
+  <button class="tab-btn" id="tabBtn-pipeline" onclick="switchTab('pipeline')">
+    🧭 Pipeline <span class="tab-badge" id="badge-pipeline">0</span>
+  </button>
+  <button class="tab-btn" id="tabBtn-mgr" onclick="switchTab('mgr')">
+    📊 Kontrola obchodníků
+  </button>
   <button class="tab-btn" id="tabBtn-customers" onclick="switchTab('customers')">
     🏗 Zákazníci <span class="tab-badge" id="badge-customers">0</span>
   </button>
@@ -569,12 +575,6 @@
   <button class="tab-btn" id="tabBtn-contacts" onclick="switchTab('contacts')">
     👥 Kontakty <span class="tab-badge" id="badge-contacts">0</span>
   </button>
-  <button class="tab-btn" id="tabBtn-pipeline" onclick="switchTab('pipeline')">
-    🧭 Pipeline <span class="tab-badge" id="badge-pipeline">0</span>
-  </button>
-  <button class="tab-btn" id="tabBtn-mgr" onclick="switchTab('mgr')">
-    👔 Obchodníci
-  </button>
   <button class="tab-btn" id="tabBtn-stats" onclick="switchTab('stats')">
     📊 Statistiky & Konverze
   </button>
@@ -586,7 +586,7 @@
 <div class="container">
   <!-- TAB 0: TODAY & TO-DO (RANNÍ PŘEHLED + JEDNOTNÉ ÚKOLY) -->
   <div id="tab-today" class="panel hidden">
-    <div class="meta-line" style="margin:0 0 6px;color:#7c3aed;font-weight:700">Verze 5.12. 23:30 · pipeline přežije import Excelu</div>
+    <div class="meta-line" style="margin:0 0 6px;color:#7c3aed;font-weight:700">Verze 5.12. 23:30 · Pipeline vedle Projektů</div>
     <div id="bizToday"></div>
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
       <div>
@@ -10834,7 +10834,7 @@ window.linkMenu=()=>{const ov=modal(`<h3 style="margin:0">🔗 Propojení s druh
   ${drill?`<div class="card" style="padding:12px;margin-top:12px"><h3 style="margin:0 0 6px">Největší otevřené obchody: ${E(repName(drill))}</h3>${dl.map(p=>`<div onclick="openProjectModal('${E(p.id)}')" style="cursor:pointer;padding:7px 0;border-top:1px solid #f1f5f9;font-size:14px"><b>${E(p.zakaznik)}</b> ${p.stavba?'· '+E(p.stavba).slice(0,50):''} · ${kc(n(p.castka))} · ${E(fz(p))} · ${p.krok||p.termin?'➜ '+E(p.krok||'')+' '+E(dcz(p.termin)):'<span style="color:#b45309">bez kroku</span>'}${p.lastActivity?` · <span style="color:#94a3b8">${daysAgo(p.lastActivity)} dní bez aktivity</span>`:''}</div>`).join('')||'<div class="meta-line">Žádné otevřené obchody.</div>'}</div>`:''}
   <div class="card" style="padding:12px;margin-top:12px"><h3 style="margin:0 0 6px">Proč obchody padají</h3><div style="font-size:14px">${Object.entries(reasons).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>E(k)+' <b>('+v+')</b>').join(' · ')||'Zatím žádné prohrané obchody.'}</div></div>
   <div class="card" style="padding:12px;margin-top:12px"><h3 style="margin:0 0 6px">🧹 Kvalita dat</h3><div style="font-size:14px;line-height:1.8">${noRep?`<b>${noRep}×</b> projekt bez obchodníka<br>`:''}${noAmt?`<b>${noAmt}×</b> otevřený obchod bez částky<br>`:''}${dupl.length?`<b>${dupl.length}×</b> možná duplicita zákazníka: ${dupl.slice(0,5).map(x=>E(x.join(' ≈ '))).join(' · ')}<br>`:''}${(noRep+noAmt+dupl.length)?'':'✓ Data vypadají v pořádku.'}</div></div>
-  <div class="meta-line" style="margin-top:10px">verze 5.12. 23:30 · pipeline přežije import Excelu</div>`;
+  <div class="meta-line" style="margin-top:10px">verze 5.12. 23:30 · Pipeline vedle Projektů</div>`;
  };
  /* ----- panel Dnes pro manažera ----- */
  window.crmMgrToday=()=>{const el=document.getElementById('bizToday');if(!el)return;const td=todayISO(),all=P().filter(p=>isOpen(p)&&big(p)),it=[];
