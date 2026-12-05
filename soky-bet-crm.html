@@ -10811,11 +10811,13 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  async function save(){try{await dbSet('quotes',Q);}catch(e){}}
  window.getQuotesData=()=>Q;
  window.setQuotesData=async d=>{if(d&&Array.isArray(d.quotes)){Q={quotes:d.quotes,settings:d.settings||{dose:6}};loaded=true;await save();}};
- const TYPES={HA:'Healing Agent',ER7:'ER7',MR3:'MR3',LAB:'Práce',TRN:'Doprava',OTH:'Jiné'};
+ const TYPES={HA:'Healing Agent',ER7:'ER7',MR3:'MR3',LAB:'Práce',TRN:'Doprava',CUS:'Vlastní / zobchodované',OTH:'Jiné'};
  function nextNo(){const y=new Date().getFullYear();const k=Q.quotes.filter(q=>String(q.no).startsWith('SB-'+y+'-')).length+1;return 'SB-'+y+'-'+String(k).padStart(3,'0');}
- function totals(q){let sub=0,cost=0;(q.lines||[]).forEach(l=>{sub+=n(l.qty)*n(l.price);cost+=n(l.qty)*n(l.cost);});
+ function totals(q){let sub=0,cost=0;(q.lines||[]).forEach(l=>{sub+=lineSum(l);cost+=n(l.qty)*n(l.cost);});
   const disc=sub*n(q.discount)/100,base=sub-disc,vat=base*n(q.vat)/100;return{sub,disc,base,vat,total:base+vat,cost,margin:base-cost};}
- function lineSum(l){return n(l.qty)*n(l.price);}
+ function lineSum(l){return n(l.qty)*n(l.price)*(1-n(l.disc)/100);}
+ function lineProfit(l){const s=lineSum(l),c=n(l.qty)*n(l.cost),p=s-c;return{s,c,p,m:s?p/s*100:0};}
+ function lpHtml(l){const x=lineProfit(l);if(!n(l.cost)&&!n(l.price))return '—';const col=x.p<0?'#b91c1c':'#0f766e';return `<span style="color:${col};font-weight:700">${kc(x.p)}<br><span style="font-size:11px">${f2(x.m)} %</span></span>`;}
  function build(){
   if(ov)return;
   if(!document.getElementById('q-css')){const s=document.createElement('style');s.id='q-css';s.textContent=`
@@ -10871,21 +10873,23 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    <div><label>NÁKUPNÍ CENA Kč/kg (interní)</label><input id="qc-co" inputmode="decimal"></div>
   </div><div id="qc-res" style="margin:10px 0;font-weight:700"></div><button class="btn btn-primary" onclick="qCalcAdd()">+ Přidat do nabídky</button>
   <div style="font-size:12px;color:#64748b;margin-top:6px">Spotřeby ER7 a MR3 si doplň z technických listů. Healing Agent předvyplněn 6 kg/m³ (rozmezí 5–7,5), změň podle zadání.</div></div>
-  <div class="qbox"><h3>📋 Položky</h3><div style="overflow-x:auto"><table class="qlt"><thead><tr><th>Typ</th><th style="min-width:200px">Popis</th><th>Množství</th><th>Jedn.</th><th>Cena/jedn.</th><th>Nákup/jedn. (interní)</th><th style="text-align:right">Celkem</th><th></th></tr></thead><tbody id="q-lines"></tbody></table></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-sm" onclick="qAddLine('LAB')">+ Práce</button><button class="btn btn-sm" onclick="qAddLine('TRN')">+ Doprava</button><button class="btn btn-sm" onclick="qAddLine('OTH')">+ Jiná položka</button></div></div>
+  <div class="qbox"><h3>📋 Položky</h3><div style="overflow-x:auto"><table class="qlt"><thead><tr><th>Typ</th><th style="min-width:200px">Popis</th><th>Množství</th><th>Jedn.</th><th>Cena/jedn.</th><th>Sleva %</th><th>Nákup/jedn. (interní)</th><th style="text-align:right">Celkem</th><th style="text-align:right">Zisk / marže</th><th></th></tr></thead><tbody id="q-lines"></tbody></table></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-sm" onclick="qAddLine('LAB')">+ Práce</button><button class="btn btn-sm" onclick="qAddLine('TRN')">+ Doprava</button><button class="btn btn-sm btn-primary" onclick="qAddLine('CUS')">+ Prázdný řádek (vlastní / zobchodované)</button><button class="btn btn-sm" onclick="qAddLine('OTH')">+ Jiná položka</button></div></div>
   <div class="qbox"><div class="qtot" id="q-tot"></div></div>
   <div class="qbox"><h3>📝 Poznámka v nabídce</h3><div class="qg" style="grid-template-columns:1fr"><textarea rows="3" oninput="qSet('note',this.value)" placeholder="Platební podmínky, termín dodání, podmínky aplikace…">${E(q.note)}</textarea></div></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:30px"><button class="btn btn-primary" onclick="qPrint()">🖨 Tisk / uložit jako PDF</button><button class="btn btn-teal" onclick="qToProject()">➡️ Přenést částku do projektu</button><button class="btn" onclick="qDup()">⧉ Duplikovat</button><button class="btn" style="color:#b91c1c" onclick="qDel()">🗑 Smazat</button></div>`;
+  <div class="qbox"><h3>🏢 Údaje firmy v hlavičce nabídky</h3><div class="qg">${[['name','NÁZEV FIRMY'],['addr','ADRESA'],['ico','IČO'],['dic','DIČ'],['email','E-MAIL'],['tel','TELEFON'],['web','WEB'],['bank','BANKOVNÍ SPOJENÍ / ÚČET'],['sign','PODPIS (JMÉNO, FUNKCE)']].map(([k,l])=>`<div><label>${l}</label><input value="${E(co()[k])}" oninput="qCo('${k}',this.value)"></div>`).join('')}</div><div style="font-size:12px;color:#64748b;margin-top:6px">Vyplň jen to, co chceš mít v nabídce. Prázdná pole se nezobrazí.</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:30px"><button class="btn btn-primary" onclick="qPreview()">👁 Náhled nabídky</button><button class="btn btn-primary" onclick="qPrint()">🖨 Tisk / PDF</button><button class="btn btn-teal" onclick="qXlsx(false)">📊 Excel</button><button class="btn" onclick="qXlsx(true)">📊 Excel interní</button><button class="btn" onclick="qShare()">📤 Sdílet</button><button class="btn btn-teal" onclick="qToProject()">➡️ Přenést částku do projektu</button><button class="btn" onclick="qDup()">⧉ Duplikovat</button><button class="btn" style="color:#b91c1c" onclick="qDel()">🗑 Smazat</button></div>`;
   drawLines();qCalcUi();
  }
  function drawLines(){
   const q=Q.quotes.find(x=>x.id===cur);const tb=document.getElementById('q-lines');if(!q||!tb)return;
-  tb.innerHTML=q.lines.map((l,i)=>`<tr><td><select onchange="qLine(${i},'type',this.value)">${Object.keys(TYPES).map(k=>`<option value="${k}" ${l.type===k?'selected':''}>${TYPES[k]}</option>`).join('')}</select></td><td><input value="${E(l.desc)}" oninput="qLine(${i},'desc',this.value)"></td><td><input inputmode="decimal" style="min-width:80px" value="${E(l.qty)}" oninput="qLine(${i},'qty',this.value)"></td><td><input style="min-width:56px" value="${E(l.unit)}" oninput="qLine(${i},'unit',this.value)"></td><td><input inputmode="decimal" style="min-width:90px" value="${E(l.price)}" oninput="qLine(${i},'price',this.value)"></td><td><input inputmode="decimal" style="min-width:90px" value="${E(l.cost)}" oninput="qLine(${i},'cost',this.value)"></td><td style="text-align:right;white-space:nowrap" id="qls-${i}">${kc(lineSum(l))}</td><td><button class="btn btn-sm" onclick="qDelLine(${i})">✕</button></td></tr>`).join('')||'<tr><td colspan="8" style="color:#64748b;padding:10px">Zatím bez položek. Použij kalkulátor nebo tlačítka níže.</td></tr>';
+  tb.innerHTML=q.lines.map((l,i)=>`<tr><td><select onchange="qLine(${i},'type',this.value)">${Object.keys(TYPES).map(k=>`<option value="${k}" ${l.type===k?'selected':''}>${TYPES[k]}</option>`).join('')}</select></td><td><input value="${E(l.desc)}" oninput="qLine(${i},'desc',this.value)"></td><td><input inputmode="decimal" style="min-width:80px" value="${E(l.qty)}" oninput="qLine(${i},'qty',this.value)"></td><td><input style="min-width:56px" value="${E(l.unit)}" oninput="qLine(${i},'unit',this.value)"></td><td><input inputmode="decimal" style="min-width:90px" value="${E(l.price)}" oninput="qLine(${i},'price',this.value)"></td><td><input inputmode="decimal" style="min-width:64px" value="${E(l.disc||'')}" placeholder="0" oninput="qLine(${i},'disc',this.value)"></td><td><input inputmode="decimal" style="min-width:90px" value="${E(l.cost)}" oninput="qLine(${i},'cost',this.value)"></td><td style="text-align:right;white-space:nowrap" id="qls-${i}">${kc(lineSum(l))}</td><td style="text-align:right;white-space:nowrap" id="qlp-${i}">${lpHtml(l)}</td><td style="white-space:nowrap"><button class="btn btn-sm" title="Duplikovat řádek" onclick="qDupLine(${i})">⧉</button> <button class="btn btn-sm" onclick="qDelLine(${i})">✕</button></td></tr>`).join('')||'<tr><td colspan="10" style="color:#64748b;padding:10px">Zatím bez položek. Použij kalkulátor nebo tlačítka níže.</td></tr>';
   recalc();
  }
  function recalc(){
   const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const t=totals(q);const el=document.getElementById('q-tot');if(!el)return;
-  el.innerHTML=`Mezisoučet: ${kc(t.sub)}<br>${n(q.discount)?`Sleva ${E(q.discount)} %: −${kc(t.disc)}<br>`:''}Základ bez DPH: <b>${kc(t.base)}</b><br>DPH ${E(q.vat)} %: ${kc(t.vat)}<br>Celkem s DPH: <b>${kc(t.total)}</b><br><span style="font-size:13px;color:#0f766e">Interně: nákup ${kc(t.cost)} · hrubá marže ${kc(t.margin)}${t.base?' ('+f2(t.margin/t.base*100)+' %)':''}</span>`;
+  const col=t.margin<0?'#b91c1c':'#0f766e',bg=t.margin<0?'#fef2f2':'#f0fdfa',mp=t.base?t.margin/t.base*100:0;
+  el.innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:stretch"><div style="flex:1;min-width:230px;background:${bg};border:2px solid ${col};border-radius:12px;padding:12px;text-align:left"><div style="font-size:12px;font-weight:700;color:#64748b">TVŮJ ZISK (INTERNĚ)</div><div style="font-size:28px;font-weight:800;color:${col}">${kc(t.margin)}</div><div style="font-size:20px;font-weight:800;color:${col}">Marže ${f2(mp)} %</div><div style="font-size:13px;color:#475569;margin-top:4px">Nákup celkem ${kc(t.cost)} · přirážka ${t.cost?f2(t.margin/t.cost*100)+' %':'—'}${t.margin<0?'<br><b style="color:#b91c1c">⚠ Prodáváš pod nákupní cenou</b>':''}</div></div><div style="flex:1;min-width:230px">Mezisoučet: ${kc(t.sub)}<br>${n(q.discount)?`Sleva ${E(q.discount)} %: −${kc(t.disc)}<br>`:''}Základ bez DPH: <b>${kc(t.base)}</b><br>DPH ${E(q.vat)} %: ${kc(t.vat)}<br>Celkem s DPH: <b>${kc(t.total)}</b></div></div>`;
   drawSide();
  }
  window.qCalcUi=()=>{
@@ -10903,12 +10907,13 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   if(!qty)return alert('Doplň množství a dávku/spotřebu.');
   const a=document.getElementById('qc-a').value,b=document.getElementById('qc-b').value,c=document.getElementById('qc-c').value;
   const desc=v==='HA'?`Healing Agent – přísada do betonu (${a} m³ × ${b} kg/m³)`:v==='ER7'?`ER7 – krystalizační nástřik (${a} m² × ${b} /m²)`:`MR3 – sanační malta (${a} m² × ${c} mm × ${b} kg/m²/mm)`;
-  q.lines.push({type:v,desc,qty:String(Math.round(qty*100)/100),unit:'kg',price:document.getElementById('qc-pr').value,cost:document.getElementById('qc-co').value});
+  q.lines.push({type:v,desc,qty:String(Math.round(qty*100)/100),unit:'kg',price:document.getElementById('qc-pr').value,cost:document.getElementById('qc-co').value,disc:''});
   if(v==='HA'&&n(b))Q.settings.dose=n(b);
   await save();drawLines();
  };
- window.qAddLine=async t=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;q.lines.push({type:t,desc:t==='LAB'?'Aplikace / práce':t==='TRN'?'Doprava':'',qty:'1',unit:t==='LAB'?'m²':'ks',price:'',cost:''});await save();drawLines();};
- window.qLine=(i,k,v)=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;q.lines[i][k]=v;if(k==='qty'||k==='price'){const s=document.getElementById('qls-'+i);if(s)s.textContent=kc(lineSum(q.lines[i]));}save();recalc();};
+ window.qAddLine=async t=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;q.lines.push({type:t,desc:t==='LAB'?'Aplikace / práce':t==='TRN'?'Doprava':'',qty:'1',unit:t==='LAB'?'m²':'ks',price:'',cost:'',disc:''});await save();drawLines();};
+ window.qLine=(i,k,v)=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;q.lines[i][k]=v;if(['qty','price','cost','disc'].includes(k)){const s=document.getElementById('qls-'+i);if(s)s.textContent=kc(lineSum(q.lines[i]));const pp=document.getElementById('qlp-'+i);if(pp)pp.innerHTML=lpHtml(q.lines[i]);}save();recalc();};
+ window.qDupLine=async i=>{const q=Q.quotes.find(x=>x.id===cur);q.lines.splice(i+1,0,JSON.parse(JSON.stringify(q.lines[i])));await save();drawLines();};
  window.qDelLine=async i=>{const q=Q.quotes.find(x=>x.id===cur);q.lines.splice(i,1);await save();drawLines();};
  window.qSet=(k,v)=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;q[k]=v;save();if(['vat','discount'].includes(k))recalc();else drawSide();};
  window.qSetProject=async id=>{const q=Q.quotes.find(x=>x.id===cur);q.projectId=id;const p=(projects||[]).find(x=>x.id===id);if(p){q.customer=p.zakaznik||q.customer;if(!q.title)q.title=p.stavba||'';}await save();draw();};
@@ -10918,20 +10923,111 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  window.qDel=async()=>{if(!confirm('Smazat tuto nabídku?'))return;Q.quotes=Q.quotes.filter(x=>x.id!==cur);cur=null;await save();draw();};
  window.qToProject=async()=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const p=(projects||[]).find(x=>x.id===q.projectId);if(!p)return alert('Nejdřív vyber projekt v CRM v hlavičce nabídky.');
   const t=totals(q);if(!confirm('Zapsat do projektu částku '+kc(t.base)+' (bez DPH)?'))return;p.castka=Math.round(t.base);p.lastActivity=todayISO();await persistProjects();try{renderAll();}catch(e){}if(typeof showToast==='function')showToast('Částka zapsána do projektu.');};
+ function co(){const c=(Q.settings&&Q.settings.co)||{};return Object.assign({name:'Soky-bet s.r.o.',addr:'',ico:'',dic:'',email:'',tel:'',web:'',bank:'',sign:''},c);}
+ window.qCo=(k,v)=>{Q.settings=Q.settings||{};Q.settings.co=Object.assign(co(),{[k]:v});save();};
+ function validTo(q){try{const d=new Date(q.date);d.setDate(d.getDate()+n(q.validDays));return d.toLocaleDateString('cs-CZ');}catch(e){return '';}}
+ function dcz(s){try{return s?new Date(s).toLocaleDateString('cs-CZ'):'';}catch(e){return '';}}
+ function buildHtml(q){
+  const t=totals(q),c=co(),hasD=q.lines.some(l=>n(l.disc));
+  const rows=q.lines.map((l,i)=>`<tr><td>${i+1}</td><td>${E(l.desc)}</td><td class="r">${f2(n(l.qty))}</td><td>${E(l.unit)}</td><td class="r">${f2(n(l.price))}</td>${hasD?`<td class="r">${n(l.disc)?f2(n(l.disc))+' %':''}</td>`:''}<td class="r">${f2(lineSum(l))}</td></tr>`).join('');
+  const meta=[c.addr&&E(c.addr).replace(/\n/g,'<br>'),(c.ico?'IČO: '+E(c.ico):'')+(c.dic?' &nbsp; DIČ: '+E(c.dic):''),c.email&&E(c.email),c.tel&&E(c.tel),c.web&&E(c.web)].filter(Boolean).join('<br>');
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${E(q.no)}</title><style>
+  @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#0f172a;margin:0;padding:28px;font-size:13px;line-height:1.45}
+  .hd{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #0f766e;padding-bottom:14px}
+  .brand{display:flex;gap:14px;align-items:center}.logo{width:54px;height:54px;border-radius:12px;background:#1e3a8a;color:#fff;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;flex:none}
+  .cn{font-size:21px;font-weight:800}.cm{font-size:11.5px;color:#475569;margin-top:3px}
+  .dt{text-align:right}.dt h1{margin:0;font-size:22px;color:#0f766e;letter-spacing:.5px}.dt div{margin-top:3px}
+  .two{display:flex;gap:16px;margin-top:18px}.bx{flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px}.bx .k{font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:3px}
+  table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border-bottom:1px solid #e2e8f0;padding:8px 6px;text-align:left;vertical-align:top}
+  th{background:#0f766e;color:#fff;font-size:10.5px;text-transform:uppercase}.r{text-align:right}
+  .tot{margin-top:14px;margin-left:auto;width:290px;line-height:1.9}.tot .row{display:flex;justify-content:space-between}.tot .g{border-top:2px solid #0f766e;margin-top:4px;padding-top:4px;font-size:17px;font-weight:800}
+  .note{margin-top:20px;white-space:pre-wrap;border-left:3px solid #0f766e;padding-left:10px}
+  .ft{margin-top:34px;display:flex;justify-content:space-between;gap:20px;font-size:11.5px;color:#475569;border-top:1px solid #cbd5e1;padding-top:10px}
+  .sg{margin-top:36px;width:240px;border-top:1px solid #0f172a;padding-top:4px;font-size:11.5px;color:#475569}
+  </style></head><body>
+  <div class="hd"><div class="brand"><div class="logo">SB</div><div><div class="cn">${E(c.name)}</div><div class="cm">${meta}</div></div></div>
+  <div class="dt"><h1>CENOVÁ NABÍDKA</h1><div><b>č. ${E(q.no)}</b></div><div>Datum: ${E(dcz(q.date))}</div><div>Platnost do: ${E(validTo(q))}</div></div></div>
+  <div class="two"><div class="bx"><div class="k">Dodavatel</div><b>${E(c.name)}</b>${c.addr?'<br>'+E(c.addr).replace(/\n/g,'<br>'):''}${c.ico?'<br>IČO: '+E(c.ico):''}</div><div class="bx"><div class="k">Odběratel</div><b>${E(q.customer)}</b></div></div>
+  ${q.title?`<div style="margin-top:14px"><b>Předmět nabídky:</b> ${E(q.title)}</div>`:''}
+  <table><thead><tr><th>#</th><th>Popis</th><th class="r">Množství</th><th>Jedn.</th><th class="r">Cena/jedn. Kč</th>${hasD?'<th class="r">Sleva</th>':''}<th class="r">Celkem Kč</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="tot">${n(q.discount)?`<div class="row"><span>Mezisoučet</span><span>${kc(t.sub)}</span></div><div class="row"><span>Sleva ${E(q.discount)} %</span><span>−${kc(t.disc)}</span></div>`:''}<div class="row"><span>Základ bez DPH</span><span>${kc(t.base)}</span></div><div class="row"><span>DPH ${E(q.vat)} %</span><span>${kc(t.vat)}</span></div><div class="row g"><span>Celkem k úhradě</span><span>${kc(t.total)}</span></div></div>
+  ${q.note?`<div class="note"><b>Poznámka a podmínky</b><br>${E(q.note)}</div>`:''}
+  <div class="sg">${E(c.sign||'Za '+c.name)}</div>
+  <div class="ft"><div>${c.bank?'Bankovní spojení: '+E(c.bank):''}</div><div style="text-align:right">${[c.email,c.tel,c.web].filter(Boolean).map(E).join(' · ')}</div></div>
+  </body></html>`;
+ }
+ window.qPreview=()=>{
+  const q=Q.quotes.find(x=>x.id===cur);if(!q)return;
+  let pv=document.getElementById('q-pv');if(pv)pv.remove();
+  pv=document.createElement('div');pv.id='q-pv';pv.style.cssText='position:fixed;inset:0;z-index:9500;background:#475569;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)';
+  pv.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px;background:#0f172a"><b style="color:#fff;flex:1;min-width:140px">👁 Náhled nabídky '+E(q.no)+'</b><button class="btn btn-sm btn-primary" onclick="qPrint()">🖨 Tisk / PDF</button><button class="btn btn-sm btn-teal" onclick="qXlsx(false)">📊 Excel</button><button class="btn btn-sm" onclick="qXlsx(true)">📊 Excel interní</button><button class="btn btn-sm" onclick="qShare()">📤 Sdílet</button><button class="btn btn-sm" onclick="document.getElementById(\'q-pv\').remove()">✕ Zavřít</button></div><div style="flex:1;overflow:auto;padding:14px;display:flex;justify-content:center"><iframe id="q-pv-fr" style="width:100%;max-width:820px;height:100%;min-height:1000px;border:0;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.4)"></iframe></div>';
+  document.body.appendChild(pv);document.getElementById('q-pv-fr').srcdoc=buildHtml(q);
+ };
  window.qPrint=()=>{
-  const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const t=totals(q);
-  const valid=(()=>{try{const d=new Date(q.date);d.setDate(d.getDate()+n(q.validDays));return d.toLocaleDateString('cs-CZ');}catch(e){return '';}})();
-  const rows=q.lines.map((l,i)=>`<tr><td>${i+1}</td><td>${E(l.desc)}</td><td style="text-align:right">${f2(n(l.qty))}</td><td>${E(l.unit)}</td><td style="text-align:right">${f2(n(l.price))}</td><td style="text-align:right">${f2(lineSum(l))}</td></tr>`).join('');
-  const html=`<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>${E(q.no)}</title><style>body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#0f172a;margin:32px;font-size:13px}h1{font-size:24px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border-bottom:1px solid #cbd5e1;padding:7px 6px;text-align:left}th{background:#f1f5f9;font-size:11px;text-transform:uppercase}.r{text-align:right}.tot{margin-top:14px;text-align:right;line-height:1.8}.tot b{font-size:17px}.meta{display:flex;justify-content:space-between;gap:30px;margin-top:18px}.note{margin-top:22px;white-space:pre-wrap}</style></head><body>
-  <h1>Cenová nabídka ${E(q.no)}</h1><div style="color:#475569">Soky-bet s.r.o.</div>
-  <div class="meta"><div><b>Zákazník</b><br>${E(q.customer)}</div><div><b>Předmět</b><br>${E(q.title)}</div><div class="r"><b>Datum</b> ${E(q.date?new Date(q.date).toLocaleDateString('cs-CZ'):'')}<br><b>Platnost do</b> ${E(valid)}</div></div>
-  <table><thead><tr><th>#</th><th>Popis</th><th class="r">Množství</th><th>Jedn.</th><th class="r">Cena/jedn. Kč</th><th class="r">Celkem Kč</th></tr></thead><tbody>${rows}</tbody></table>
-  <div class="tot">${n(q.discount)?`Mezisoučet: ${kc(t.sub)}<br>Sleva ${E(q.discount)} %: −${kc(t.disc)}<br>`:''}Základ bez DPH: <b>${kc(t.base)}</b><br>DPH ${E(q.vat)} %: ${kc(t.vat)}<br>Celkem k úhradě: <b>${kc(t.total)}</b></div>
-  ${q.note?`<div class="note"><b>Poznámka</b><br>${E(q.note)}</div>`:''}</body></html>`;
+  const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const html=buildHtml(q);
   const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
   fr.contentDocument.open();fr.contentDocument.write(html);fr.contentDocument.close();
   setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();}}setTimeout(()=>fr.remove(),60000);},400);
  };
+ /* --- minimální XLSX (zip bez komprese) --- */
+ const CRC=(()=>{const t=[];for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0;}return t;})();
+ const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+ function zip(files){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+  files.forEach(f=>{const nm=enc.encode(f.name),d=enc.encode(f.data),crc=crc32(d);
+   const lh=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(33),...u32(crc),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0)]);
+   parts.push(lh,nm,d);
+   cd.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(33),...u32(crc),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nm);
+   off+=lh.length+nm.length+d.length;});
+  let cdSize=0;cd.forEach(x=>cdSize+=x.length);
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdSize),...u32(off),...u16(0)]);
+  return new Blob([...parts,...cd,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ }
+ const XE=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const colL=i=>String.fromCharCode(65+i);
+ function buildXlsx(q,internal){
+  const c=co(),t=totals(q),R=[];let r=0;
+  const S=(v,s)=>({t:'s',v,s:s||0}),N=(v,s)=>({t:'n',v,s:s||2}),F=(f,v,s)=>({t:'n',f,v,s:s||2});
+  const add=cells=>{R.push(cells);r++;return r;};
+  add([S(c.name,4)]);
+  const meta=[c.addr&&c.addr.replace(/\n/g,', '),c.ico&&'IČO: '+c.ico,c.dic&&'DIČ: '+c.dic,c.email,c.tel,c.web].filter(Boolean).join(' | ');if(meta)add([S(meta)]);
+  add([]);add([S('CENOVÁ NABÍDKA č. '+q.no,4)]);
+  add([S('Odběratel',1),S(q.customer)]);add([S('Předmět',1),S(q.title)]);add([S('Datum',1),S(dcz(q.date))]);add([S('Platnost do',1),S(validTo(q))]);add([]);
+  const hdr=[S('#',5),S('Popis',5),S('Množství',5),S('Jedn.',5),S('Cena/jedn. Kč',5),S('Sleva %',5),S('Celkem Kč',5)];
+  if(internal)hdr.push(S('Nákup/jedn. Kč',5),S('Zisk Kč',5),S('Marže %',5));
+  add(hdr);const first=r+1;
+  q.lines.forEach((l,i)=>{const row=r+1,qty=n(l.qty),pr=n(l.price),ds=n(l.disc),tot=lineSum(l);
+   const cells=[N(i+1,0),S(l.desc),N(qty),S(l.unit),N(pr),N(ds),F(`C${row}*E${row}*(1-F${row}/100)`,tot)];
+   if(internal){const cost=n(l.cost),pf=tot-qty*cost;cells.push(N(cost),F(`G${row}-C${row}*H${row}`,pf),F(`IF(G${row}=0,0,I${row}/G${row}*100)`,tot?pf/tot*100:0));}
+   add(cells);});
+  const last=r;add([]);
+  const rs=add([null,S('Mezisoučet',1),null,null,null,null,F(`SUM(G${first}:G${Math.max(last,first)})`,t.sub,3)]);
+  const rd=add([null,S('Sleva %',1),null,null,null,N(n(q.discount),3),F(`-G${rs}*F${r+1}/100`,-t.disc,3)]);
+  const rb=add([null,S('Základ bez DPH',1),null,null,null,null,F(`G${rs}+G${rd}`,t.base,3)]);
+  const rv=add([null,S('DPH %',1),null,null,null,N(n(q.vat),3),F(`G${rb}*F${r+1}/100`,t.vat,3)]);
+  add([null,S('Celkem k úhradě',1),null,null,null,null,F(`G${rb}+G${rv}`,t.total,3)]);
+  if(internal){add([]);add([null,S('INTERNĚ: nákup celkem',1),null,null,null,null,N(t.cost,3)]);add([null,S('INTERNĚ: zisk',1),null,null,null,null,F(`G${rb}-G${r}`,t.margin,3)]);add([null,S('INTERNĚ: marže %',1),null,null,null,null,N(t.base?t.margin/t.base*100:0,3)]);}
+  if(q.note){add([]);add([S('Poznámka',1),S(q.note)]);}
+  if(c.bank){add([]);add([S('Bankovní spojení',1),S(c.bank)]);}
+  const sheet=R.map((row,ri)=>`<row r="${ri+1}">`+row.map((cl,ci)=>{if(!cl)return '';const ref=colL(ci)+(ri+1);
+   if(cl.t==='s')return cl.v===''?'':`<c r="${ref}" t="inlineStr" s="${cl.s}"><is><t xml:space="preserve">${XE(cl.v)}</t></is></c>`;
+   return `<c r="${ref}" s="${cl.s}">${cl.f?`<f>${XE(cl.f)}</f>`:''}<v>${cl.v}</v></c>`;}).join('')+'</row>').join('');
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  return zip([
+   {name:'[Content_Types].xml',data:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+   {name:'_rels/.rels',data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+   {name:'xl/workbook.xml',data:X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Nabídka" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+   {name:'xl/_rels/workbook.xml.rels',data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+   {name:'xl/styles.xml',data:X+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F766E"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>'},
+   {name:'xl/worksheets/sheet1.xml',data:X+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="2" width="52" customWidth="1"/><col min="3" max="10" width="15" customWidth="1"/></cols><sheetData>'+sheet+'</sheetData></worksheet>'}
+  ]);
+ }
+ function xlsxFile(internal){const q=Q.quotes.find(x=>x.id===cur);if(!q)return null;const name=('Nabidka_'+q.no+(internal?'_interni':'')+'.xlsx').replace(/[^A-Za-z0-9._-]/g,'_');return{blob:buildXlsx(q,internal),name};}
+ window.qXlsx=internal=>{const f=xlsxFile(internal);if(!f)return;const u=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);if(typeof showToast==='function')showToast('Excel stažen: '+f.name);};
+ window.qShare=async()=>{const f=xlsxFile(false);if(!f)return;const file=new File([f.blob],f.name,{type:f.blob.type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:f.name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  alert('Sdílení není v tomhle prohlížeči dostupné. Použij 🖨 Tisk / PDF nebo 📊 Excel a soubor pošli ze Souborů.');};
  window.openQuotes=async()=>{await load();build();ov.style.display='flex';if(!cur&&Q.quotes.length)cur=Q.quotes[Q.quotes.length-1].id;draw();};
  window.closeQuotes=()=>{if(ov)ov.style.display='none';};
  function addBtn(){
