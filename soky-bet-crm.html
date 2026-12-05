@@ -3322,6 +3322,7 @@ function renderProjects() {
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <span class="cust-name" style="text-decoration:underline; text-decoration-color:#cbd5e1; text-underline-offset:3px;" onclick="event.stopPropagation(); openFirmContactsQuick('${esc(p.zakaznik || '').replace(/'/g, "\'")}', '${esc(p.id)}')" title="Klepnutím otevřeš nebo navážeš kontakt ze seznamu kontaktů">${esc(p.zakaznik) || 'Bez názvu firmy'}</span>
             ${p.zakaznik ? `<button type="button" class="btn btn-sm" style="min-height:24px; padding:1px 7px; font-size:11.5px; background:#eff6ff; border-color:#bfdbfe; color:var(--primary);" onclick="event.stopPropagation(); openFirmContactsQuick('${esc(p.zakaznik).replace(/'/g, "\'")}', '${esc(p.id)}')" title="Navázat nebo zobrazit kontakt firmy">👤 Kontakt</button>` : ''}
+            ${(p.web || (customerMeta[p.zakaznik] || {}).web) ? (() => { const w = p.web || customerMeta[p.zakaznik].web; const s = /google\.com\/search/.test(w); return `<a class="btn btn-sm" style="min-height:24px; padding:1px 7px; font-size:11.5px; text-decoration:none;" href="${esc(w)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${s ? '🔎 Najít web' : '🌐 Web'}</a>`; })() : ''}
           </div>
           ${p.stavba ? `<div class="proj-name">🏗 ${esc(p.stavba)}</div>` : ''}
           ${p.gd ? `<div class="meta-line" style="font-weight:700; color:#334155;">🏢 GD: ${esc(p.gd)}</div>` : ''}
