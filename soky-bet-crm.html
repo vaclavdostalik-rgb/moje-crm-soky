@@ -11694,7 +11694,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  const n=v=>{const x=parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:0;};
  const f0=x=>Math.round(x).toLocaleString('cs-CZ');const kc=x=>f0(x)+' Kč';
  const dcz=s=>{try{return s?new Date(s).toLocaleDateString('cs-CZ'):'';}catch(e){return '';}};
- const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\b(s\.?\s?r\.?\s?o\.?|a\.?\s?s\.?|spol|družstvo|druzstvo)\b/g,'').replace(/[^a-z0-9]/g,'');
+ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/(^|\s)(s\.\s?r\.\s?o\.?|a\.\s?s\.?|k\.\s?s\.?|spol\.|sro|as)(?=\s|$)/g,' ').replace(/[^a-z0-9]/g,'');
  const QD=()=>(window.getQuotesData?window.getQuotesData():{quotes:[],orders:[]});
  const tot=o=>window.crmOrderTot?window.crmOrderTot(o):{base:0,cost:0,margin:0,paid:0,remain:0,total:0,crB:0};
  const rev=o=>{const t=tot(o);return t.base-t.crB;};
@@ -11783,7 +11783,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
 /* ================= E-MAILOVÉ ŠABLONY (jen kopírování, nic se neposílá samo) ================= */
 (function(){
  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\b(s\.?\s?r\.?\s?o\.?|a\.?\s?s\.?)\b/g,'').replace(/[^a-z0-9]/g,'');
+ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/(^|\s)(s\.\s?r\.\s?o\.?|a\.\s?s\.?|k\.\s?s\.?|spol\.|sro|as)(?=\s|$)/g,' ').replace(/[^a-z0-9]/g,'');
  const dcz=s=>{try{return s?new Date(s).toLocaleDateString('cs-CZ'):'';}catch(e){return '';}};
  const QD=()=>window.getQuotesData?window.getQuotesData():{quotes:[],orders:[],settings:{}};
  function ctx(type,id){
