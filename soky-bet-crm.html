@@ -7709,7 +7709,7 @@ function extractDomainFromEmail(email) {
 function getFirmWebsiteInfo(firmName, firmProjects, firmContacts) {
   const meta = customerMeta[firmName] || {};
   if (meta.web) {
-    return { url: formatWebUrl(meta.web), label: meta.web.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/.*$/, ''), auto: false };
+    return { url: formatWebUrl(meta.web), label: /google\.[a-z.]+\/search/i.test(meta.web) ? 'web zatím nenalezen (hledat přes Google)' : meta.web.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/.*$/, ''), auto: false };
   }
   // Try to auto-detect corporate domain from project emails or matched contacts
   for (const p of (firmProjects || [])) {
@@ -7916,6 +7916,7 @@ function renderCustomers() {
           }
           <button class="btn btn-sm" style="border-color:#93c5fd; color:var(--primary); background:#eff6ff;" onclick="openEntityNotesModal('firm', '${safeNameJs}', '${safeNameJs}', '')">📝 Poznámka${getEntityNotesCountLabel('firm', f.name)}</button>
           <button class="btn btn-sm btn-primary" onclick="openQuickTaskModal('firm', '${safeNameJs}', '${safeNameJs}', '${safeNameJs}')">+ Úkol</button>
+          <button class="btn btn-sm btn-teal" onclick="openQuoteForFirm('${safeNameJs}')">💼 Nabídka</button>
           <button class="btn btn-sm btn-teal" onclick="openNewMeetingModal({ firmName: '${safeNameJs}', title: 'Schůzka: ${safeNameJs}', contactName: '${esc(primaryC.name || '').replace(/'/g, "\\'")}', phone: '${esc(primaryC.phone || '')}', email: '${esc(primaryC.email || '')}' })">🤝 Schůzka</button>
           <button class="btn btn-sm" onclick="openCustomerModal('${safeNameJs}')" title="Upravit web a info o firmě">✎</button>
         </div>
@@ -11059,6 +11060,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  window.qShare=async()=>{const f=xlsxFile(false);if(!f)return;const file=new File([f.blob],f.name,{type:f.blob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:f.name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   alert('Sdílení není v tomhle prohlížeči dostupné. Použij 🖨 Tisk / PDF nebo 📊 Excel a soubor pošli ze Souborů.');};
+ window.openQuoteForFirm=async name=>{await load();build();ov.style.display='flex';const p=(projects||[]).find(x=>x.zakaznik===name);const q={id:uid('Q'),no:nextNo(),status:'Koncept',projectId:p?p.id:'',customer:name,title:(p&&p.stavba)||'',date:todayISO(),validDays:'30',vat:'21',discount:'0',note:'',lines:[]};Q.quotes.push(q);cur=q.id;await save();draw();};
  window.openQuotes=async()=>{await load();build();ov.style.display='flex';if(!cur&&Q.quotes.length)cur=Q.quotes[Q.quotes.length-1].id;draw();};
  window.closeQuotes=()=>{if(ov)ov.style.display='none';};
  function addBtn(){
