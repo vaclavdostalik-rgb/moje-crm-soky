@@ -1518,6 +1518,14 @@
         <label style="display:block; font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:4px;">HISTORIE POZNÁMEK (MŮŽEŠ I PŘÍMO UPRAVIT)</label>
         <textarea id="f-poznamka" rows="4" placeholder="Zatím bez poznámky..."></textarea>
       </div>
+      <div style="margin-top:10px;">
+        <label style="display:block; font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:6px;">CO SE NA PROJEKTU ŘEŠÍ (ZAŠKRTNI JEDEN, DVA NEBO VŠECHNY)</label>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <label style="display:flex; align-items:center; gap:8px; padding:10px 16px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; min-height:44px;"><input type="checkbox" id="pr-ha" style="width:22px; height:22px; margin:0;"> Healing Agent</label>
+          <label style="display:flex; align-items:center; gap:8px; padding:10px 16px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; min-height:44px;"><input type="checkbox" id="pr-mr3" style="width:22px; height:22px; margin:0;"> MR3</label>
+          <label style="display:flex; align-items:center; gap:8px; padding:10px 16px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; min-height:44px;"><input type="checkbox" id="pr-er7" style="width:22px; height:22px; margin:0;"> ER7</label>
+        </div>
+      </div>
     </div>
 
     <!-- Linked Meetings on Project -->
@@ -8352,6 +8360,7 @@ function openProjectModal(id) {
   const fields = ['zakaznik','stavba','gd','nabidka','status','castka','ht','datum','platnost','stredisko','reditel','poridil','prodejce','kod','kampan','segment','duvod','poznamka','email','telefon','termin'];
   fields.forEach(k => { const el = document.getElementById('f-' + k); if (el) { el.value = p[k] ?? ''; syncUniversalClearBtn(el); } });
   document.getElementById('quickNoteInput').value = '';
+  setProduktyChecks(p.produkty);
   renderProjectMeetingsSection(p.id);
   renderProjectAttachmentsSection(p.id);
   renderProjectMfgSection(p);
@@ -8449,6 +8458,14 @@ function openRepPickerFromProject() {
   openContactPicker('project_rep_any', code);
 }
 
+function setProduktyChecks(arr) {
+  arr = Array.isArray(arr) ? arr : [];
+  [['pr-ha','HA'],['pr-mr3','MR3'],['pr-er7','ER7']].forEach(([id,k]) => { const el = document.getElementById(id); if (el) el.checked = arr.includes(k); });
+}
+function getProduktyChecks() {
+  return [['pr-ha','HA'],['pr-mr3','MR3'],['pr-er7','ER7']].filter(([id]) => (document.getElementById(id) || {}).checked).map(([, k]) => k);
+}
+
 function openNewProjectModal() {
   editingProjectId = null;
   editingProjectMfgs = [];
@@ -8458,6 +8475,7 @@ function openNewProjectModal() {
   ['zakaznik','stavba','gd','nabidka','castka','ht','platnost','stredisko','reditel','poridil','prodejce','kod','kampan','duvod','poznamka','email','telefon','termin'].forEach(k => { const el = document.getElementById('f-' + k); el.value = ''; syncUniversalClearBtn(el); });
   document.getElementById('f-status').value = 'Aktivní';
   document.getElementById('f-segment').value = '';
+  setProduktyChecks([]);
   document.getElementById('f-datum').value = todayISO();
   document.getElementById('f-poridil').value = 'DOSTALIK';
   document.getElementById('quickNoteInput').value = '';
@@ -8517,6 +8535,7 @@ async function saveCurrentProject() {
     kod: document.getElementById('f-kod').value.trim(),
     kampan: document.getElementById('f-kampan').value.trim(),
     segment: (document.getElementById('f-segment') || {}).value || '',
+    produkty: getProduktyChecks(),
     duvod: document.getElementById('f-duvod').value.trim(),
     poznamka: document.getElementById('f-poznamka').value.trim(),
     email: document.getElementById('f-email').value.trim(),
