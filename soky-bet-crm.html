@@ -11231,7 +11231,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   const bd=document.getElementById('badge-orders');if(bd)bd.textContent=open;
   const pill=(k,l)=>`<button class="pill ${oF.kind===k?'active':''}" onclick="oFilt('${k}')">${l}</button>`;
   const sums=all.filter(o=>o.kind==='cust'&&o.status!=='Zrušená').reduce((a,o)=>{const t=oTot(o);a.total+=t.total;a.paid+=t.paid;return a;},{total:0,paid:0});
-  el.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><h2 style="margin:0;flex:1;min-width:200px">📦 Objednávky <span style="font-size:11px;font-weight:600;color:#94a3b8">verze 5.12. 21:30 · sklad</span></h2><button class="btn btn-primary" onclick="oNew('cust')">+ Prodejní objednávka</button><button class="btn btn-teal" onclick="oNew('supp')">+ Nákup u dodavatele</button></div>
+  el.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><h2 style="margin:0;flex:1;min-width:200px">📦 Objednávky <span style="font-size:11px;font-weight:600;color:#94a3b8">verze 5.12. 21:50 · navigace dokladů</span></h2><button class="btn btn-primary" onclick="oNew('cust')">+ Prodejní objednávka</button><button class="btn btn-teal" onclick="oNew('supp')">+ Nákup u dodavatele</button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">${pill('all','Vše ('+all.length+')')}${pill('cust','Prodejní')}${pill('supp','U dodavatele')}<select onchange="oFiltS(this.value)" style="min-height:40px;border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px"><option value="">Všechny stavy</option>${OS_C.concat(OS_S.filter(s=>!OS_C.includes(s))).map(s=>`<option ${oF.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
   <div style="margin-bottom:12px;font-size:14px;color:#475569">Objednávky zákazníků celkem <b>${kc(sums.total)}</b> s DPH · zaplaceno <b style="color:#0f766e">${kc(sums.paid)}</b> · zbývá <b style="color:#b45309">${kc(sums.total-sums.paid)}</b></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px">${list.map(o=>{const t=oTot(o);return `<div class="card" style="cursor:pointer;padding:14px;border:1px solid #e2e8f0;border-radius:14px;background:#fff" onclick="oOpen('${o.id}')"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${o.kind==='supp'?'🏭':'🧑‍🌾'} ${E(o.no)}</b>${chip(o.status)}</div><div style="font-weight:700;margin:6px 0">${E(o.party||'—')}</div><div style="font-size:13px;color:#475569">${E(o.title||'')}</div><div style="margin-top:8px;font-size:14px">Celkem s DPH: <b>${kc(t.total)}</b></div><div style="font-size:13px;color:#475569">Zaplaceno ${kc(t.paid)} · zbývá <b style="color:${t.remain>0.5?'#b45309':'#15803d'}">${kc(t.remain)}</b></div>${o.expected?`<div style="font-size:12.5px;color:#64748b;margin-top:4px">Dodání: ${E(dcz(o.expected))}${o.delivered?' · dodáno '+E(dcz(o.delivered)):''}</div>`:''}</div>`;}).join('')||'<div style="color:#64748b;padding:30px;text-align:center;grid-column:1/-1">Zatím žádné objednávky. Založ ji tlačítkem nahoře nebo z přijaté nabídky tlačítkem „📦 Vytvořit objednávku“.</div>'}</div>`;
@@ -11258,7 +11258,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   const cust=o.kind==='cust',sts=cust?OS_C:OS_S;
   const projOpts='<option value="">— bez projektu —</option>'+(projects||[]).map(p=>`<option value="${E(p.id)}" ${p.id===o.projectId?'selected':''}>${E((p.nabidka||'')+' · '+(p.zakaznik||'')+(p.stavba?' – '+p.stavba:''))}</option>`).join('');
   const rel=o.relId&&oByid(o.relId),qq=o.quoteId&&Q.quotes.find(x=>x.id===o.quoteId);
-  m.innerHTML=`<div class="qbox"><h3>📄 Údaje objednávky</h3><div class="qg">
+  m.innerHTML=`<div style="position:sticky;top:-16px;z-index:5;background:#f8fafc;padding:8px 0 10px;margin-top:-8px">${oChips(o,'ord')}</div><div class="qbox"><h3>📄 Údaje objednávky</h3><div class="qg">
    ${ofld('ČÍSLO',`<input style="${oi}" value="${E(o.no)}" oninput="oSet('no',this.value)">`)}
    ${ofld('STAV',`<select style="${oi}" onchange="oSet('status',this.value)">${sts.map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select>`)}
    ${ofld(cust?'ZÁKAZNÍK':'DODAVATEL',`<input style="${oi}" list="o-party" value="${E(o.party)}" oninput="oSet('party',this.value)"><datalist id="o-party">${cust?custOptions():'<option value="Basilisk">'}</datalist>`)}
@@ -11340,8 +11340,8 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  window.oPdf=async k=>{const o=oByid(oc);if(!o)return;const f=oFile(o,k);await save();const u=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);};
  window.oPrint=k=>{const o=oByid(oc);if(!o)return;const html=buildHtml(oAsQ(o,k));save();const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);fr.contentDocument.open();fr.contentDocument.write(html);fr.contentDocument.close();setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){}setTimeout(()=>fr.remove(),60000);},400);};
  window.oPreview=k=>{k=k||'ord';const o=oByid(oc);if(!o)return;const q=oAsQ(o,k);save();let pv=document.getElementById('o-pv');if(pv)pv.remove();pv=document.createElement('div');pv.id='o-pv';pv.style.cssText='position:fixed;inset:0;z-index:9600;background:#475569;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)';
-  pv.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px;background:#0f172a"><b style="color:#fff;flex:1;min-width:140px">👁 Náhled '+E(q._title||'objednávky')+' '+E(q.no)+'</b><button class="btn btn-sm btn-primary" onclick="oPdf(\''+k+'\')">📄 PDF</button><button class="btn btn-sm" onclick="oPrint(\''+k+'\')">🖨 Tisk</button><button class="btn btn-sm btn-teal" onclick="oSend(\''+k+'\')">📤 Odeslat</button><button class="btn btn-sm" onclick="document.getElementById(\'o-pv\').remove();oDraw()">✕ Zavřít</button></div><iframe id="o-pv-fr" style="flex:1;border:0;background:#fff;margin:10px;border-radius:8px"></iframe>';
-  document.body.appendChild(pv);document.getElementById('o-pv-fr').srcdoc=buildHtml(q);};
+  pv.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px;background:#0f172a"><b style="color:#fff;flex:1;min-width:140px">👁 Náhled '+E(q._title||'objednávky')+' '+E(q.no)+'</b><button class="btn btn-sm btn-primary" onclick="oPdf(\''+k+'\')">📄 PDF</button><button class="btn btn-sm" onclick="oPrint(\''+k+'\')">🖨 Tisk</button><button class="btn btn-sm btn-teal" onclick="oSend(\''+k+'\')">📤 Odeslat</button><button class="btn btn-sm" onclick="document.getElementById(\'o-pv\').remove();oDraw()">✕ Zavřít</button></div><div id="o-pv-nav" style="background:#1e293b;padding:8px 14px"></div><iframe id="o-pv-fr" style="flex:1;border:0;background:#fff;margin:10px;border-radius:8px"></iframe>';
+  document.body.appendChild(pv);document.getElementById('o-pv-nav').innerHTML=oChips(o,k,true);document.getElementById('o-pv-fr').srcdoc=buildHtml(q);};
  window.oSend=async k=>{k=k||'ord';const o=oByid(oc);if(!o)return;const f=oFile(o,k),q=oAsQ(o,k),file=new File([f.blob],f.name,{type:'application/pdf'});await save();
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:(q._title||'Objednávka')+' '+q.no,text:(q._title||'Objednávka')+' '+q.no+(o.title?' – '+o.title:'')});if(k==='ord'&&o.kind==='supp'&&o.status==='Návrh'){o.status='Odesláno dodavateli';await save();oDraw();}return;}}catch(e){if(e&&e.name==='AbortError')return;}
   oPdf(k);alert('Sdílení není dostupné, PDF se stáhlo. Pošli ho ze Souborů.');};
@@ -11421,6 +11421,25 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   return `<div class="qbox" style="border:2px solid #0f766e55"><h3>🏬 Sklad</h3>${o.received?`<div style="color:#15803d;font-weight:700;margin-bottom:8px">✓ Přijato na sklad dne ${E(dcz(o.received))}</div><button class="btn btn-sm" onclick="oUnreceive()">↩ Zrušit příjem</button>`:`<div style="font-size:13px;color:#475569;margin-bottom:8px">Až zboží od dodavatele dorazí, přijmi ho na sklad.</div><button class="btn btn-primary" onclick="oReceive()">📥 Přijmout na sklad</button>`}</div>`;
  }
  setTimeout(()=>{load().then(()=>{const L=levels();const nl=Object.values(L).filter(it=>(it.on-it.res)<n(stk().min[it.key])||it.on<0).length;const b=document.getElementById('badge-sklad');if(b)b.textContent=nl;});},1600);
+
+ /* ===== navigace v řetězci dokladů ===== */
+ function oChain(o){const c=[],r=o.relId&&oByid(o.relId);
+  if(o.kind==='cust'){const qq=o.quoteId&&Q.quotes.find(x=>x.id===o.quoteId);
+   if(qq)c.push({k:'quote',l:'Nabídka',no:qq.no,ex:1});c.push({k:'ord',l:'Prodejní objednávka',no:o.no,ex:1});
+   c.push({k:'dl',l:'Dodací list',no:o.dlNo||'vystavit',ex:!!o.dlNo});c.push({k:'inv',l:'Faktura',no:o.invNo||'vystavit',ex:!!o.invNo});
+   (o.credits||[]).forEach(d=>c.push({k:'cr:'+d.id,l:'Dobropis',no:d.no,ex:1}));
+   if(r)c.push({k:'rel',l:'Nákup u dodavatele',no:r.no,ex:1});}
+  else{if(r)c.push({k:'rel',l:'Prodejní objednávka',no:r.no,ex:1});c.push({k:'ord',l:'Nákup u dodavatele',no:o.no,ex:1});}
+  return c;}
+ function oChips(o,cur,dark){
+  const ch=oChain(o),ex=ch.filter(x=>x.ex),ix=ex.findIndex(x=>x.k===cur),pv=ix>0?ex[ix-1]:null,nx=ix>=0&&ix<ex.length-1?ex[ix+1]:null;
+  const bt=(x,lbl)=>`<button class="btn btn-sm" ${x?`onclick="oChainGo('${x.k}')"`:'disabled style="opacity:.4"'}>${lbl}</button>`;
+  return `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${bt(pv,'◀ Zpět'+(pv?': '+E(pv.l):''))}${ch.map((x,i)=>`${i?`<span style="color:${dark?'#94a3b8':'#94a3b8'}">›</span>`:''}<button class="btn btn-sm" onclick="oChainGo('${x.k}')" style="${x.k===cur?'background:#7c3aed;color:#fff;border-color:#7c3aed;':(x.ex?'':'opacity:.6;border-style:dashed;')}">${E(x.l)}<br><span style="font-size:11px;font-weight:600">${E(x.no)}</span></button>`).join('')}${bt(nx,'Dále'+(nx?': '+E(nx.l):'')+' ▶')}</div>`;}
+ window.oChainGo=async k=>{const o=oByid(oc);if(!o)return;const pv=document.getElementById('o-pv');
+  if(k==='quote'){if(pv)pv.remove();return oOpenQuote(o.quoteId);}
+  if(k==='rel'){if(pv)pv.remove();return oOpen(o.relId);}
+  if(k==='ord'){if(pv)pv.remove();oDraw();const m=document.getElementById('o-main');if(m)m.scrollTop=0;return;}
+  oPreview(k);};
  window.oToSupplier=async()=>{const o=oByid(oc);if(!o)return;
   const L=o.lines.filter(l=>n(l.cost)>0&&!['LAB','TRN'].includes(l.type)).map(l=>({type:l.type,desc:l.desc,qty:l.qty,unit:l.unit,price:l.cost,cost:'',disc:''}));
   if(!L.length)return alert('Žádná položka nemá vyplněnou nákupní cenu. Doplň nákup/jedn. u položek materiálu.');
