@@ -10660,6 +10660,94 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
 (function(){const ids=['tabBtn-manufacturers','tab-manufacturers','comboWrap-mfg','mfgChipSection','mt-mfg-toggles','att-mfg','ea-mfg','en-mfg-toggles','qt-mfg','calnote-mfg','projectMfgToggles','projectMfgContacts','selectedMfgBanner','mfgChips'];
  const hide=()=>ids.forEach(i=>{const e=document.getElementById(i);if(!e)return;e.style.display='none';const p=e.previousElementSibling;if(p&&p.tagName==='LABEL')p.style.display='none';const q=e.parentElement;if(q&&q.classList.contains('field')&&q.children.length<=2)q.style.display='none';});
  hide();new MutationObserver(hide).observe(document.body,{childList:true,subtree:true});setInterval(hide,2000);})();
+
+// Soky-bet: 🎓 Školicí materiály (celoobrazovková sekce, složky s učivem, vše jen lokálně v iPadu)
+(function(){
+ let T=null,cur='root',ov=null,viewUrl=null;
+ const uid=p=>p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const save=()=>dbSet('training',T);
+ async function load(){if(T)return;const v=await dbGet('training');T=(v&&Array.isArray(v.folders)&&Array.isArray(v.items))?v:{folders:[],items:[]};}
+ const kids=id=>T.folders.filter(f=>f.parent===id).sort((a,b)=>a.name.localeCompare(b.name,'cs'));
+ const path=id=>{const r=[];let f=T.folders.find(x=>x.id===id);while(f){r.unshift(f);f=T.folders.find(x=>x.id===f.parent);}return r;};
+ const sz=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' kB';
+ const icon=i=>i.kind==='note'?'📝':i.kind==='link'?'🔗':/pdf/.test(i.mime||'')?'📕':/^image/.test(i.mime||'')?'🖼️':/^video/.test(i.mime||'')?'🎬':/^audio/.test(i.mime||'')?'🎧':'📄';
+ const cnt=id=>T.items.filter(i=>i.folderId===id).length;
+ function tree(pid,lvl){return kids(pid).map(f=>`<div class="trf${f.id===cur?' on':''}" style="padding-left:${10+lvl*18}px" onclick="trOpen('${f.id}')">📁 ${esc(f.name)} <span class="trc">${cnt(f.id)}</span></div>`+tree(f.id,lvl+1)).join('');}
+ function draw(){
+  if(!ov)return;
+  const P=path(cur),here=T.items.filter(i=>i.folderId===cur).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),sub=kids(cur);
+  const crumbs=['<a onclick="trOpen(\'root\')">🎓 Vše</a>'].concat(P.map(f=>`<a onclick="trOpen('${f.id}')">${esc(f.name)}</a>`)).join(' › ');
+  ov.querySelector('#tr-side').innerHTML=`<div class="trf${cur==='root'?' on':''}" onclick="trOpen('root')">🎓 Všechny složky</div>`+tree('root',0)+(T.folders.length?'':'<div class="trhint">Zatím žádné složky. Klepni na „+ Složka“.</div>');
+  ov.querySelector('#tr-main').innerHTML=`<div class="trcr">${crumbs}</div>
+  <div class="trbar"><button class="btn btn-primary" onclick="trNewFolder()">📁 + Složka</button>
+  <label class="btn btn-success" style="cursor:pointer">📎 Nahrát soubory<input type="file" multiple style="display:none" onchange="trUpload(event)"></label>
+  <button class="btn" onclick="trNewNote()">📝 + Poznámka</button><button class="btn" onclick="trNewLink()">🔗 + Odkaz</button>
+  ${cur!=='root'?'<button class="btn" onclick="trRename()">✏️ Přejmenovat složku</button><button class="btn" style="color:#b91c1c" onclick="trDelFolder()">🗑 Smazat složku</button>':''}</div>
+  ${sub.length?`<div class="trgrid">${sub.map(f=>`<div class="trcard" onclick="trOpen('${f.id}')"><div style="font-size:34px">📁</div><b>${esc(f.name)}</b><span class="trc">${cnt(f.id)} položek${kids(f.id).length?' · '+kids(f.id).length+' podsložek':''}</span></div>`).join('')}</div>`:''}
+  ${cur==='root'&&!sub.length?'<div class="trhint" style="padding:40px;text-align:center;font-size:16px">Založ první složku s učivem tlačítkem <b>📁 + Složka</b>.</div>':''}
+  ${cur!=='root'?`<div class="trlist">${here.length?here.map(i=>`<div class="tritem"><div class="trico">${icon(i)}</div><div style="flex:1;min-width:0" onclick="trOpenItem('${i.id}')"><b>${esc(i.name)}</b><div class="trc">${i.kind==='file'?esc(i.fileName||'')+' · '+sz(i.size||0):i.kind==='link'?esc(i.url):esc((i.text||'').slice(0,140))} · ${esc(i.date||'')}</div></div><button class="btn btn-sm" onclick="trOpenItem('${i.id}')">Otevřít</button><button class="btn btn-sm" onclick="trDelItem('${i.id}')">🗑</button></div>`).join(''):'<div class="trhint" style="padding:24px">Složka je prázdná – nahraj soubor nebo napiš poznámku.</div>'}</div>`:''}`;
+ }
+ function build(){
+  if(ov)return;
+  if(!document.getElementById('tr-css')){const s=document.createElement('style');s.id='tr-css';s.textContent=`
+  #tr-ov{position:fixed;inset:0;z-index:9000;background:#f8fafc;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+  #tr-ov .trtop{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--primary);color:#fff}
+  #tr-ov .trtop h2{margin:0;font-size:20px;flex:1}
+  #tr-ov .trbody{flex:1;display:flex;min-height:0}
+  #tr-side{width:270px;overflow:auto;background:#fff;border-right:1px solid var(--border,#e2e8f0);padding:8px 0}
+  #tr-main{flex:1;overflow:auto;padding:16px}
+  .trf{padding:11px 10px;cursor:pointer;font-size:15px;display:flex;gap:6px;align-items:center}.trf.on{background:var(--primary-light);color:var(--primary);font-weight:700}
+  .trc{font-size:12px;color:#64748b;font-weight:400}.trhint{color:#64748b;font-size:13px;padding:10px}
+  .trcr{font-size:14px;margin-bottom:10px;color:#64748b}.trcr a{color:var(--primary);cursor:pointer;font-weight:600}
+  .trbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .trgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+  .trcard{background:#fff;border:1px solid var(--border,#e2e8f0);border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+  .trlist{display:flex;flex-direction:column;gap:8px}.tritem{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:10px 12px}
+  .trico{font-size:28px}
+  @media(max-width:800px){#tr-ov .trbody{flex-direction:column}#tr-side{width:auto;max-height:30%;border-right:0;border-bottom:1px solid #e2e8f0}}`;document.head.appendChild(s);}
+  ov=document.createElement('div');ov.id='tr-ov';
+  ov.innerHTML='<div class="trtop"><h2>🎓 Školicí materiály Soky-bet s.r.o.</h2><button class="btn" onclick="closeTraining()">← Zpět do CRM</button></div><div class="trbody"><div id="tr-side"></div><div id="tr-main"></div></div>';
+  document.body.appendChild(ov);
+ }
+ window.openTraining=async()=>{await load();build();ov.style.display='flex';draw();};
+ window.closeTraining=()=>{if(ov)ov.style.display='none';};
+ window.trOpen=id=>{cur=id;draw();};
+ window.trNewFolder=async()=>{const n=(prompt(cur==='root'?'Název nové složky:':'Název podsložky v „'+path(cur).slice(-1)[0].name+'“:')||'').trim();if(!n)return;const f={id:uid('TRF'),name:n,parent:cur,created:todayISO()};T.folders.push(f);await save();cur=f.id;draw();};
+ window.trRename=async()=>{const f=T.folders.find(x=>x.id===cur);if(!f)return;const n=(prompt('Nový název složky:',f.name)||'').trim();if(!n)return;f.name=n;await save();draw();};
+ window.trDelFolder=async()=>{const f=T.folders.find(x=>x.id===cur);if(!f)return;const ids=[f.id];for(let k=0;k<ids.length;k++)T.folders.filter(x=>x.parent===ids[k]).forEach(x=>ids.push(x.id));
+  const its=T.items.filter(i=>ids.includes(i.folderId));if(!confirm('Smazat složku „'+f.name+'“ včetně '+(ids.length-1)+' podsložek a '+its.length+' položek?'))return;
+  for(const i of its)if(i.fileId)await dbDelete('file_'+i.fileId);T.items=T.items.filter(i=>!ids.includes(i.folderId));T.folders=T.folders.filter(x=>!ids.includes(x.id));cur=f.parent||'root';await save();draw();};
+ window.trUpload=async ev=>{const fs=Array.from(ev.target.files||[]);if(!fs.length)return;
+  for(const f of fs){const fid='TR-'+uid('F');await dbSet('file_'+fid,{buffer:await readFileAsArrayBuffer(f),type:f.type||'application/octet-stream',name:f.name});
+   T.items.push({id:uid('TRI'),folderId:cur,kind:'file',name:f.name.replace(/\.[^.]+$/,''),fileName:f.name,fileId:fid,mime:f.type||'application/octet-stream',size:f.size,date:todayISO()});}
+  ev.target.value='';await save();draw();showToast('Nahráno souborů: '+fs.length);};
+ window.trNewNote=async()=>{const n=(prompt('Nadpis poznámky:')||'').trim();if(!n)return;const t=prompt('Text poznámky:')||'';T.items.push({id:uid('TRI'),folderId:cur,kind:'note',name:n,text:t,date:todayISO()});await save();draw();};
+ window.trNewLink=async()=>{const u=(prompt('Odkaz (https://…):')||'').trim();if(!u)return;const n=(prompt('Název odkazu:',u)||u).trim();T.items.push({id:uid('TRI'),folderId:cur,kind:'link',name:n,url:u,date:todayISO()});await save();draw();};
+ window.trDelItem=async id=>{const i=T.items.find(x=>x.id===id);if(!i||!confirm('Smazat „'+i.name+'“?'))return;if(i.fileId)await dbDelete('file_'+i.fileId);T.items=T.items.filter(x=>x.id!==id);await save();draw();};
+ window.trOpenItem=async id=>{const i=T.items.find(x=>x.id===id);if(!i)return;
+  if(i.kind==='link'){window.open(i.url,'_blank');return;}
+  const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:9500;background:#fff;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)';
+  const close=()=>{if(viewUrl){URL.revokeObjectURL(viewUrl);viewUrl=null;}v.remove();};
+  v.innerHTML='<div style="display:flex;gap:10px;align-items:center;padding:10px 14px;background:#f1f5f9;border-bottom:1px solid #e2e8f0"><b style="flex:1">'+esc(i.name)+'</b><span id="trv-dl"></span><button class="btn" id="trv-x">✕ Zavřít</button></div><div id="trv-b" style="flex:1;overflow:auto;min-height:0"></div>';
+  document.body.appendChild(v);v.querySelector('#trv-x').onclick=close;const b=v.querySelector('#trv-b');
+  if(i.kind==='note'){b.innerHTML='<div style="padding:20px;white-space:pre-wrap;font-size:17px;line-height:1.5">'+esc(i.text||'')+'</div>';return;}
+  const r=await dbGet('file_'+i.fileId);if(!r||!r.buffer){b.innerHTML='<div class="trhint" style="padding:30px">Soubor se v paměti nenašel.</div>';return;}
+  viewUrl=URL.createObjectURL(new Blob([r.buffer],{type:r.type}));const t=r.type||'';
+  v.querySelector('#trv-dl').innerHTML='<a class="btn" href="'+viewUrl+'" download="'+esc(i.fileName||i.name)+'">⬇️ Stáhnout</a>';
+  if(/^image/.test(t))b.innerHTML='<img src="'+viewUrl+'" style="max-width:100%;display:block;margin:auto">';
+  else if(/^video/.test(t))b.innerHTML='<video src="'+viewUrl+'" controls playsinline style="width:100%;max-height:100%"></video>';
+  else if(/^audio/.test(t))b.innerHTML='<audio src="'+viewUrl+'" controls style="width:100%;margin:20px"></audio>';
+  else if(/pdf|text/.test(t))b.innerHTML='<iframe src="'+viewUrl+'" style="width:100%;height:100%;border:0"></iframe>';
+  else b.innerHTML='<div style="padding:30px;font-size:16px">Tento typ souboru nejde zobrazit přímo. Klepni na <b>⬇️ Stáhnout</b>.</div>';};
+ // tlačítka: do uvítacího boxu (označené místo) a do horní lišty (vidět i po nahrání dat)
+ function addBtns(){
+  const bk=document.querySelector('#welcomeBox button[onclick*="openBackupModal"]');
+  if(bk&&!document.getElementById('trBtnWelcome')){const b=document.createElement('button');b.id='trBtnWelcome';b.className='btn btn-purple';b.textContent='🎓 Školicí materiály Soky-bet s.r.o.';b.onclick=()=>openTraining();bk.insertAdjacentElement('afterend',b);}
+  const ml=document.querySelector('header button[onclick*="openMailList"]');
+  if(ml&&!document.getElementById('trBtnHeader')){const b=document.createElement('button');b.id='trBtnHeader';b.className='btn';b.textContent='🎓 Školení';b.onclick=()=>openTraining();ml.insertAdjacentElement('afterend',b);}
+ }
+ addBtns();new MutationObserver(addBtns).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
