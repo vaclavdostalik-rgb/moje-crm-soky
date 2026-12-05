@@ -10811,7 +10811,15 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  async function save(){try{await dbSet('quotes',Q);}catch(e){}}
  window.getQuotesData=()=>Q;
  window.setQuotesData=async d=>{if(d&&Array.isArray(d.quotes)){Q={quotes:d.quotes,settings:d.settings||{dose:6}};loaded=true;await save();}};
- const TYPES={HA:'Healing Agent',ER7:'ER7',MR3:'MR3',LAB:'Práce',TRN:'Doprava',CUS:'Vlastní / zobchodované',OTH:'Jiné'};
+ const TYPES={HA:'Healing Agent',ER7:'ER7',MR3:'MR3',LAB:'Práce',TRN:'Doprava',CUS:'UNIE karta',OTH:'Jiné'};
+ const CAT0={HA:{desc:'Healing Agent – přísada do betonu',unit:'kg',price:'',cost:''},MR3:{desc:'MR3 malta 15 KG',unit:'ks',price:'',cost:''},ER7:{desc:'Sprej na trhliny do 0,8mm',unit:'ks',price:'',cost:''},LAB:{desc:'Aplikace / práce',unit:'m²',price:'',cost:''},TRN:{desc:'Doprava',unit:'ks',price:'',cost:''},CUS:{desc:'',unit:'ks',price:'',cost:''},OTH:{desc:'',unit:'ks',price:'',cost:''}};
+ function cat(){const c=(Q.settings&&Q.settings.catalog)||{},o={};Object.keys(CAT0).forEach(k=>{o[k]=Object.assign({},CAT0[k],c[k]||{});});return o;}
+ window.qCat=(t,f,v)=>{Q.settings=Q.settings||{};Q.settings.catalog=Q.settings.catalog||{};Q.settings.catalog[t]=Object.assign({},Q.settings.catalog[t]||{},{[f]:v});save();};
+ window.qType=async(i,v)=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const l=q.lines[i],C=cat(),o=C[l.type]||{},w=C[v];
+  if(!l.desc||l.desc===o.desc)l.desc=w.desc;if(!l.unit||l.unit===o.unit)l.unit=w.unit;
+  if(!n(l.price)||String(l.price)===String(o.price))l.price=w.price;if(!n(l.cost)||String(l.cost)===String(o.cost))l.cost=w.cost;
+  l.type=v;await save();drawLines();};
+ window.qSaveCat=async i=>{const q=Q.quotes.find(x=>x.id===cur);const l=q.lines[i];if(!confirm('Uložit tento řádek jako výchozí pro „'+TYPES[l.type]+'“? Příště se předvyplní.'))return;Q.settings.catalog=Q.settings.catalog||{};Q.settings.catalog[l.type]={desc:l.desc,unit:l.unit,price:l.price,cost:l.cost};await save();drawLines();if(typeof showToast==='function')showToast('Uloženo do katalogu.');};
  function nextNo(){const y=new Date().getFullYear();const k=Q.quotes.filter(q=>String(q.no).startsWith('SB-'+y+'-')).length+1;return 'SB-'+y+'-'+String(k).padStart(3,'0');}
  function totals(q){let sub=0,cost=0;(q.lines||[]).forEach(l=>{sub+=lineSum(l);cost+=n(l.qty)*n(l.cost);});
   const disc=sub*n(q.discount)/100,base=sub-disc,vat=base*n(q.vat)/100;return{sub,disc,base,vat,total:base+vat,cost,margin:base-cost};}
@@ -10873,8 +10881,9 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    <div><label>NÁKUPNÍ CENA Kč/kg (interní)</label><input id="qc-co" inputmode="decimal"></div>
   </div><div id="qc-res" style="margin:10px 0;font-weight:700"></div><button class="btn btn-primary" onclick="qCalcAdd()">+ Přidat do nabídky</button>
   <div style="font-size:12px;color:#64748b;margin-top:6px">Spotřeby ER7 a MR3 si doplň z technických listů. Healing Agent předvyplněn 6 kg/m³ (rozmezí 5–7,5), změň podle zadání.</div></div>
+  <details class="qbox"><summary style="font-weight:800;font-size:15px;cursor:pointer">📚 Katalog produktů (předvyplnění řádků) – klepni pro úpravu</summary><div style="font-size:12px;color:#64748b;margin:6px 0 10px">Když u řádku vybereš produkt, název, jednotka a ceny se samy předvyplní z katalogu a můžeš je přepsat. <b>UNIE karta</b> je univerzální řádek pro cokoli mimo portfolio.</div>${Object.keys(TYPES).map(k=>{const c=cat()[k];return `<div style="display:grid;grid-template-columns:130px 1fr 70px 90px 90px;gap:6px;margin-bottom:6px;align-items:center"><b style="font-size:13px">${TYPES[k]}</b><input value="${E(c.desc)}" placeholder="název" oninput="qCat('${k}','desc',this.value)" style="min-height:38px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px"><input value="${E(c.unit)}" placeholder="jedn." oninput="qCat('${k}','unit',this.value)" style="min-height:38px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px"><input value="${E(c.price)}" placeholder="prodej" inputmode="decimal" oninput="qCat('${k}','price',this.value)" style="min-height:38px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px"><input value="${E(c.cost)}" placeholder="nákup" inputmode="decimal" oninput="qCat('${k}','cost',this.value)" style="min-height:38px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px"></div>`;}).join('')}</details>
   <div class="qbox"><h3>📋 Položky</h3><div id="q-lines"></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-primary" onclick="qAddLine('CUS')">+ Přidat další produkt / řádek</button><button class="btn btn-sm" onclick="qAddLine('LAB')">+ Práce</button><button class="btn btn-sm" onclick="qAddLine('TRN')">+ Doprava</button><button class="btn btn-sm" onclick="qAddLine('OTH')">+ Jiná položka</button></div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-primary" onclick="qAddLine('CUS')">+ Přidat další produkt (UNIE karta)</button><button class="btn btn-sm" onclick="qAddLine('LAB')">+ Práce</button><button class="btn btn-sm" onclick="qAddLine('TRN')">+ Doprava</button><button class="btn btn-sm" onclick="qAddLine('OTH')">+ Jiná položka</button></div></div>
   <div class="qbox"><div class="qtot" id="q-tot"></div></div>
   <div class="qbox"><h3>📝 Poznámka v nabídce</h3><div class="qg" style="grid-template-columns:1fr"><textarea id="q-note" rows="3" oninput="qSet('note',this.value)" onchange="qSet('note',this.value)" onblur="qSet('note',this.value)" placeholder="Platební podmínky, termín dodání, podmínky aplikace…">${E(q.note)}</textarea></div></div>
   <div class="qbox"><h3>🏢 Údaje firmy v hlavičce nabídky</h3><div class="qg">${[['name','NÁZEV FIRMY'],['addr','ADRESA'],['ico','IČO'],['dic','DIČ'],['email','E-MAIL'],['tel','TELEFON'],['web','WEB'],['bank','BANKOVNÍ SPOJENÍ / ÚČET'],['sign','PODPIS (JMÉNO, FUNKCE)']].map(([k,l])=>`<div><label>${l}</label><input value="${E(co()[k])}" oninput="qCo('${k}',this.value)"></div>`).join('')}</div><div style="font-size:12px;color:#64748b;margin-top:6px">Vyplň jen to, co chceš mít v nabídce. Prázdná pole se nezobrazí.</div></div>
@@ -10886,9 +10895,9 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   const fld=(lab,inner)=>`<div><label style="font-size:10.5px;font-weight:700;color:#64748b;display:block;margin-bottom:2px">${lab}</label>${inner}</div>`;
   tb.innerHTML=q.lines.map((l,i)=>`<div class="qline" style="border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-bottom:10px;background:#f8fafc">
    <div style="display:grid;grid-template-columns:minmax(120px,190px) 1fr auto;gap:8px;align-items:end;margin-bottom:8px">
-    ${fld('PRODUKT ČÍSLO '+(i+1),`<select class="qin" onchange="qLine(${i},'type',this.value)">${Object.keys(TYPES).map(k=>`<option value="${k}" ${l.type===k?'selected':''}>${TYPES[k]}</option>`).join('')}</select>`)}
+    ${fld('PRODUKT ČÍSLO '+(i+1),`<select class="qin" onchange="qType(${i},this.value)">${Object.keys(TYPES).map(k=>`<option value="${k}" ${l.type===k?'selected':''}>${TYPES[k]}</option>`).join('')}</select>`)}
     ${fld('POPIS / NÁZEV (PŘEPIŠ CO POTŘEBUJEŠ)',`<input class="qin qdesc" value="${E(l.desc)}" oninput="qLine(${i},'desc',this.value)">`)}
-    <div style="white-space:nowrap"><button class="btn btn-sm" title="Duplikovat řádek" onclick="qDupLine(${i})">⧉</button> <button class="btn btn-sm" title="Smazat řádek" onclick="qDelLine(${i})">✕</button></div>
+    <div style="white-space:nowrap"><button class="btn btn-sm" title="Uložit řádek do katalogu (výchozí pro tento typ)" onclick="qSaveCat(${i})">💾</button> <button class="btn btn-sm" title="Duplikovat řádek" onclick="qDupLine(${i})">⧉</button> <button class="btn btn-sm" title="Smazat řádek" onclick="qDelLine(${i})">✕</button></div>
    </div>
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;align-items:end">
     ${fld('MNOŽSTVÍ',`<input class="qin" inputmode="decimal" value="${E(l.qty)}" oninput="qLine(${i},'qty',this.value)">`)}
@@ -10923,12 +10932,12 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const v=document.getElementById('qc-p').value,qty=calcQty();
   if(!qty)return alert('Doplň množství a dávku/spotřebu.');
   const a=document.getElementById('qc-a').value,b=document.getElementById('qc-b').value,c=document.getElementById('qc-c').value;
-  const desc=v==='HA'?`Healing Agent – přísada do betonu (${a} m³ × ${b} kg/m³)`:v==='ER7'?`ER7 – krystalizační nástřik (${a} m² × ${b} /m²)`:`MR3 – sanační malta (${a} m² × ${c} mm × ${b} kg/m²/mm)`;
+  const cd=cat()[v].desc;const desc=v==='HA'?`${cd} (${a} m³ × ${b} kg/m³)`:v==='ER7'?`${cd} (${a} m² × ${b} /m²)`:`${cd} (${a} m² × ${c} mm × ${b} kg/m²/mm)`;
   q.lines.push({type:v,desc,qty:String(Math.round(qty*100)/100),unit:'kg',price:document.getElementById('qc-pr').value,cost:document.getElementById('qc-co').value,disc:''});
   if(v==='HA'&&n(b))Q.settings.dose=n(b);
   await save();drawLines();
  };
- window.qAddLine=async t=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;q.lines.push({type:t,desc:t==='LAB'?'Aplikace / práce':t==='TRN'?'Doprava':'',qty:'1',unit:t==='LAB'?'m²':'ks',price:'',cost:'',disc:''});await save();drawLines(true);};
+ window.qAddLine=async t=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const c=cat()[t];q.lines.push({type:t,desc:c.desc,qty:'1',unit:c.unit,price:c.price,cost:c.cost,disc:''});await save();drawLines(true);};
  window.qLine=(i,k,v)=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;q.lines[i][k]=v;if(['qty','price','cost','disc'].includes(k)){const s=document.getElementById('qls-'+i);if(s)s.textContent=kc(lineSum(q.lines[i]));const pp=document.getElementById('qlp-'+i);if(pp)pp.innerHTML=lpHtml(q.lines[i]);}save();recalc();};
  window.qDupLine=async i=>{const q=Q.quotes.find(x=>x.id===cur);q.lines.splice(i+1,0,JSON.parse(JSON.stringify(q.lines[i])));await save();drawLines();};
  window.qDelLine=async i=>{const q=Q.quotes.find(x=>x.id===cur);q.lines.splice(i,1);await save();drawLines();};
