@@ -531,6 +531,7 @@
     <button class="btn" onclick="crmThemeMenu()">🎨 Barvy</button>
     <button class="btn" onclick="linkMenu()">🔗 Propojení</button>
     <button class="btn" onclick="openMailList()">📧 E-maily</button>
+    <button class="btn" onclick="jumpToRealizatori()">🏗️ Realizátoři</button>
   </div>
 </header>
 
@@ -788,6 +789,7 @@
       <button class="pill" onclick="setStatusFilter('Nerealizovaná')">Nerealizovaná</button>
       <button class="pill" onclick="setStatusFilter('Prohraná')">Prohraná</button>
       <button class="pill purple" id="myCrmFilterBtn" onclick="toggleMyCrmFilter()">✨ Moje vytvořené v CRM (0)</button>
+      <button class="pill" id="realizatoriFilterBtn" onclick="toggleRealizatoriFilter()" title="Pouze realizační firmy (stavitelé, aplikátoři, dodavatelé staveb)">🏗️ Soky-bet realizátoři (0)</button>
       <button class="pill warn" id="sleepingFilterBtn" onclick="cycleSleepingFilter()" title="Aktivní projekty bez poznámky či schůzky za posledních 14+ nebo 30+ dnů">💤 Spící 14+ d. (0)</button>
       <button type="button" class="pill amt-pill" data-amt="-1" onclick="toggleAmtPill(-1)">💰 Nabídky 0–499 tis.</button>
       <button type="button" class="pill amt-pill" data-amt="500000" onclick="toggleAmtPill(500000)">💰 Nad 500 tis.</button>
@@ -1626,6 +1628,7 @@
         <div class="field"><label>Pořídil</label><input type="text" id="f-poridil"></div>
         <div class="field"><label>Kód příjemce</label><input type="text" id="f-kod"></div>
         <div class="field"><label>Číslo kampaně</label><input type="text" id="f-kampan"></div>
+        <div class="field"><label>Typ firmy (pro filtr)</label><select id="f-segment"><option value="">—</option><option value="realizator">🏗️ Realizátor</option><option value="investor">Investor / zákazník</option><option value="projektant">Projektant</option><option value="betonarka">Betonárka</option></select></div>
         <div class="field full"><label>Důvod</label><input type="text" id="f-duvod"></div>
       </div>
     </div>
@@ -2477,6 +2480,7 @@ let editingCustomerName = "";
 
 let currentStatus = 'Vše';
 let onlyMyCrmOffers = false;
+let onlyRealizatori = false;
 let minAmountThreshold = 0; // 0 = off, or 100000, 200000, 500000, 1000000
 let sleepingDaysFilter = 0; // 0 = off, 14 = 14+ days, 30 = 30+ days
 let todos = [];
@@ -3051,9 +3055,23 @@ function toggleMyCrmFilter() {
   resetPageAndRender();
 }
 
+function toggleRealizatoriFilter() {
+  onlyRealizatori = !onlyRealizatori;
+  const btn = document.getElementById('realizatoriFilterBtn');
+  if (btn) btn.classList.toggle('active', onlyRealizatori);
+  resetPageAndRender();
+}
+
+function jumpToRealizatori() {
+  clearAllFilters();
+  onlyRealizatori = true;
+  switchTab('projects');
+  resetPageAndRender();
+}
+
 function setStatusFilter(st) {
   currentStatus = st;
-  document.querySelectorAll('#statusPills .pill:not(#myCrmFilterBtn):not(#sleepingFilterBtn)').forEach(b => b.classList.toggle('active', b.textContent === st));
+  document.querySelectorAll('#statusPills .pill:not(#myCrmFilterBtn):not(#sleepingFilterBtn):not(#realizatoriFilterBtn)').forEach(b => b.classList.toggle('active', b.textContent === st));
   resetPageAndRender();
 }
 
@@ -3086,7 +3104,7 @@ function syncAmtAndSortPills() {
 }
 
 function clearAllFilters() {
-  currentStatus = 'Vše'; onlyMyCrmOffers = false; minAmountThreshold = 0; sleepingDaysFilter = 0; selectedMfg = ''; selectedRep = ''; selectedFirm = '';
+  currentStatus = 'Vše'; onlyMyCrmOffers = false; onlyRealizatori = false; minAmountThreshold = 0; sleepingDaysFilter = 0; selectedMfg = ''; selectedRep = ''; selectedFirm = '';
   document.getElementById('searchInput').value = '';
   ['mfg', 'rep', 'firm'].forEach(k => {
     const inp = document.getElementById(getComboInputId(k));
@@ -3097,8 +3115,9 @@ function clearAllFilters() {
     if (clr) clr.classList.remove('show');
   });
   closeAllCombos();
-  document.querySelectorAll('#statusPills .pill:not(#myCrmFilterBtn):not(#sleepingFilterBtn)').forEach(b => b.classList.toggle('active', b.textContent === 'Vše'));
+  document.querySelectorAll('#statusPills .pill:not(#myCrmFilterBtn):not(#sleepingFilterBtn):not(#realizatoriFilterBtn)').forEach(b => b.classList.toggle('active', b.textContent === 'Vše'));
   document.getElementById('myCrmFilterBtn')?.classList.remove('active');
+  document.getElementById('realizatoriFilterBtn')?.classList.remove('active');
   document.getElementById('sleepingFilterBtn')?.classList.remove('active');
   syncAmtAndSortPills();
   resetPageAndRender();
@@ -3127,6 +3146,7 @@ function getFilteredProjects() {
       if (!matchTermin && !matchPlatnost) return false;
     }
     if (onlyMyCrmOffers && !isCreatedInCRM(p)) return false;
+    if (onlyRealizatori && p.segment !== 'realizator') return false;
     if (minAmountThreshold === -1 && !((Number(p.castka) || 0) < 500000)) return false;
     if (minAmountThreshold > 0) {
       if (!((Number(p.castka) || 0) > minAmountThreshold)) return false;
@@ -3201,6 +3221,11 @@ function renderProjects() {
   if (myCrmBtn) {
     myCrmBtn.textContent = `✨ Moje vytvořené v CRM (${myCrmCnt})`;
     myCrmBtn.classList.toggle('active', onlyMyCrmOffers);
+  }
+  const realBtn = document.getElementById('realizatoriFilterBtn');
+  if (realBtn) {
+    realBtn.textContent = `🏗️ Soky-bet realizátoři (${projects.filter(x => x.segment === 'realizator').length})`;
+    realBtn.classList.toggle('active', onlyRealizatori);
   }
   syncAmtAndSortPills();
   const mtgDateMapForRender = buildLatestMeetingDateMap();
@@ -8323,7 +8348,7 @@ function openProjectModal(id) {
   document.getElementById('m-nabidka-meta').textContent = `${p.nabidka} • Středisko ${p.stredisko || '—'}`;
   document.getElementById('deleteProjBtn').classList.remove('hidden');
 
-  const fields = ['zakaznik','stavba','gd','nabidka','status','castka','ht','datum','platnost','stredisko','reditel','poridil','prodejce','kod','kampan','duvod','poznamka','email','telefon','termin'];
+  const fields = ['zakaznik','stavba','gd','nabidka','status','castka','ht','datum','platnost','stredisko','reditel','poridil','prodejce','kod','kampan','segment','duvod','poznamka','email','telefon','termin'];
   fields.forEach(k => { const el = document.getElementById('f-' + k); if (el) { el.value = p[k] ?? ''; syncUniversalClearBtn(el); } });
   document.getElementById('quickNoteInput').value = '';
   renderProjectMeetingsSection(p.id);
@@ -8431,6 +8456,7 @@ function openNewProjectModal() {
   document.getElementById('deleteProjBtn').classList.add('hidden');
   ['zakaznik','stavba','gd','nabidka','castka','ht','platnost','stredisko','reditel','poridil','prodejce','kod','kampan','duvod','poznamka','email','telefon','termin'].forEach(k => { const el = document.getElementById('f-' + k); el.value = ''; syncUniversalClearBtn(el); });
   document.getElementById('f-status').value = 'Aktivní';
+  document.getElementById('f-segment').value = '';
   document.getElementById('f-datum').value = todayISO();
   document.getElementById('f-poridil').value = 'DOSTALIK';
   document.getElementById('quickNoteInput').value = '';
@@ -8489,6 +8515,7 @@ async function saveCurrentProject() {
     prodejce: document.getElementById('f-prodejce').value.trim(),
     kod: document.getElementById('f-kod').value.trim(),
     kampan: document.getElementById('f-kampan').value.trim(),
+    segment: (document.getElementById('f-segment') || {}).value || '',
     duvod: document.getElementById('f-duvod').value.trim(),
     poznamka: document.getElementById('f-poznamka').value.trim(),
     email: document.getElementById('f-email').value.trim(),
