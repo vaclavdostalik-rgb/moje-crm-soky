@@ -10866,8 +10866,8 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    <div><label>ČÍSLO</label><input value="${E(q.no)}" oninput="qSet('no',this.value)"></div>
    <div><label>STAV</label><select onchange="qSet('status',this.value)">${['Koncept','Odeslaná','Přijata','Zamítnuta'].map(s=>`<option ${q.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
    <div><label>ZÁKAZNÍK</label><input list="q-cust" value="${E(q.customer)}" oninput="qSet('customer',this.value)"><datalist id="q-cust">${custOptions()}</datalist></div>
-   <div><label>E-MAIL ZÁKAZNÍKA</label><input type="email" value="${E(q.email||'')}" oninput="qSet('email',this.value)"></div>
-   <div><label>TELEFON / WHATSAPP ZÁKAZNÍKA</label><input inputmode="tel" value="${E(q.phone||'')}" placeholder="+420…" oninput="qSet('phone',this.value)"></div>
+   <div><label>E-MAIL ZÁKAZNÍKA</label><input id="qh-mail" list="qh-ml" autocomplete="off" type="email" value="${E(q.email||'')}" oninput="qSet('email',this.value);qCS(this)" onchange="qCPick(this,'qh-tel',true)"><datalist id="qh-ml"></datalist></div>
+   <div><label>TELEFON / WHATSAPP ZÁKAZNÍKA</label><input id="qh-tel" inputmode="tel" value="${E(q.phone||'')}" placeholder="+420…" oninput="qSet('phone',this.value)"></div>
    <div><label>PROJEKT V CRM</label><select onchange="qSetProject(this.value)">${projOpts}</select></div>
    <div><label>PŘEDMĚT NABÍDKY / STAVBA</label><input value="${E(q.title)}" oninput="qSet('title',this.value)" placeholder="např. Sanace silážních žlabů"></div>
    <div><label>DATUM</label><input type="date" value="${E(q.date)}" oninput="qSet('date',this.value)"></div>
@@ -10890,7 +10890,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   <div class="qbox"><div class="qtot" id="q-tot"></div></div>
   <div class="qbox"><h3>📝 Poznámka v nabídce</h3><div class="qg" style="grid-template-columns:1fr"><textarea id="q-note" rows="3" oninput="qSet('note',this.value)" onchange="qSet('note',this.value)" onblur="qSet('note',this.value)" placeholder="Platební podmínky, termín dodání, podmínky aplikace…">${E(q.note)}</textarea></div></div>
   <div class="qbox"><h3>🏢 Údaje firmy v hlavičce nabídky</h3><div class="qg">${[['name','NÁZEV FIRMY'],['addr','ADRESA'],['ico','IČO'],['dic','DIČ'],['email','E-MAIL'],['tel','TELEFON'],['web','WEB'],['bank','BANKOVNÍ SPOJENÍ / ÚČET'],['sign','PODPIS (JMÉNO, FUNKCE)']].map(([k,l])=>`<div><label>${l}</label><input value="${E(co()[k])}" oninput="qCo('${k}',this.value)"></div>`).join('')}</div><div style="font-size:12px;color:#64748b;margin-top:6px">Vyplň jen to, co chceš mít v nabídce. Prázdná pole se nezobrazí.</div></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:30px"><button class="btn btn-primary" onclick="qPreview()">👁 Náhled nabídky</button><button class="btn btn-primary" onclick="qPrint()">🖨 Tisk / PDF</button><button class="btn btn-teal" onclick="qXlsx(false)">📊 Excel</button><button class="btn" onclick="qXlsx(true)">📊 Excel interní</button><button class="btn btn-primary" onclick="qSendDlg()">📤 Odeslat (e-mail / WhatsApp)</button><button class="btn btn-teal" onclick="qToProject()">➡️ Přenést částku do projektu</button><button class="btn" onclick="qDup()">⧉ Duplikovat</button><button class="btn" style="color:#b91c1c" onclick="qDel()">🗑 Smazat</button></div>`;
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:30px"><button class="btn btn-primary" onclick="qPreview()">👁 Náhled nabídky</button><button class="btn btn-primary" onclick="qPdf()">📄 Stáhnout PDF</button><button class="btn btn-primary" onclick="qPrint()">🖨 Tisk</button><button class="btn btn-teal" onclick="qXlsx(false)">📊 Excel</button><button class="btn" onclick="qXlsx(true)">📊 Excel interní</button><button class="btn btn-primary" onclick="qSendDlg()">📤 Odeslat (e-mail / WhatsApp)</button><button class="btn btn-teal" onclick="qToProject()">➡️ Přenést částku do projektu</button><button class="btn" onclick="qDup()">⧉ Duplikovat</button><button class="btn" style="color:#b91c1c" onclick="qDel()">🗑 Smazat</button></div>`;
   drawLines();qCalcUi();
  }
  function drawLines(focusLast){
@@ -10993,7 +10993,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   syncNote();const q=Q.quotes.find(x=>x.id===cur);if(!q)return;
   let pv=document.getElementById('q-pv');if(pv)pv.remove();
   pv=document.createElement('div');pv.id='q-pv';pv.style.cssText='position:fixed;inset:0;z-index:9500;background:#475569;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)';
-  pv.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px;background:#0f172a"><b style="color:#fff;flex:1;min-width:140px">👁 Náhled nabídky '+E(q.no)+'</b><button class="btn btn-sm btn-primary" onclick="qPrint()">🖨 Tisk / PDF</button><button class="btn btn-sm btn-teal" onclick="qXlsx(false)">📊 Excel</button><button class="btn btn-sm" onclick="qXlsx(true)">📊 Excel interní</button><button class="btn btn-sm btn-primary" onclick="qSendDlg()">📤 Odeslat</button><button class="btn btn-sm" onclick="document.getElementById(\'q-pv\').remove()">✕ Zavřít</button></div><div style="flex:1;overflow:auto;padding:14px;display:flex;justify-content:center"><iframe id="q-pv-fr" style="width:100%;max-width:820px;height:100%;min-height:1000px;border:0;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.4)"></iframe></div>';
+  pv.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px;background:#0f172a"><b style="color:#fff;flex:1;min-width:140px">👁 Náhled nabídky '+E(q.no)+'</b><button class="btn btn-sm btn-primary" onclick="qPdf()">📄 PDF</button><button class="btn btn-sm" onclick="qPrint()">🖨 Tisk</button><button class="btn btn-sm btn-teal" onclick="qXlsx(false)">📊 Excel</button><button class="btn btn-sm" onclick="qXlsx(true)">📊 Excel interní</button><button class="btn btn-sm btn-primary" onclick="qSendDlg()">📤 Odeslat</button><button class="btn btn-sm" onclick="document.getElementById(\'q-pv\').remove()">✕ Zavřít</button></div><div style="flex:1;overflow:auto;padding:14px;display:flex;justify-content:center"><iframe id="q-pv-fr" style="width:100%;max-width:820px;height:100%;min-height:1000px;border:0;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.4)"></iframe></div>';
   document.body.appendChild(pv);document.getElementById('q-pv-fr').srcdoc=buildHtml(q);
  };
  window.qPrint=()=>{
@@ -11059,6 +11059,97 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  }
  function xlsxFile(internal){syncNote();const q=Q.quotes.find(x=>x.id===cur);if(!q)return null;const name=('Nabidka_'+q.no+(internal?'_interni':'')+'.xlsx').replace(/[^A-Za-z0-9._-]/g,'_');return{blob:buildXlsx(q,internal),name};}
  window.qXlsx=internal=>{const f=xlsxFile(internal);if(!f)return;const u=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);if(typeof showToast==='function')showToast('Excel stažen: '+f.name);};
+ /* --- skutečné PDF (kreslení na canvas -> JPEG -> PDF) --- */
+ function pdfPages(q){
+  const c=co(),t=totals(q),hasD=q.lines.some(l=>n(l.disc));
+  const vr=n(q.vat),gross=q.lines.reduce((a,l)=>a+n(l.qty)*n(l.price),0),lineDisc=gross-t.sub,saveBase=lineDisc+t.disc,saveVat=saveBase*(1+vr/100);
+  const W=1240,H=1754,M=70,R=1170,F='-apple-system,Helvetica,Arial,sans-serif',pages=[];let cv,x,y;
+  const newPage=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='top';pages.push(cv);y=M;};
+  const font=(sz,b)=>{x.font=(b?'700 ':'400 ')+sz+'px '+F;};
+  const txt=(s,px,py,o)=>{o=o||{};font(o.sz||20,o.b);x.fillStyle=o.c||'#0f172a';x.textAlign=o.al||'left';x.fillText(String(s),px,py);};
+  const wrap=(s,w,sz,b)=>{font(sz,b);const out=[];String(s||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(wd=>{const test=line?line+' '+wd:wd;if(x.measureText(test).width>w&&line){out.push(line);line=wd;}else line=test;});out.push(line);});return out;};
+  const rr=(px,py,w,h,r)=>{x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();};
+  const hl=(py,col,wd)=>{x.strokeStyle=col;x.lineWidth=wd||1;x.beginPath();x.moveTo(M,py);x.lineTo(R,py);x.stroke();};
+  const CZ=s=>f2(s);
+  newPage();
+  /* hlavička */
+  x.fillStyle='#1e3a8a';rr(M,y,84,84,16);x.fill();txt('SB',M+42,y+24,{sz:36,b:1,c:'#fff',al:'center'});
+  txt(c.name,M+104,y+4,{sz:36,b:1});
+  const meta=[c.addr&&c.addr.replace(/\n/g,', '),(c.ico?'IČO: '+c.ico:'')+(c.dic?'   DIČ: '+c.dic:''),[c.email,c.tel,c.web].filter(Boolean).join('  ·  ')].filter(s=>s&&s.trim());
+  meta.forEach((m,i)=>txt(m,M+104,y+48+i*24,{sz:18,c:'#475569'}));
+  txt('CENOVÁ NABÍDKA',R,y,{sz:36,b:1,c:'#0f766e',al:'right'});
+  txt('č. '+q.no,R,y+46,{sz:22,b:1,al:'right'});txt('Datum: '+dcz(q.date),R,y+76,{sz:20,al:'right'});txt('Platnost do: '+validTo(q),R,y+102,{sz:20,al:'right'});
+  y+=132;hl(y,'#0f766e',4);y+=26;
+  /* dodavatel / odběratel */
+  const bw=(R-M-24)/2;
+  const sup=[c.name].concat(c.addr?c.addr.split('\n'):[]).concat(c.ico?['IČO: '+c.ico]:[]),cus=wrap(q.customer,bw-32,22,1);
+  const bh=Math.max(sup.length,cus.length)*28+56;
+  x.strokeStyle='#cbd5e1';x.lineWidth=2;rr(M,y,bw,bh,14);x.stroke();rr(M+bw+24,y,bw,bh,14);x.stroke();
+  txt('DODAVATEL',M+16,y+12,{sz:15,b:1,c:'#64748b'});txt('ODBĚRATEL',M+bw+40,y+12,{sz:15,b:1,c:'#64748b'});
+  sup.forEach((s,i)=>txt(s,M+16,y+40+i*28,{sz:i?20:22,b:!i}));cus.forEach((s,i)=>txt(s,M+bw+40,y+40+i*28,{sz:22,b:1}));
+  y+=bh+22;
+  if(q.title){wrap('Předmět nabídky: '+q.title,R-M,21,0).forEach(s=>{txt(s,M,y,{sz:21});y+=30;});y+=8;}
+  /* tabulka */
+  const cols=hasD?[{h:'#',l:M+8},{h:'Popis',l:M+56,w:395},{h:'Množství',r:625},{h:'Jedn.',l:638},{h:'Cena/jedn.|bez DPH',r:775},{h:'Sleva',r:895},{h:'Celkem|bez DPH',r:1030},{h:'Celkem|s DPH '+q.vat+' %',r:R-8}]:
+   [{h:'#',l:M+8},{h:'Popis',l:M+56,w:500},{h:'Množství',r:720},{h:'Jedn.',l:736},{h:'Cena/jedn.|bez DPH',r:890},{h:'Celkem|bez DPH',r:1030},{h:'Celkem|s DPH '+q.vat+' %',r:R-8}];
+  const tableHead=()=>{x.fillStyle='#0f766e';rr(M,y,R-M,62,8);x.fill();cols.forEach(co2=>{const ls=co2.h.split('|');ls.forEach((s,i)=>txt(s,co2.r||co2.l,y+(ls.length>1?8:20)+i*24,{sz:16,b:1,c:'#fff',al:co2.r?'right':'left'}));});y+=62;};
+  tableHead();
+  const dw=cols[1].w;
+  q.lines.forEach((l,i)=>{
+   const lines=wrap(l.desc||'',dw,20,1),rh=Math.max(lines.length,1)*28+22;
+   if(y+rh>H-150){newPage();tableHead();}
+   const v=[String(i+1),null,CZ(n(l.qty)),l.unit||'',CZ(n(l.price))].concat(hasD?[n(l.disc)?CZ(n(l.disc))+' %':'']:[]).concat([CZ(lineSum(l)),CZ(lineSum(l)*(1+vr/100))]);
+   cols.forEach((co2,k)=>{if(k===1){lines.forEach((s,j)=>txt(s,co2.l,y+11+j*28,{sz:20,b:1}));}else txt(v[k],co2.r||co2.l,y+11,{sz:20,al:co2.r?'right':'left'});});
+   y+=rh;hl(y,'#e2e8f0',1);
+  });
+  y+=22;
+  /* součty */
+  const rows=[];if(lineDisc>0.005||n(q.discount))rows.push(['Cena před slevami',kc(gross)]);if(lineDisc>0.005)rows.push(['Sleva na položkách','−'+kc(lineDisc)]);if(n(q.discount))rows.push(['Další sleva '+q.discount+' %','−'+kc(t.disc)]);
+  rows.push(['Cena celkem bez DPH',kc(t.base),1]);rows.push(['DPH '+q.vat+' %',kc(t.vat)]);
+  const noteL=q.note?wrap(q.note,R-M-24,20,0):[];
+  const need=rows.length*34+80+(saveBase>0.005?80:0)+(noteL.length?noteL.length*28+70:0)+150;
+  if(y+need>H-110)newPage();
+  const lx=700;rows.forEach(r=>{txt(r[0],lx,y,{sz:21,b:r[2]});txt(r[1],R,y,{sz:21,b:r[2],al:'right'});y+=34;});
+  x.strokeStyle='#0f766e';x.lineWidth=3;x.beginPath();x.moveTo(lx,y+2);x.lineTo(R,y+2);x.stroke();y+=12;
+  txt('Cena celkem s DPH',lx,y+2,{sz:26,b:1});txt(kc(t.total),R,y+2,{sz:26,b:1,al:'right'});y+=54;
+  if(saveBase>0.005){const sw=R-lx;x.fillStyle='#ecfdf5';x.strokeStyle='#6ee7b7';x.lineWidth=2;rr(lx,y,sw,66,12);x.fill();x.stroke();
+   txt('Ušetříte '+kc(saveBase)+' bez DPH',lx+sw/2,y+10,{sz:21,b:1,c:'#065f46',al:'center'});
+   txt('('+kc(saveVat)+' s DPH)'+(gross?'  ·  sleva celkem '+f2(saveBase/gross*100)+' %':''),lx+sw/2,y+36,{sz:18,c:'#065f46',al:'center'});y+=90;}
+  if(noteL.length){y+=8;x.fillStyle='#0f766e';x.fillRect(M,y,5,noteL.length*28+34);txt('Poznámka a podmínky',M+20,y,{sz:20,b:1});y+=34;noteL.forEach(s=>{txt(s,M+20,y,{sz:20});y+=28;});y+=22;}
+  y+=36;x.strokeStyle='#0f172a';x.lineWidth=1;x.beginPath();x.moveTo(M,y+50);x.lineTo(M+330,y+50);x.stroke();txt(c.sign||('Za '+c.name),M,y+58,{sz:18,c:'#475569'});
+  /* patičky */
+  pages.forEach((p,i)=>{x=p.getContext('2d');x.textBaseline='top';x.strokeStyle='#cbd5e1';x.lineWidth=1;x.beginPath();x.moveTo(M,H-96);x.lineTo(R,H-96);x.stroke();
+   if(c.bank)txt('Bankovní spojení: '+c.bank,M,H-84,{sz:17,c:'#475569'});
+   txt([c.email,c.tel,c.web].filter(Boolean).join('  ·  '),R,H-84,{sz:17,c:'#475569',al:'right'});
+   txt(q.no+'  ·  strana '+(i+1)+'/'+pages.length,W/2,H-54,{sz:16,c:'#94a3b8',al:'center'});});
+  return pages;
+ }
+ function pdfBlob(q){
+  const pages=pdfPages(q),jp=pages.map(p=>{const b=atob(p.toDataURL('image/jpeg',0.88).split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{bytes:u,w:p.width,h:p.height};});
+  const enc=new TextEncoder(),parts=[],offs=[];let off=0;const push=b=>{parts.push(b);off+=b.length;},str=s=>enc.encode(s);
+  push(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]));
+  const obj=(nn,body)=>{offs[nn]=off;push(str(nn+' 0 obj\n'));body.forEach(push);push(str('\nendobj\n'));};
+  obj(1,[str('<< /Type /Catalog /Pages 2 0 R >>')]);
+  obj(2,[str('<< /Type /Pages /Kids ['+jp.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] /Count '+jp.length+' >>')]);
+  jp.forEach((j,i)=>{const pn=3+3*i,cn=pn+1,im=pn+2,ct='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+   obj(pn,[str(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${cn} 0 R >>`)]);
+   obj(cn,[str(`<< /Length ${ct.length} >>\nstream\n${ct}\nendstream`)]);
+   obj(im,[str(`<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.bytes.length} >>\nstream\n`),j.bytes,str('\nendstream')]);});
+  const total=3+3*jp.length,xo=off;push(str('xref\n0 '+total+'\n0000000000 65535 f \n'));for(let k=1;k<total;k++)push(str(String(offs[k]).padStart(10,'0')+' 00000 n \n'));
+  push(str(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF`));
+  return new Blob(parts,{type:'application/pdf'});
+ }
+ function pdfFile(){syncNote();const q=Q.quotes.find(x=>x.id===cur);if(!q)return null;return{blob:pdfBlob(q),name:('Nabidka_'+q.no+'.pdf').replace(/[^A-Za-z0-9._-]/g,'_')};}
+ window.qPdf=()=>{const f=pdfFile();if(!f)return;const u=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);if(typeof showToast==='function')showToast('PDF staženo: '+f.name);};
+ window.qPdfTest=()=>pdfFile();
+ /* --- našeptávač kontaktů --- */
+ const nz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ window.qCS=el=>{const v=nz(el.value.trim());const dl=document.getElementById(el.getAttribute('list'));if(!dl||v.length<2)return;
+  const r=[];for(const c of (contacts||[])){if(!c||!c.email)continue;if(nz(c.name+' '+(c.org||'')+' '+c.email).includes(v)){r.push(c);if(r.length>=15)break;}}
+  dl.innerHTML=r.map(c=>`<option value="${E(c.email)}" label="${E((c.name||'')+(c.org?' · '+c.org:''))}">${E((c.name||'')+(c.org?' · '+c.org:''))}</option>`).join('');};
+ window.qCPick=(el,telId,hdr)=>{const v=el.value.trim().toLowerCase();const c=(contacts||[]).find(x=>x&&x.email&&String(x.email).toLowerCase()===v);if(!c)return;
+  const t=document.getElementById(telId);if(t&&c.phone&&!t.value.trim()){t.value=c.phone;if(hdr)qSet('phone',c.phone);}
+  if(hdr)qSet('email',el.value.trim());};
  /* --- odeslání nabídky: e-mail / WhatsApp / sdílení s přílohou --- */
  function waNum(s){let d=String(s||'').replace(/[^\d+]/g,'');if(d.startsWith('+'))d=d.slice(1);else if(d.startsWith('00'))d=d.slice(2);d=d.replace(/\D/g,'');if(d.length===9)d='420'+d;return d;}
  function msgText(q,withAtt){
@@ -11074,10 +11165,10 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   const inp='width:100%;box-sizing:border-box;min-height:42px;font-size:15px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px';
   d.innerHTML=`<div style="background:#fff;border-radius:16px;max-width:620px;width:100%;max-height:94vh;overflow:auto;padding:18px">
    <h3 style="margin:0 0 10px">📤 Odeslat nabídku ${E(q.no)}</h3>
-   <div class="qg"><div><label>E-MAIL ZÁKAZNÍKA</label><input id="qs-mail" style="${inp}" type="email" value="${E(q.email||'')}"></div><div><label>TELEFON / WHATSAPP</label><input id="qs-tel" style="${inp}" inputmode="tel" value="${E(q.phone||'')}" placeholder="+420…"></div></div>
+   <div class="qg"><div><label>E-MAIL ZÁKAZNÍKA (NAPOVÍDÁ Z KONTAKTŮ)</label><input id="qs-mail" list="qs-ml" autocomplete="off" oninput="qCS(this)" onchange="qCPick(this,'qs-tel',false)" style="${inp}" type="email" value="${E(q.email||'')}"><datalist id="qs-ml"></datalist></div><div><label>TELEFON / WHATSAPP</label><input id="qs-tel" style="${inp}" inputmode="tel" value="${E(q.phone||'')}" placeholder="+420…"></div></div>
    <label style="font-size:11.5px;font-weight:700;color:#64748b;display:block;margin:10px 0 3px">PŘEDMĚT E-MAILU</label><input id="qs-sub" style="${inp}" value="${E(subject(q))}">
-   <label style="font-size:11.5px;font-weight:700;color:#64748b;display:block;margin:10px 0 3px">TEXT ZPRÁVY (UPRAV PODLE POTŘEBY)</label><textarea id="qs-body" rows="9" style="${inp}">${E(msgText(q,false))}</textarea>
-   <label style="font-size:11.5px;font-weight:700;color:#64748b;display:block;margin:10px 0 3px">PŘÍLOHA PŘI SDÍLENÍ</label><select id="qs-att" style="${inp}"><option value="html">Nabídka (soubor .html, vypadá jako náhled, jde vytisknout do PDF)</option><option value="xlsx">Excel (.xlsx)</option></select>
+   <label style="font-size:11.5px;font-weight:700;color:#64748b;display:block;margin:10px 0 3px">TEXT ZPRÁVY (UPRAV PODLE POTŘEBY)</label><textarea id="qs-body" rows="9" style="${inp}">${E(msgText(q,true))}</textarea>
+   <label style="font-size:11.5px;font-weight:700;color:#64748b;display:block;margin:10px 0 3px">PŘÍLOHA PŘI SDÍLENÍ</label><select id="qs-att" style="${inp}"><option value="pdf">PDF nabídka</option><option value="pdfxlsx">PDF nabídka + Excel</option><option value="xlsx">Excel (.xlsx)</option><option value="html">Nabídka (soubor .html)</option><option value="xlsx">Excel (.xlsx)</option></select>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
     <button class="btn btn-primary" onclick="qSendDo('share')">📎 Odeslat s přílohou (Pošta / WhatsApp)</button>
     <button class="btn btn-teal" onclick="qSendDo('mail')">✉️ E-mail (text)</button>
@@ -11093,9 +11184,12 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   if(mode==='mail'){if(!q.email&&!confirm('Není vyplněný e-mail zákazníka. Otevřít e-mail bez adresáta?'))return;markSent(q);location.href='mailto:'+encodeURIComponent(q.email)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);return;}
   if(mode==='wa'){const num=waNum(q.phone);if(!num&&!confirm('Není vyplněný telefon. Otevřít WhatsApp a vybrat kontakt ručně?'))return;markSent(q);window.open('https://wa.me/'+num+'?text='+encodeURIComponent(body),'_blank');return;}
   const att=document.getElementById('qs-att').value;let file;
-  if(att==='xlsx'){const f=xlsxFile(false);file=new File([f.blob],f.name,{type:f.blob.type});}
+  let files=null;
+  if(att==='pdf'||att==='pdfxlsx'){const p=pdfFile();files=[new File([p.blob],p.name,{type:'application/pdf'})];if(att==='pdfxlsx'){const f=xlsxFile(false);files.push(new File([f.blob],f.name,{type:f.blob.type}));}}
+  else if(att==='xlsx'){const f=xlsxFile(false);file=new File([f.blob],f.name,{type:f.blob.type});}
   else{file=new File([buildHtml(q)],('Nabidka_'+q.no+'.html').replace(/[^A-Za-z0-9._-]/g,'_'),{type:'text/html'});}
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:sub,text:body});markSent(q);return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  if(!files)files=[file];
+  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:sub,text:body});markSent(q);return;}}catch(e){if(e&&e.name==='AbortError')return;}
   alert('Sdílení souborů tady není dostupné. Použij tlačítko „E-mail (text)“ nebo „WhatsApp (text)“ a soubor přidej ručně.');
  };
  window.qShare=async()=>{const f=xlsxFile(false);if(!f)return;const file=new File([f.blob],f.name,{type:f.blob.type});
