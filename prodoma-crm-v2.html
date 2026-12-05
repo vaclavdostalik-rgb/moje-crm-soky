@@ -586,7 +586,7 @@
 <div class="container">
   <!-- TAB 0: TODAY & TO-DO (RANNÍ PŘEHLED + JEDNOTNÉ ÚKOLY) -->
   <div id="tab-today" class="panel hidden">
-    <div class="meta-line" style="margin:0 0 6px;color:#7c3aed;font-weight:700">Verze 6.12. 22:30 · manažer a pipeline</div>
+    <div class="meta-line" style="margin:0 0 6px;color:#7c3aed;font-weight:700">Verze 5.12. 23:30 · pipeline přežije import Excelu</div>
     <div id="bizToday"></div>
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
       <div>
@@ -9842,7 +9842,7 @@ function renderCalendar() {
 /* ================= EXCEL / CSV IMPORT & EXPORT ================= */
 function excelDateToISO(v) {
   if (!v) return '';
-  if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0,10);
+  if (v instanceof Date && !isNaN(v)) { const d = new Date(v.getTime() + 12 * 3600 * 1000); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
   if (typeof v === 'number' && v > 20000) return new Date(Math.round((v - 25569) * 86400 * 1000)).toISOString().slice(0,10);
   const s = String(v).trim();
   const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(s);
@@ -9913,7 +9913,10 @@ function handleSpreadsheetImport(ev) {
         const mergedNote = mergeProjectNotes(existing.poznamka || '', excelNote);
         const excelMfgs = String(r[col('Výrobci')] || '').split(',').map(x => x.trim()).filter(Boolean);
 
+        const xlsStatus = String(r[col('Status')] || 'Aktivní').trim() || 'Aktivní';
+        const crmDecided = isExisting && (existing.faze || existing.prohra) && ['Vyhraná','Prohraná','Nerealizovaná'].includes(existing.status);
         const item = {
+          ...existing, /* zachová pipeline: fáze, další krok, historie, důvod prohry, poslední aktivita… */
           id: existing.id || nab || ('IMP-' + i),
           stredisko: String(r[col('Středisko')] || '').trim(),
           reditel: String(r[col('Regionální ředitel')] || '').trim(),
@@ -9925,13 +9928,13 @@ function handleSpreadsheetImport(ev) {
           stavba: String(r[col('Název příjemce 2')] || '').trim(),
           gd: existing.gd || String(r[col('GD (Generální dodavatel)')] || r[col('GD')] || '').trim(),
           kampan: String(r[col('Číslo kampaně')] || '').trim(),
-          status: String(r[col('Status')] || 'Aktivní').trim() || 'Aktivní',
+          status: (crmDecided && xlsStatus === 'Aktivní') ? existing.status : xlsStatus,
           datum: excelDateToISO(r[col('Datum')]),
           platnost: excelDateToISO(r[col('Datum platnosti nabídky')]),
           duvod: String(r[col('Důvod')] || '').trim(),
           poznamka: mergedNote,
           castka: parseFloat(r[col('Částka nabídky')]) || 0,
-          ht: parseFloat(r[col('HT')]) || 0,
+          ht: parseFloat(r[col('HT')]) || existing.ht || 0,
           email: existing.email || String(r[col('E-mail')] || '').trim(),
           telefon: existing.telefon || String(r[col('Telefon')] || '').trim(),
           termin: existing.termin || excelDateToISO(r[col('Termín kroku')]),
@@ -10685,7 +10688,7 @@ window.linkMenu=()=>{const ov=modal(`<h3 style="margin:0">🔗 Propojení s druh
  window.pipeListMore=()=>{listN+=150;renderPipeline();};
  function base(){const from=perFrom(),q=String(ps.q||'').trim().toLowerCase(),td=todayISO();
   return P().filter(p=>{if(lost(p))return false;if(ps.rep&&repKey(p)!==ps.rep)return false;
-   if(from&&lastAct(p)<from)return false;if(ps.min&&n(p.castka)<ps.min)return false;
+   if(from&&lastAct(p)&&lastAct(p)<from)return false;if(ps.min&&n(p.castka)<ps.min)return false;
    if(q&&!`${p.zakaznik||''} ${p.stavba||''} ${p.nabidka||''} ${p.gd||''} ${p.krok||''}`.toLowerCase().includes(q))return false;return true;});}
  function onlyOk(p,td){if(!ps.only)return true;if(won(p))return false;const f=flags(p,td);return ps.only==='problem'?(f.over||f.nostep||f.rot||f.exp):!!f[ps.only];}
  function stepLine(p,td){if(won(p))return `<div style="margin-top:6px;font-size:13px;color:#15803d;font-weight:700">✅ Vyhráno${n(p.ht)?' · HT '+kc(n(p.ht)):''}</div>`;
@@ -10831,7 +10834,7 @@ window.linkMenu=()=>{const ov=modal(`<h3 style="margin:0">🔗 Propojení s druh
   ${drill?`<div class="card" style="padding:12px;margin-top:12px"><h3 style="margin:0 0 6px">Největší otevřené obchody: ${E(repName(drill))}</h3>${dl.map(p=>`<div onclick="openProjectModal('${E(p.id)}')" style="cursor:pointer;padding:7px 0;border-top:1px solid #f1f5f9;font-size:14px"><b>${E(p.zakaznik)}</b> ${p.stavba?'· '+E(p.stavba).slice(0,50):''} · ${kc(n(p.castka))} · ${E(fz(p))} · ${p.krok||p.termin?'➜ '+E(p.krok||'')+' '+E(dcz(p.termin)):'<span style="color:#b45309">bez kroku</span>'}${p.lastActivity?` · <span style="color:#94a3b8">${daysAgo(p.lastActivity)} dní bez aktivity</span>`:''}</div>`).join('')||'<div class="meta-line">Žádné otevřené obchody.</div>'}</div>`:''}
   <div class="card" style="padding:12px;margin-top:12px"><h3 style="margin:0 0 6px">Proč obchody padají</h3><div style="font-size:14px">${Object.entries(reasons).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>E(k)+' <b>('+v+')</b>').join(' · ')||'Zatím žádné prohrané obchody.'}</div></div>
   <div class="card" style="padding:12px;margin-top:12px"><h3 style="margin:0 0 6px">🧹 Kvalita dat</h3><div style="font-size:14px;line-height:1.8">${noRep?`<b>${noRep}×</b> projekt bez obchodníka<br>`:''}${noAmt?`<b>${noAmt}×</b> otevřený obchod bez částky<br>`:''}${dupl.length?`<b>${dupl.length}×</b> možná duplicita zákazníka: ${dupl.slice(0,5).map(x=>E(x.join(' ≈ '))).join(' · ')}<br>`:''}${(noRep+noAmt+dupl.length)?'':'✓ Data vypadají v pořádku.'}</div></div>
-  <div class="meta-line" style="margin-top:10px">verze 5.12. 23:55 · pipeline v2 + klikací karty</div>`;
+  <div class="meta-line" style="margin-top:10px">verze 5.12. 23:30 · pipeline přežije import Excelu</div>`;
  };
  /* ----- panel Dnes pro manažera ----- */
  window.crmMgrToday=()=>{const el=document.getElementById('bizToday');if(!el)return;const td=todayISO(),all=P().filter(p=>isOpen(p)&&big(p)),it=[];
