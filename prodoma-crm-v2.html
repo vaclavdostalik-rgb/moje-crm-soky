@@ -6457,23 +6457,23 @@ function renderToday() {
 
   // KPI cards
   kpiEl.innerHTML = `
-    <div class="kpi-card">
-      <div class="kpi-label">🤝 Schůzky (dnes / 7 d.)</div>
+    <div class="kpi-card kpi-go" role="button" tabindex="0" onclick="kpiGo('todayMeetingsList')" title="Klepni pro zobrazení">
+      <div class="kpi-label">🤝 Schůzky (dnes / 7 d.) <span class="kpi-arrow">›</span></div>
       <div class="kpi-val" style="color:var(--teal);">${todayTomorrowMtgs} <span style="font-size:13px; color:var(--muted); font-weight:600;">/ ${nearMeetings.length} týden</span></div>
       <div class="kpi-sub">Naplánovaná jednání</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">📅 Termíny projektů</div>
+    <div class="kpi-card kpi-go" role="button" tabindex="0" onclick="kpiGo('todayFollowupsList')" title="Klepni pro zobrazení">
+      <div class="kpi-label">📅 Termíny projektů <span class="kpi-arrow">›</span></div>
       <div class="kpi-val" style="color:${overdueFollowups ? 'var(--danger)' : 'var(--primary)'};">${overdueFollowups} <span style="font-size:13px; color:var(--muted); font-weight:600;">/ ${nearFollowups.length} týden</span></div>
       <div class="kpi-sub">${overdueFollowups ? 'K vyřízení dnes / po termínu' : 'Vše v termínu'}</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">⏰ Končící nabídky</div>
+    <div class="kpi-card kpi-go" role="button" tabindex="0" onclick="kpiGo('todayExpiringList')" title="Klepni pro zobrazení">
+      <div class="kpi-label">⏰ Končící nabídky <span class="kpi-arrow">›</span></div>
       <div class="kpi-val" style="color:${expiringAtts.length ? 'var(--warning)' : 'var(--success)'};">${expiringAtts.length}</div>
       <div class="kpi-sub">Do 7 dnů nebo po platnosti</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">✅ Otevřené úkoly</div>
+    <div class="kpi-card kpi-go" role="button" tabindex="0" onclick="kpiGo('unifiedTodoList')" title="Klepni pro zobrazení">
+      <div class="kpi-label">✅ Otevřené úkoly <span class="kpi-arrow">›</span></div>
       <div class="kpi-val" style="color:var(--primary);">${openTodos.length}</div>
       <div class="kpi-sub">Vlastní + schůzky + porady</div>
     </div>
@@ -10831,7 +10831,7 @@ window.linkMenu=()=>{const ov=modal(`<h3 style="margin:0">🔗 Propojení s druh
   ${drill?`<div class="card" style="padding:12px;margin-top:12px"><h3 style="margin:0 0 6px">Největší otevřené obchody: ${E(repName(drill))}</h3>${dl.map(p=>`<div onclick="openProjectModal('${E(p.id)}')" style="cursor:pointer;padding:7px 0;border-top:1px solid #f1f5f9;font-size:14px"><b>${E(p.zakaznik)}</b> ${p.stavba?'· '+E(p.stavba).slice(0,50):''} · ${kc(n(p.castka))} · ${E(fz(p))} · ${p.krok||p.termin?'➜ '+E(p.krok||'')+' '+E(dcz(p.termin)):'<span style="color:#b45309">bez kroku</span>'}${p.lastActivity?` · <span style="color:#94a3b8">${daysAgo(p.lastActivity)} dní bez aktivity</span>`:''}</div>`).join('')||'<div class="meta-line">Žádné otevřené obchody.</div>'}</div>`:''}
   <div class="card" style="padding:12px;margin-top:12px"><h3 style="margin:0 0 6px">Proč obchody padají</h3><div style="font-size:14px">${Object.entries(reasons).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>E(k)+' <b>('+v+')</b>').join(' · ')||'Zatím žádné prohrané obchody.'}</div></div>
   <div class="card" style="padding:12px;margin-top:12px"><h3 style="margin:0 0 6px">🧹 Kvalita dat</h3><div style="font-size:14px;line-height:1.8">${noRep?`<b>${noRep}×</b> projekt bez obchodníka<br>`:''}${noAmt?`<b>${noAmt}×</b> otevřený obchod bez částky<br>`:''}${dupl.length?`<b>${dupl.length}×</b> možná duplicita zákazníka: ${dupl.slice(0,5).map(x=>E(x.join(' ≈ '))).join(' · ')}<br>`:''}${(noRep+noAmt+dupl.length)?'':'✓ Data vypadají v pořádku.'}</div></div>
-  <div class="meta-line" style="margin-top:10px">verze 5.12. 23:30 · manažer a pipeline v2</div>`;
+  <div class="meta-line" style="margin-top:10px">verze 5.12. 23:55 · pipeline v2 + klikací karty</div>`;
  };
  /* ----- panel Dnes pro manažera ----- */
  window.crmMgrToday=()=>{const el=document.getElementById('bizToday');if(!el)return;const td=todayISO(),all=P().filter(p=>isOpen(p)&&big(p)),it=[];
@@ -10862,6 +10862,12 @@ window.linkMenu=()=>{const ov=modal(`<h3 style="margin:0">🔗 Propojení s druh
  setTimeout(()=>{const b=document.getElementById('badge-pipeline');if(b)b.textContent=P().filter(isOpen).length;try{crmMgrToday();}catch(e){}},1500);
  const _rt=window.renderToday;if(typeof _rt==='function')window.renderToday=function(){const r=_rt.apply(this,arguments);try{crmMgrToday();}catch(e){}return r;};
 })();
+
+/* klikací KPI karty na ploše Dnes */
+(function(){const s=document.createElement('style');s.textContent=`.kpi-go{cursor:pointer;transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}.kpi-go:active{transform:scale(.97)}.kpi-go:hover{box-shadow:0 4px 14px rgba(15,23,42,.12)}.kpi-arrow{float:right;font-size:20px;line-height:14px;opacity:.55}.kpi-flash{animation:kpiFlash 1.6s ease}@keyframes kpiFlash{0%,40%{box-shadow:0 0 0 4px var(--primary)}100%{box-shadow:0 0 0 0 transparent}}`;document.head.appendChild(s);})();
+window.kpiGo=id=>{if(id==='unifiedTodoList'&&typeof setTodoFilter==='function'){try{setTodoFilter('open');}catch(e){}}
+ const l=document.getElementById(id);if(!l)return;const b=l.closest('.box')||l;b.classList.remove('kpi-flash');void b.offsetWidth;b.classList.add('kpi-flash');
+ const y=b.getBoundingClientRect().top+scrollY-((document.querySelector('header')||{}).offsetHeight||0)-12;scrollTo({top:Math.max(0,y),behavior:'smooth'});};
 </script>
 </body>
 </html>
