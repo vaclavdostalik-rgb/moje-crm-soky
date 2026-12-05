@@ -10876,7 +10876,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   <div class="qbox"><h3>📋 Položky</h3><div id="q-lines"></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-primary" onclick="qAddLine('CUS')">+ Přidat další produkt / řádek</button><button class="btn btn-sm" onclick="qAddLine('LAB')">+ Práce</button><button class="btn btn-sm" onclick="qAddLine('TRN')">+ Doprava</button><button class="btn btn-sm" onclick="qAddLine('OTH')">+ Jiná položka</button></div></div>
   <div class="qbox"><div class="qtot" id="q-tot"></div></div>
-  <div class="qbox"><h3>📝 Poznámka v nabídce</h3><div class="qg" style="grid-template-columns:1fr"><textarea rows="3" oninput="qSet('note',this.value)" placeholder="Platební podmínky, termín dodání, podmínky aplikace…">${E(q.note)}</textarea></div></div>
+  <div class="qbox"><h3>📝 Poznámka v nabídce</h3><div class="qg" style="grid-template-columns:1fr"><textarea id="q-note" rows="3" oninput="qSet('note',this.value)" onchange="qSet('note',this.value)" onblur="qSet('note',this.value)" placeholder="Platební podmínky, termín dodání, podmínky aplikace…">${E(q.note)}</textarea></div></div>
   <div class="qbox"><h3>🏢 Údaje firmy v hlavičce nabídky</h3><div class="qg">${[['name','NÁZEV FIRMY'],['addr','ADRESA'],['ico','IČO'],['dic','DIČ'],['email','E-MAIL'],['tel','TELEFON'],['web','WEB'],['bank','BANKOVNÍ SPOJENÍ / ÚČET'],['sign','PODPIS (JMÉNO, FUNKCE)']].map(([k,l])=>`<div><label>${l}</label><input value="${E(co()[k])}" oninput="qCo('${k}',this.value)"></div>`).join('')}</div><div style="font-size:12px;color:#64748b;margin-top:6px">Vyplň jen to, co chceš mít v nabídce. Prázdná pole se nezobrazí.</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:30px"><button class="btn btn-primary" onclick="qPreview()">👁 Náhled nabídky</button><button class="btn btn-primary" onclick="qPrint()">🖨 Tisk / PDF</button><button class="btn btn-teal" onclick="qXlsx(false)">📊 Excel</button><button class="btn" onclick="qXlsx(true)">📊 Excel interní</button><button class="btn" onclick="qShare()">📤 Sdílet</button><button class="btn btn-teal" onclick="qToProject()">➡️ Přenést částku do projektu</button><button class="btn" onclick="qDup()">⧉ Duplikovat</button><button class="btn" style="color:#b91c1c" onclick="qDel()">🗑 Smazat</button></div>`;
   drawLines();qCalcUi();
@@ -10946,7 +10946,8 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  function dcz(s){try{return s?new Date(s).toLocaleDateString('cs-CZ'):'';}catch(e){return '';}}
  function buildHtml(q){
   const t=totals(q),c=co(),hasD=q.lines.some(l=>n(l.disc));
-  const rows=q.lines.map((l,i)=>`<tr><td>${i+1}</td><td>${E(l.desc)}</td><td class="r">${f2(n(l.qty))}</td><td>${E(l.unit)}</td><td class="r">${f2(n(l.price))}</td>${hasD?`<td class="r">${n(l.disc)?f2(n(l.disc))+' %':''}</td>`:''}<td class="r">${f2(lineSum(l))}</td></tr>`).join('');
+  const vr=n(q.vat),gross=q.lines.reduce((a,l)=>a+n(l.qty)*n(l.price),0),lineDisc=gross-t.sub,saveBase=lineDisc+t.disc,saveVat=saveBase*(1+vr/100);
+  const rows=q.lines.map((l,i)=>`<tr><td>${i+1}</td><td><b>${E(l.desc)}</b></td><td class="r">${f2(n(l.qty))}</td><td>${E(l.unit)}</td><td class="r">${f2(n(l.price))}</td>${hasD?`<td class="r">${n(l.disc)?f2(n(l.disc))+' %':''}</td>`:''}<td class="r">${f2(lineSum(l))}</td><td class="r">${f2(lineSum(l)*(1+vr/100))}</td></tr>`).join('');
   const meta=[c.addr&&E(c.addr).replace(/\n/g,'<br>'),(c.ico?'IČO: '+E(c.ico):'')+(c.dic?' &nbsp; DIČ: '+E(c.dic):''),c.email&&E(c.email),c.tel&&E(c.tel),c.web&&E(c.web)].filter(Boolean).join('<br>');
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${E(q.no)}</title><style>
   @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#0f172a;margin:0;padding:28px;font-size:13px;line-height:1.45}
@@ -10958,7 +10959,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border-bottom:1px solid #e2e8f0;padding:8px 6px;text-align:left;vertical-align:top}
   th{background:#0f766e;color:#fff;font-size:10.5px;text-transform:uppercase}.r{text-align:right}
   .tot{margin-top:14px;margin-left:auto;width:290px;line-height:1.9}.tot .row{display:flex;justify-content:space-between}.tot .g{border-top:2px solid #0f766e;margin-top:4px;padding-top:4px;font-size:17px;font-weight:800}
-  .note{margin-top:20px;white-space:pre-wrap;border-left:3px solid #0f766e;padding-left:10px}
+  .sv{margin-top:12px;margin-left:auto;width:290px;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;border-radius:10px;padding:9px 12px;font-size:13px;text-align:right}.note{margin-top:20px;white-space:pre-wrap;border-left:3px solid #0f766e;padding-left:10px}
   .ft{margin-top:34px;display:flex;justify-content:space-between;gap:20px;font-size:11.5px;color:#475569;border-top:1px solid #cbd5e1;padding-top:10px}
   .sg{margin-top:36px;width:240px;border-top:1px solid #0f172a;padding-top:4px;font-size:11.5px;color:#475569}
   </style></head><body>
@@ -10966,22 +10967,25 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   <div class="dt"><h1>CENOVÁ NABÍDKA</h1><div><b>č. ${E(q.no)}</b></div><div>Datum: ${E(dcz(q.date))}</div><div>Platnost do: ${E(validTo(q))}</div></div></div>
   <div class="two"><div class="bx"><div class="k">Dodavatel</div><b>${E(c.name)}</b>${c.addr?'<br>'+E(c.addr).replace(/\n/g,'<br>'):''}${c.ico?'<br>IČO: '+E(c.ico):''}</div><div class="bx"><div class="k">Odběratel</div><b>${E(q.customer)}</b></div></div>
   ${q.title?`<div style="margin-top:14px"><b>Předmět nabídky:</b> ${E(q.title)}</div>`:''}
-  <table><thead><tr><th>#</th><th>Popis</th><th class="r">Množství</th><th>Jedn.</th><th class="r">Cena/jedn. Kč</th>${hasD?'<th class="r">Sleva</th>':''}<th class="r">Celkem Kč</th></tr></thead><tbody>${rows}</tbody></table>
-  <div class="tot">${n(q.discount)?`<div class="row"><span>Mezisoučet</span><span>${kc(t.sub)}</span></div><div class="row"><span>Sleva ${E(q.discount)} %</span><span>−${kc(t.disc)}</span></div>`:''}<div class="row"><span>Základ bez DPH</span><span>${kc(t.base)}</span></div><div class="row"><span>DPH ${E(q.vat)} %</span><span>${kc(t.vat)}</span></div><div class="row g"><span>Celkem k úhradě</span><span>${kc(t.total)}</span></div></div>
+  <table><thead><tr><th>#</th><th>Popis</th><th class="r">Množství</th><th>Jedn.</th><th class="r">Cena/jedn. bez DPH</th>${hasD?'<th class="r">Sleva</th>':''}<th class="r">Celkem bez DPH</th><th class="r">Celkem s DPH ${E(q.vat)} %</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="tot">${(lineDisc>0.005||n(q.discount))?`<div class="row"><span>Cena před slevami</span><span>${kc(gross)}</span></div>`:''}${lineDisc>0.005?`<div class="row"><span>Sleva na položkách</span><span>−${kc(lineDisc)}</span></div>`:''}${n(q.discount)?`<div class="row"><span>Další sleva ${E(q.discount)} %</span><span>−${kc(t.disc)}</span></div>`:''}<div class="row" style="border-top:1px solid #cbd5e1;margin-top:3px;padding-top:3px"><span><b>Cena celkem bez DPH</b></span><span><b>${kc(t.base)}</b></span></div><div class="row"><span>DPH ${E(q.vat)} %</span><span>${kc(t.vat)}</span></div><div class="row g"><span>Cena celkem s DPH</span><span>${kc(t.total)}</span></div></div>
+  ${saveBase>0.005?`<div class="sv"><b>Ušetříte ${kc(saveBase)} bez DPH</b> (${kc(saveVat)} s DPH)${gross?` &nbsp;·&nbsp; sleva celkem ${f2(saveBase/gross*100)} %`:''}</div>`:''}
   ${q.note?`<div class="note"><b>Poznámka a podmínky</b><br>${E(q.note)}</div>`:''}
   <div class="sg">${E(c.sign||'Za '+c.name)}</div>
   <div class="ft"><div>${c.bank?'Bankovní spojení: '+E(c.bank):''}</div><div style="text-align:right">${[c.email,c.tel,c.web].filter(Boolean).map(E).join(' · ')}</div></div>
   </body></html>`;
  }
+ function syncNote(){const q=Q.quotes.find(x=>x.id===cur),ta=document.getElementById('q-note');if(q&&ta&&typeof ta.value==='string'&&ta.value!==q.note&&ta.tagName==='TEXTAREA'){q.note=ta.value;save();}}
+ window.qBuildHtml=id=>buildHtml(Q.quotes.find(x=>x.id===(id||cur)));
  window.qPreview=()=>{
-  const q=Q.quotes.find(x=>x.id===cur);if(!q)return;
+  syncNote();const q=Q.quotes.find(x=>x.id===cur);if(!q)return;
   let pv=document.getElementById('q-pv');if(pv)pv.remove();
   pv=document.createElement('div');pv.id='q-pv';pv.style.cssText='position:fixed;inset:0;z-index:9500;background:#475569;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)';
   pv.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px;background:#0f172a"><b style="color:#fff;flex:1;min-width:140px">👁 Náhled nabídky '+E(q.no)+'</b><button class="btn btn-sm btn-primary" onclick="qPrint()">🖨 Tisk / PDF</button><button class="btn btn-sm btn-teal" onclick="qXlsx(false)">📊 Excel</button><button class="btn btn-sm" onclick="qXlsx(true)">📊 Excel interní</button><button class="btn btn-sm" onclick="qShare()">📤 Sdílet</button><button class="btn btn-sm" onclick="document.getElementById(\'q-pv\').remove()">✕ Zavřít</button></div><div style="flex:1;overflow:auto;padding:14px;display:flex;justify-content:center"><iframe id="q-pv-fr" style="width:100%;max-width:820px;height:100%;min-height:1000px;border:0;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.4)"></iframe></div>';
   document.body.appendChild(pv);document.getElementById('q-pv-fr').srcdoc=buildHtml(q);
  };
  window.qPrint=()=>{
-  const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const html=buildHtml(q);
+  syncNote();const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const html=buildHtml(q);
   const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
   fr.contentDocument.open();fr.contentDocument.write(html);fr.contentDocument.close();
   setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();}}setTimeout(()=>fr.remove(),60000);},400);
@@ -11024,6 +11028,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   const rb=add([null,S('Základ bez DPH',1),null,null,null,null,F(`G${rs}+G${rd}`,t.base,3)]);
   const rv=add([null,S('DPH %',1),null,null,null,N(n(q.vat),3),F(`G${rb}*F${r+1}/100`,t.vat,3)]);
   add([null,S('Celkem k úhradě',1),null,null,null,null,F(`G${rb}+G${rv}`,t.total,3)]);
+  {const gr=q.lines.reduce((a,l)=>a+n(l.qty)*n(l.price),0),sv=gr-t.base;if(sv>0.005){add([]);add([null,S('Ušetříte (sleva celkem, bez DPH)',1),null,null,null,null,N(sv,3)]);}}
   if(internal){add([]);add([null,S('INTERNĚ: nákup celkem',1),null,null,null,null,N(t.cost,3)]);add([null,S('INTERNĚ: zisk',1),null,null,null,null,F(`G${rb}-G${r}`,t.margin,3)]);add([null,S('INTERNĚ: marže %',1),null,null,null,null,N(t.base?t.margin/t.base*100:0,3)]);}
   if(q.note){add([]);add([S('Poznámka',1),S(q.note)]);}
   if(c.bank){add([]);add([S('Bankovní spojení',1),S(c.bank)]);}
@@ -11040,7 +11045,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    {name:'xl/worksheets/sheet1.xml',data:X+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="2" width="52" customWidth="1"/><col min="3" max="10" width="15" customWidth="1"/></cols><sheetData>'+sheet+'</sheetData></worksheet>'}
   ]);
  }
- function xlsxFile(internal){const q=Q.quotes.find(x=>x.id===cur);if(!q)return null;const name=('Nabidka_'+q.no+(internal?'_interni':'')+'.xlsx').replace(/[^A-Za-z0-9._-]/g,'_');return{blob:buildXlsx(q,internal),name};}
+ function xlsxFile(internal){syncNote();const q=Q.quotes.find(x=>x.id===cur);if(!q)return null;const name=('Nabidka_'+q.no+(internal?'_interni':'')+'.xlsx').replace(/[^A-Za-z0-9._-]/g,'_');return{blob:buildXlsx(q,internal),name};}
  window.qXlsx=internal=>{const f=xlsxFile(internal);if(!f)return;const u=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);if(typeof showToast==='function')showToast('Excel stažen: '+f.name);};
  window.qShare=async()=>{const f=xlsxFile(false);if(!f)return;const file=new File([f.blob],f.name,{type:f.blob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:f.name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
