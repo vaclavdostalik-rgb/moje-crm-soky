@@ -10873,18 +10873,35 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    <div><label>NÁKUPNÍ CENA Kč/kg (interní)</label><input id="qc-co" inputmode="decimal"></div>
   </div><div id="qc-res" style="margin:10px 0;font-weight:700"></div><button class="btn btn-primary" onclick="qCalcAdd()">+ Přidat do nabídky</button>
   <div style="font-size:12px;color:#64748b;margin-top:6px">Spotřeby ER7 a MR3 si doplň z technických listů. Healing Agent předvyplněn 6 kg/m³ (rozmezí 5–7,5), změň podle zadání.</div></div>
-  <div class="qbox"><h3>📋 Položky</h3><div style="overflow-x:auto"><table class="qlt"><thead><tr><th>Typ</th><th style="min-width:200px">Popis</th><th>Množství</th><th>Jedn.</th><th>Cena/jedn.</th><th>Sleva %</th><th>Nákup/jedn. (interní)</th><th style="text-align:right">Celkem</th><th style="text-align:right">Zisk / marže</th><th></th></tr></thead><tbody id="q-lines"></tbody></table></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-sm" onclick="qAddLine('LAB')">+ Práce</button><button class="btn btn-sm" onclick="qAddLine('TRN')">+ Doprava</button><button class="btn btn-sm btn-primary" onclick="qAddLine('CUS')">+ Prázdný řádek (vlastní / zobchodované)</button><button class="btn btn-sm" onclick="qAddLine('OTH')">+ Jiná položka</button></div></div>
+  <div class="qbox"><h3>📋 Položky</h3><div id="q-lines"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-primary" onclick="qAddLine('CUS')">+ Přidat další produkt / řádek</button><button class="btn btn-sm" onclick="qAddLine('LAB')">+ Práce</button><button class="btn btn-sm" onclick="qAddLine('TRN')">+ Doprava</button><button class="btn btn-sm" onclick="qAddLine('OTH')">+ Jiná položka</button></div></div>
   <div class="qbox"><div class="qtot" id="q-tot"></div></div>
   <div class="qbox"><h3>📝 Poznámka v nabídce</h3><div class="qg" style="grid-template-columns:1fr"><textarea rows="3" oninput="qSet('note',this.value)" placeholder="Platební podmínky, termín dodání, podmínky aplikace…">${E(q.note)}</textarea></div></div>
   <div class="qbox"><h3>🏢 Údaje firmy v hlavičce nabídky</h3><div class="qg">${[['name','NÁZEV FIRMY'],['addr','ADRESA'],['ico','IČO'],['dic','DIČ'],['email','E-MAIL'],['tel','TELEFON'],['web','WEB'],['bank','BANKOVNÍ SPOJENÍ / ÚČET'],['sign','PODPIS (JMÉNO, FUNKCE)']].map(([k,l])=>`<div><label>${l}</label><input value="${E(co()[k])}" oninput="qCo('${k}',this.value)"></div>`).join('')}</div><div style="font-size:12px;color:#64748b;margin-top:6px">Vyplň jen to, co chceš mít v nabídce. Prázdná pole se nezobrazí.</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:30px"><button class="btn btn-primary" onclick="qPreview()">👁 Náhled nabídky</button><button class="btn btn-primary" onclick="qPrint()">🖨 Tisk / PDF</button><button class="btn btn-teal" onclick="qXlsx(false)">📊 Excel</button><button class="btn" onclick="qXlsx(true)">📊 Excel interní</button><button class="btn" onclick="qShare()">📤 Sdílet</button><button class="btn btn-teal" onclick="qToProject()">➡️ Přenést částku do projektu</button><button class="btn" onclick="qDup()">⧉ Duplikovat</button><button class="btn" style="color:#b91c1c" onclick="qDel()">🗑 Smazat</button></div>`;
   drawLines();qCalcUi();
  }
- function drawLines(){
+ function drawLines(focusLast){
   const q=Q.quotes.find(x=>x.id===cur);const tb=document.getElementById('q-lines');if(!q||!tb)return;
-  tb.innerHTML=q.lines.map((l,i)=>`<tr><td><select onchange="qLine(${i},'type',this.value)">${Object.keys(TYPES).map(k=>`<option value="${k}" ${l.type===k?'selected':''}>${TYPES[k]}</option>`).join('')}</select></td><td><input value="${E(l.desc)}" oninput="qLine(${i},'desc',this.value)"></td><td><input inputmode="decimal" style="min-width:80px" value="${E(l.qty)}" oninput="qLine(${i},'qty',this.value)"></td><td><input style="min-width:56px" value="${E(l.unit)}" oninput="qLine(${i},'unit',this.value)"></td><td><input inputmode="decimal" style="min-width:90px" value="${E(l.price)}" oninput="qLine(${i},'price',this.value)"></td><td><input inputmode="decimal" style="min-width:64px" value="${E(l.disc||'')}" placeholder="0" oninput="qLine(${i},'disc',this.value)"></td><td><input inputmode="decimal" style="min-width:90px" value="${E(l.cost)}" oninput="qLine(${i},'cost',this.value)"></td><td style="text-align:right;white-space:nowrap" id="qls-${i}">${kc(lineSum(l))}</td><td style="text-align:right;white-space:nowrap" id="qlp-${i}">${lpHtml(l)}</td><td style="white-space:nowrap"><button class="btn btn-sm" title="Duplikovat řádek" onclick="qDupLine(${i})">⧉</button> <button class="btn btn-sm" onclick="qDelLine(${i})">✕</button></td></tr>`).join('')||'<tr><td colspan="10" style="color:#64748b;padding:10px">Zatím bez položek. Použij kalkulátor nebo tlačítka níže.</td></tr>';
+  const fld=(lab,inner)=>`<div><label style="font-size:10.5px;font-weight:700;color:#64748b;display:block;margin-bottom:2px">${lab}</label>${inner}</div>`;
+  tb.innerHTML=q.lines.map((l,i)=>`<div class="qline" style="border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-bottom:10px;background:#f8fafc">
+   <div style="display:grid;grid-template-columns:minmax(120px,190px) 1fr auto;gap:8px;align-items:end;margin-bottom:8px">
+    ${fld('PRODUKT ČÍSLO '+(i+1),`<select class="qin" onchange="qLine(${i},'type',this.value)">${Object.keys(TYPES).map(k=>`<option value="${k}" ${l.type===k?'selected':''}>${TYPES[k]}</option>`).join('')}</select>`)}
+    ${fld('POPIS / NÁZEV (PŘEPIŠ CO POTŘEBUJEŠ)',`<input class="qin qdesc" value="${E(l.desc)}" oninput="qLine(${i},'desc',this.value)">`)}
+    <div style="white-space:nowrap"><button class="btn btn-sm" title="Duplikovat řádek" onclick="qDupLine(${i})">⧉</button> <button class="btn btn-sm" title="Smazat řádek" onclick="qDelLine(${i})">✕</button></div>
+   </div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;align-items:end">
+    ${fld('MNOŽSTVÍ',`<input class="qin" inputmode="decimal" value="${E(l.qty)}" oninput="qLine(${i},'qty',this.value)">`)}
+    ${fld('JEDNOTKA',`<input class="qin" value="${E(l.unit)}" oninput="qLine(${i},'unit',this.value)">`)}
+    ${fld('PRODEJNÍ CENA / JEDN.',`<input class="qin" inputmode="decimal" value="${E(l.price)}" oninput="qLine(${i},'price',this.value)">`)}
+    ${fld('SLEVA %',`<input class="qin" inputmode="decimal" value="${E(l.disc||'')}" placeholder="0" oninput="qLine(${i},'disc',this.value)">`)}
+    ${fld('NÁKUPNÍ CENA / JEDN.',`<input class="qin" inputmode="decimal" value="${E(l.cost)}" oninput="qLine(${i},'cost',this.value)">`)}
+    ${fld('CELKEM ŘÁDEK',`<div id="qls-${i}" style="min-height:40px;display:flex;align-items:center;font-weight:800;font-size:15px">${kc(lineSum(l))}</div>`)}
+    ${fld('ZISK / MARŽE',`<div id="qlp-${i}" style="min-height:40px;display:flex;align-items:center;text-align:left">${lpHtml(l)}</div>`)}
+   </div></div>`).join('')||'<div style="color:#64748b;padding:10px">Zatím bez produktů. Přidej první tlačítkem níže nebo použij kalkulátor.</div>';
+  tb.querySelectorAll('.qin').forEach(el=>{el.style.cssText='width:100%;box-sizing:border-box;min-height:40px;font-size:15px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff';});
   recalc();
+  if(focusLast){const d=tb.querySelectorAll('.qdesc');const e=d[d.length-1];if(e){e.focus();try{e.scrollIntoView({block:'center'});}catch(x){}}}
  }
  function recalc(){
   const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const t=totals(q);const el=document.getElementById('q-tot');if(!el)return;
@@ -10911,7 +10928,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   if(v==='HA'&&n(b))Q.settings.dose=n(b);
   await save();drawLines();
  };
- window.qAddLine=async t=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;q.lines.push({type:t,desc:t==='LAB'?'Aplikace / práce':t==='TRN'?'Doprava':'',qty:'1',unit:t==='LAB'?'m²':'ks',price:'',cost:'',disc:''});await save();drawLines();};
+ window.qAddLine=async t=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;q.lines.push({type:t,desc:t==='LAB'?'Aplikace / práce':t==='TRN'?'Doprava':'',qty:'1',unit:t==='LAB'?'m²':'ks',price:'',cost:'',disc:''});await save();drawLines(true);};
  window.qLine=(i,k,v)=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;q.lines[i][k]=v;if(['qty','price','cost','disc'].includes(k)){const s=document.getElementById('qls-'+i);if(s)s.textContent=kc(lineSum(q.lines[i]));const pp=document.getElementById('qlp-'+i);if(pp)pp.innerHTML=lpHtml(q.lines[i]);}save();recalc();};
  window.qDupLine=async i=>{const q=Q.quotes.find(x=>x.id===cur);q.lines.splice(i+1,0,JSON.parse(JSON.stringify(q.lines[i])));await save();drawLines();};
  window.qDelLine=async i=>{const q=Q.quotes.find(x=>x.id===cur);q.lines.splice(i,1);await save();drawLines();};
