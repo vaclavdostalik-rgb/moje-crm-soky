@@ -12006,7 +12006,8 @@ window.renderTendry=async()=>{await load();const el=$('tab-tendry');if(!el)retur
  if(tdWeb===null){let last=null;try{last=localStorage.getItem('soky_td_web');}catch(e){}if(last===null)last=SRC[0].u;const all=SRC.concat(tdMySrc);tdWeb=last?(all.find(x=>x.u===last)||null):false;}
  const a=list(),pill=(k,l)=>`<button type="button" class="pill ${tdFilter===k?'active':''}" onclick="tdSetF('${k}')">${l}</button>`;
  const crmUrl=location.origin+location.pathname;
- el.innerHTML=`<div class="box" style="margin-bottom:12px">
+ if(!$('td-head')){el.innerHTML='<div id="td-head"></div><div id="td-src"></div><div id="td-webbox"></div><div id="td-list" style="display:flex;flex-direction:column;gap:10px"></div>';}
+ $('td-head').innerHTML=`<div class="box" style="margin-bottom:12px">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
    <div><h2 style="margin:0">🏛 Tendry – veřejné zakázky</h2><div class="meta-line">Zakázky z etendry.cz a profilů zadavatelů: lhůty, dokumentace, kdo vyhrál → nový zákazník.</div></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -12018,22 +12019,33 @@ window.renderTendry=async()=>{await load();const el=$('tab-tendry');if(!el)retur
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center">
    ${pill('aktivni','Aktivní')}${pill('7dni','⏰ Končí do 7 dní')}${pill('podano','📨 Podané')}${pill('vitez','🏆 Doplnit vítěze')}${pill('archiv','🗄 Archiv')}${pill('vse','Vše')}
    <input type="search" placeholder="Hledat název, VZ, zadavatele…" value="${E(tdQ)}" oninput="tdSearch(this.value)" style="flex:1;min-width:200px;min-height:38px">
-  </div></div>
- ${srcHtml()}
- ${tdWeb?webHtml():''}
- <div id="td-list" style="display:flex;flex-direction:column;gap:10px">${a.length?a.map(card).join(''):`<div class="box meta-line" style="text-align:center;padding:26px">Žádné tendry v tomto filtru. Na stránce zakázky klepni na Sdílet → „Do Soky-bet CRM“ a tady na 📋 Vložit ze schránky.</div>`}</div>`;};
+  </div></div>`;
+ $('td-src').innerHTML=srcHtml();
+ const wb=$('td-webbox'),want=tdWeb?tdWeb.u:'';
+ if(wb.dataset.u!==want){wb.dataset.u=want;wb.innerHTML=tdWeb?webHtml():'';navReset();}else navBtns();
+ $('td-list').innerHTML=a.length?a.map(card).join(''):`<div class="box meta-line" style="text-align:center;padding:26px">Žádné tendry v tomto filtru. Na stránce zakázky klepni na Sdílet → „Do Soky-bet CRM“ a tady na 📋 Vložit ze schránky.</div>`;};
 function srcHtml(){const all=SRC.concat(tdMySrc.map(x=>Object.assign({g:'Moje zdroje',my:1},x))),groups=[...new Set(all.map(x=>x.g))];
  return `<div class="box" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>🔎 Kde hledat zakázky</b><button type="button" class="btn btn-sm" onclick="tdAddSrc()">＋ Přidat vlastní web</button></div>
  ${groups.map(g=>`<div style="margin-top:8px"><div class="meta-line" style="font-weight:800;margin-bottom:4px">${E(g)}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${all.filter(x=>x.g===g).map(x=>{const i=all.indexOf(x);return `<span style="display:inline-flex;gap:2px"><button type="button" class="btn btn-sm ${x.emb?'btn-primary':''}" title="${E(x.d||x.u)}" onclick="tdSrc(${i})">${x.emb?'🏛 ':''}${E(x.n)}</button>${x.my?`<button type="button" class="btn btn-sm" title="Odebrat" onclick="tdDelSrc('${E(x.u)}')">✕</button>`:''}</span>`;}).join('')}</div></div>`).join('')}
  <div class="meta-line" style="margin-top:6px">Klepnutím otevřeš web přímo tady v CRM. Najetím/podržením uvidíš popis.</div></div>`;}
 function webHtml(){return `<div class="box" style="margin-bottom:12px;padding:8px">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b>🌐 ${E(tdWeb.n)}</b>
-  <span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm" onclick="tdWebReload()">↻ Domů</button><button type="button" class="btn btn-sm" onclick="window.open('${E(tdWeb.u)}','_blank')">↗ Otevřít v Safari</button><button type="button" class="btn btn-sm" onclick="tdWebClose()">✕ Zavřít</button></span></div>
- <iframe id="td-frame" src="${E(tdWeb.u)}" style="width:100%;height:72vh;border:1px solid #cbd5e1;border-radius:10px;background:#fff" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm" id="td-back" onclick="tdWebBack()" style="min-width:64px">◀ Zpět</button><button type="button" class="btn btn-sm" id="td-fwd" onclick="tdWebFwd()" style="min-width:64px">Vpřed ▶</button><button type="button" class="btn btn-sm" onclick="tdWebReload()">⌂ Domů</button><button type="button" class="btn btn-sm" onclick="window.open('${E(tdWeb.u)}','_blank')">↗ Otevřít v Safari</button><button type="button" class="btn btn-sm" onclick="tdWebClose()">✕ Zavřít</button></span></div>
+ <iframe id="td-frame" src="${E(tdWeb.u)}" onload="tdFrameLoad()" style="width:100%;height:72vh;border:1px solid #cbd5e1;border-radius:10px;background:#fff" referrerpolicy="no-referrer-when-downgrade"></iframe>
  <div class="meta-line" style="margin-top:6px">Když zůstane okno prázdné, web zobrazení uvnitř jiné aplikace nepovoluje – použij ↗ Otevřít v Safari. Pro vložení zakázky do CRM ji otevři v Safari (↗ nebo tlačítkem „Otevřít“ u zakázky), dej Sdílet → Do Soky-bet CRM a pak 📋 Vložit ze schránky.</div></div>`;}
-window.tdSrc=i=>{const all=SRC.concat(tdMySrc.map(x=>Object.assign({g:'Moje zdroje',my:1},x)));tdWeb=all[i];LS_set('soky_td_web',tdWeb.u);renderTendry().then(()=>{const f=$('td-frame');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});});};
+window.tdSrc=i=>{const all=SRC.concat(tdMySrc.map(x=>Object.assign({g:'Moje zdroje',my:1},x)));if(tdWeb&&tdWeb.u===all[i].u){tdWebReload();const f=$('td-frame');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});return;}tdWeb=all[i];LS_set('soky_td_web',tdWeb.u);renderTendry().then(()=>{const f=$('td-frame');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});});};
 window.tdWebClose=()=>{tdWeb=null;LS_set('soky_td_web','');renderTendry();};
-window.tdWebReload=()=>{const f=$('td-frame');if(f&&tdWeb)f.src=tdWeb.u;};
+window.tdWebReload=()=>{const f=$('td-frame');if(f&&tdWeb){nav.back=0;f.src=tdWeb.u;}};
+/* Zpět / Vpřed ve vloženém webu: prohlížeč sdílí historii stránky a rámečku, takže history.back() vrací krok v rámečku.
+   Hlídáme, abychom nikdy nevycouvali z CRM samotného. */
+let nav={base:0,back:0,pend:'',first:true};
+function navReset(){nav={base:history.length,back:0,pend:'',first:true};navBtns();}
+function navPos(){return Math.max(0,history.length-nav.base-nav.back);}
+function navBtns(){const b=$('td-back'),f=$('td-fwd');if(b){b.disabled=navPos()<=0;b.style.opacity=b.disabled?.4:1;}if(f){f.disabled=nav.back<=0;f.style.opacity=f.disabled?.4:1;}}
+window.tdFrameLoad=()=>{if(nav.first){nav.first=false;nav.base=history.length;navBtns();return;}if(nav.pend){nav.pend='';}else{nav.back=0;}navBtns();};
+window.tdWebBack=()=>{if(navPos()<=0)return;nav.back++;nav.pend='b';history.back();setTimeout(navBtns,400);};
+window.tdWebFwd=()=>{if(nav.back<=0)return;nav.back--;nav.pend='f';history.forward();setTimeout(navBtns,400);};
+setInterval(()=>{if($('td-frame'))navBtns();},1500);
 window.tdAddSrc=async()=>{let u=(prompt('Adresa webu (např. profil zadavatele nebo poptávkový server):','https://')||'').trim();if(!/^https?:\/\/\S+\.\S+/.test(u))return;const n=(prompt('Název tlačítka:',u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0])||'').trim()||u;tdMySrc.push({n,u,d:u});await dbSet('tenderSources',tdMySrc);renderTendry();};
 window.tdDelSrc=async u=>{if(!confirm('Odebrat tento web?'))return;tdMySrc=tdMySrc.filter(x=>x.u!==u);await dbSet('tenderSources',tdMySrc);renderTendry();};
 function LS_set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
