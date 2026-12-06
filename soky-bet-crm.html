@@ -11911,11 +11911,25 @@ const ST=['Sledujeme','Připravujeme nabídku','Podáno','Nepodáváme','Vyhodno
 const ROLE=['Sledovat (kdo vyhraje)','Dodávka materiálu vítězi','Podáme sami'];
 const FINAL=['Nepodáváme','Vyhodnoceno'];
 const DOC_TYPE='Zadávací dokumentace';
-let T=[],tdFilter='aktivni',tdQ='',tdHelp=false,loaded=false;
+let T=[],tdFilter='aktivni',tdQ='',tdHelp=false,loaded=false,tdWeb=null,tdMySrc=[];
+const SRC=[
+ {g:'Veřejné zakázky',n:'etendry.cz',u:'https://etendry.cz/',d:'Zakázky obcí, měst, krajů a státu na jednom místě, filtr podle kraje',emb:1},
+ {g:'Veřejné zakázky',n:'Zakázky GOV',u:'https://zakazky.gov.cz/',d:'Státní portál MMR: hledání, hlídač zakázek, AI shrnutí dokumentace, podání nabídky (NEN, Tender arena)'},
+ {g:'Veřejné zakázky',n:'NEN',u:'https://nen.nipez.cz/',d:'Národní elektronický nástroj – zakázky státu, ŘSD, SŽ a dalších; dokumentace ke stažení'},
+ {g:'Veřejné zakázky',n:'Věstník VZ',u:'https://vvz.nipez.cz/',d:'Oficiální věstník – větší (podlimitní a nadlimitní) zakázky a výsledky'},
+ {g:'Veřejné zakázky',n:'Tender arena',u:'https://www.tenderarena.cz/',d:'Elektronický nástroj, který používá řada krajů, měst a nemocnic'},
+ {g:'Veřejné zakázky',n:'TED (EU)',u:'https://ted.europa.eu/',d:'Evropské nadlimitní zakázky, i z ČR a Slovenska'},
+ {g:'Kdo vyhrál / kdo staví',n:'Hlídač státu – zakázky',u:'https://www.hlidacstatu.cz/verejnezakazky',d:'Vyhledávání zakázek a vítězů, přehled podle firem'},
+ {g:'Kdo vyhrál / kdo staví',n:'Registr smluv',u:'https://smlouvy.gov.cz/',d:'Uzavřené smlouvy nad 50 tis. – kdo zakázku opravdu dostal a za kolik'},
+ {g:'Kdo vyhrál / kdo staví',n:'Hlídač státu – dotace',u:'https://www.hlidacstatu.cz/dotace',d:'Kdo dostal dotaci na stavbu (zemědělci, bioplynky, průmysl) = budoucí investor'},
+ {g:'Soukromé poptávky',n:'ePoptávka',u:'https://www.epoptavka.cz/',d:'Poptávky firem a investorů, mj. stavebnictví'},
+ {g:'Soukromé poptávky',n:'Poptávky.cz',u:'https://www.poptavky.cz/',d:'Poptávkový server pro firmy'}
+];
+async function loadSrc(){const r=await dbGet('tenderSources');tdMySrc=Array.isArray(r)?r:[];}
 const $=id=>document.getElementById(id);
 const E=s=>esc(s);
 const pad=n=>String(n).padStart(2,'0');
-async function load(){if(loaded)return;const r=await dbGet('tenders');T=Array.isArray(r)?r:[];window.TENDERS=T;loaded=true;}
+async function load(){if(loaded)return;await loadSrc();const r=await dbGet('tenders');T=Array.isArray(r)?r:[];window.TENDERS=T;loaded=true;}
 async function save(){window.TENDERS=T;await dbSet('tenders',T);badge();}
 window.getTendersData=()=>T;
 window.setTendersData=async a=>{if(Array.isArray(a)){T=a;await save();}};
@@ -11989,6 +12003,7 @@ function list(){let a=T.slice();const q=norm(tdQ);
  return a.sort((x,y)=>{const ax=isActive(x),ay=isActive(y);if(ax!==ay)return ax?-1:1;return String(ax?x.lhuta||'9':y.lhuta||'').localeCompare(String(ax?y.lhuta||'9':x.lhuta||''));});}
 function docs(t){return attachments.filter(a=>a.tenderId===t.id);}
 window.renderTendry=async()=>{await load();const el=$('tab-tendry');if(!el)return;badge();
+ if(tdWeb===null){let last=null;try{last=localStorage.getItem('soky_td_web');}catch(e){}if(last===null)last=SRC[0].u;const all=SRC.concat(tdMySrc);tdWeb=last?(all.find(x=>x.u===last)||null):false;}
  const a=list(),pill=(k,l)=>`<button type="button" class="pill ${tdFilter===k?'active':''}" onclick="tdSetF('${k}')">${l}</button>`;
  const crmUrl=location.origin+location.pathname;
  el.innerHTML=`<div class="box" style="margin-bottom:12px">
@@ -12004,7 +12019,24 @@ window.renderTendry=async()=>{await load();const el=$('tab-tendry');if(!el)retur
    ${pill('aktivni','Aktivní')}${pill('7dni','⏰ Končí do 7 dní')}${pill('podano','📨 Podané')}${pill('vitez','🏆 Doplnit vítěze')}${pill('archiv','🗄 Archiv')}${pill('vse','Vše')}
    <input type="search" placeholder="Hledat název, VZ, zadavatele…" value="${E(tdQ)}" oninput="tdSearch(this.value)" style="flex:1;min-width:200px;min-height:38px">
   </div></div>
+ ${srcHtml()}
+ ${tdWeb?webHtml():''}
  <div id="td-list" style="display:flex;flex-direction:column;gap:10px">${a.length?a.map(card).join(''):`<div class="box meta-line" style="text-align:center;padding:26px">Žádné tendry v tomto filtru. Na stránce zakázky klepni na Sdílet → „Do Soky-bet CRM“ a tady na 📋 Vložit ze schránky.</div>`}</div>`;};
+function srcHtml(){const all=SRC.concat(tdMySrc.map(x=>Object.assign({g:'Moje zdroje',my:1},x))),groups=[...new Set(all.map(x=>x.g))];
+ return `<div class="box" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>🔎 Kde hledat zakázky</b><button type="button" class="btn btn-sm" onclick="tdAddSrc()">＋ Přidat vlastní web</button></div>
+ ${groups.map(g=>`<div style="margin-top:8px"><div class="meta-line" style="font-weight:800;margin-bottom:4px">${E(g)}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${all.filter(x=>x.g===g).map(x=>{const i=all.indexOf(x);return `<span style="display:inline-flex;gap:2px"><button type="button" class="btn btn-sm ${x.emb?'btn-primary':''}" title="${E(x.d||x.u)}" onclick="tdSrc(${i})">${x.emb?'🏛 ':''}${E(x.n)}</button>${x.my?`<button type="button" class="btn btn-sm" title="Odebrat" onclick="tdDelSrc('${E(x.u)}')">✕</button>`:''}</span>`;}).join('')}</div></div>`).join('')}
+ <div class="meta-line" style="margin-top:6px">Klepnutím otevřeš web přímo tady v CRM. Najetím/podržením uvidíš popis.</div></div>`;}
+function webHtml(){return `<div class="box" style="margin-bottom:12px;padding:8px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b>🌐 ${E(tdWeb.n)}</b>
+  <span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm" onclick="tdWebReload()">↻ Domů</button><button type="button" class="btn btn-sm" onclick="window.open('${E(tdWeb.u)}','_blank')">↗ Otevřít v Safari</button><button type="button" class="btn btn-sm" onclick="tdWebClose()">✕ Zavřít</button></span></div>
+ <iframe id="td-frame" src="${E(tdWeb.u)}" style="width:100%;height:72vh;border:1px solid #cbd5e1;border-radius:10px;background:#fff" referrerpolicy="no-referrer-when-downgrade"></iframe>
+ <div class="meta-line" style="margin-top:6px">Když zůstane okno prázdné, web zobrazení uvnitř jiné aplikace nepovoluje – použij ↗ Otevřít v Safari. Pro vložení zakázky do CRM ji otevři v Safari (↗ nebo tlačítkem „Otevřít“ u zakázky), dej Sdílet → Do Soky-bet CRM a pak 📋 Vložit ze schránky.</div></div>`;}
+window.tdSrc=i=>{const all=SRC.concat(tdMySrc.map(x=>Object.assign({g:'Moje zdroje',my:1},x)));tdWeb=all[i];LS_set('soky_td_web',tdWeb.u);renderTendry().then(()=>{const f=$('td-frame');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});});};
+window.tdWebClose=()=>{tdWeb=null;LS_set('soky_td_web','');renderTendry();};
+window.tdWebReload=()=>{const f=$('td-frame');if(f&&tdWeb)f.src=tdWeb.u;};
+window.tdAddSrc=async()=>{let u=(prompt('Adresa webu (např. profil zadavatele nebo poptávkový server):','https://')||'').trim();if(!/^https?:\/\/\S+\.\S+/.test(u))return;const n=(prompt('Název tlačítka:',u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0])||'').trim()||u;tdMySrc.push({n,u,d:u});await dbSet('tenderSources',tdMySrc);renderTendry();};
+window.tdDelSrc=async u=>{if(!confirm('Odebrat tento web?'))return;tdMySrc=tdMySrc.filter(x=>x.u!==u);await dbSet('tenderSources',tdMySrc);renderTendry();};
+function LS_set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function card(t){const [bg,fg]=leftColor(t),n=docs(t).length;
  return `<div class="box" style="padding:12px 14px;cursor:pointer" onclick="tdOpen('${E(t.id)}')">
   <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap">
