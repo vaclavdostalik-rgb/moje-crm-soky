@@ -3415,6 +3415,8 @@ function renderProjects() {
       const attBadge = attCnt ? `<span class="mtg-tag" style="background:${hasExpAtt ? '#fee2e2; color:#b91c1c; border-color:#fca5a5;' : '#fef3c7; color:#b45309; border-color:#fde68a;'}">${hasExpAtt ? '⏰ ' : ''}📎 ${attCnt}</span>` : '';
       const SEGB = { realizator: ['🏗️ Realizátor', '#ecfdf5', '#065f46', '#a7f3d0'], investor: ['🌾 Investor', '#f7fee7', '#3f6212', '#d9f99d'], projektant: ['📐 Projektant', '#f5f3ff', '#5b21b6', '#ddd6fe'], betonarka: ['🏭 Betonárka', '#f1f5f9', '#334155', '#cbd5e1'] }[p.segment];
       const segBadge = SEGB ? `<span class="mfg-tag" style="background:${SEGB[1]}; color:${SEGB[2]}; border-color:${SEGB[3]};">${SEGB[0]}</span>` : '';
+      const qCnt = (() => { try { const QQ = window.getQuotesData ? window.getQuotesData() : null; return QQ && QQ.quotes ? QQ.quotes.filter(x => x.projectId === p.id).length : 0; } catch (e) { return 0; } })();
+      const qBtn = `<button type="button" class="btn btn-sm" style="min-height:26px; padding:2px 9px; font-size:12px; background:${qCnt ? '#ecfdf5' : '#0f766e'}; color:${qCnt ? '#065f46' : '#fff'}; border-color:${qCnt ? '#a7f3d0' : '#0f766e'};" onclick="event.stopPropagation(); openQuoteForProject('${esc(p.id)}')">${qCnt ? '💼 Nabídka (' + qCnt + ')' : '💼 Vytvořit nabídku'}</button>`;
       const tdBadge = p.tenderId ? `<span class="mfg-tag" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;" onclick="event.stopPropagation(); switchTab('tendry'); tdOpen('${esc(p.tenderId)}')">🏛 Tendr${p.kod ? ' ' + esc(p.kod) : ''}</span>` : '';
       const crmBadge = isCreatedInCRM(p) ? `<span class="mfg-tag" style="background:#eef2ff; color:#3730a3; border-color:#c7d2fe;">✨ Z CRM</span>` : '';
       const idleDays = p.status === 'Aktivní' ? getProjectIdleDays(p, mtgDateMapForRender) : null;
@@ -3429,7 +3431,7 @@ function renderProjects() {
           </div>
           ${p.stavba ? `<div class="proj-name">🏗 ${esc(p.stavba)}</div>` : ''}
           ${p.gd ? `<div class="meta-line" style="font-weight:700; color:#334155;">🏢 GD: ${esc(p.gd)}</div>` : ''}
-          ${(segBadge || tdBadge || crmBadge || sleepBadge || mfgTags || mtgBadge || attBadge) ? `<div>${segBadge}${tdBadge}${crmBadge}${sleepBadge}${mfgTags}${mtgBadge}${attBadge}</div>` : ''}
+          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:3px;">${qBtn}${segBadge}${tdBadge}${crmBadge}${sleepBadge}${mfgTags}${mtgBadge}${attBadge}</div>
           ${p.poznamka ? `<div class="note-preview" title="${esc(p.poznamka)}">📝 ${esc(p.poznamka)}</div>` : ''}
           ${p.termin ? `<div class="meta-line" style="color:var(--primary); font-weight:700; margin-top:2px;">📅 Termín: ${fmtDate(p.termin)}</div>` : ''}
         </td>
@@ -11336,6 +11338,8 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  window.qShare=async()=>{const f=xlsxFile(false);if(!f)return;const file=new File([f.blob],f.name,{type:f.blob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:f.name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   alert('Sdílení není v tomhle prohlížeči dostupné. Použij 🖨 Tisk / PDF nebo 📊 Excel a soubor pošli ze Souborů.');};
+ window.openQuoteForProject=async pid=>{await load();build();ov.style.display='flex';const ex=Q.quotes.filter(x=>x.projectId===pid);if(ex.length){resetCur();cur=ex[ex.length-1].id;draw();if(typeof showToast==='function'&&ex.length>1)showToast('Projekt má '+ex.length+' nabídek – otevřena poslední.');return;}
+  const p=(projects||[]).find(x=>x.id===pid)||{};const q={id:uid('Q'),no:nextNo(),status:'Koncept',projectId:pid,customer:p.zakaznik||'',title:p.stavba||'',email:p.email||'',phone:p.telefon||'',date:todayISO(),validDays:'30',vat:'21',discount:'0',note:'',lines:[]};Q.quotes.push(q);resetCur();cur=q.id;await save();draw();};
  window.openQuoteForFirm=async name=>{await load();build();ov.style.display='flex';const p=(projects||[]).find(x=>x.zakaznik===name);const q={id:uid('Q'),no:nextNo(),status:'Koncept',projectId:p?p.id:'',customer:name,title:(p&&p.stavba)||'',email:(p&&p.email)||'',phone:(p&&p.telefon)||'',date:todayISO(),validDays:'30',vat:'21',discount:'0',note:'',lines:[]};Q.quotes.push(q);cur=q.id;await save();draw();};
  /* ===== CENÍK S KÓDY, EUR, MINIMÁLNÍ MARŽE ===== */
  const fxr=()=>{try{return getEurToCzkRate();}catch(e){return 25.3;}};
@@ -12188,6 +12192,7 @@ window.tdOpen=async id=>{await load();const t=T.find(x=>x.id===id);if(!t)return;
   <div style="display:flex;gap:8px;flex-wrap:wrap">
    ${t.url?`<button type="button" class="btn btn-sm" onclick="tdSafari('${E(t.url)}')">🌐 Zakázka na webu</button>`:''}
    ${t.rawText?`<button type="button" class="btn btn-sm" onclick="tdShowRaw('${E(t.id)}')">📄 Text ze stránky</button>`:''}
+   ${t.projectId&&projects.some(p=>p.id===t.projectId)?`<button type="button" class="btn btn-sm" style="background:#0f766e;color:#fff;border-color:#0f766e" onclick="tdClose();openQuoteForProject('${E(t.projectId)}')">💼 Nabídka${t.vitez?' pro '+E(t.vitez):''}</button>`:''}
    ${t.profilUrl?`<button type="button" class="btn btn-sm" onclick="tdSafari('${E(t.profilUrl)}')">🏢 Profil zadavatele / dokumenty</button>`:''}
    ${t.projectId&&projects.some(p=>p.id===t.projectId)?`<button type="button" class="btn btn-sm btn-primary" onclick="tdOpenProj('${E(t.id)}')">📋 Projekt v Projektech</button>`:`<button type="button" class="btn btn-sm btn-primary" onclick="tdMakeProject('${E(t.id)}')">➕ Založit projekt</button>`}
   </div>
