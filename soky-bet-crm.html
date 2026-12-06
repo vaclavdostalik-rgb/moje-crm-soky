@@ -8615,7 +8615,11 @@ function openNewProjectModal() {
   document.getElementById('projectModal').classList.add('open');
 }
 
-function closeProjectModal() { document.getElementById('projectModal').classList.remove('open'); }
+function closeProjectModal() {
+  document.getElementById('projectModal').classList.remove('open');
+  /* návrat do přehledu zákazníka 360°, pokud byl projekt otevřen odtud */
+  if (window._c360Return) { const r = window._c360Return; window._c360Return = null; setTimeout(() => { if (window.openCust360) openCust360(r.name, r.sel || ''); }, 60); }
+}
 
 async function appendQuickNote() {
   const inp = document.getElementById('quickNoteInput');
@@ -8687,11 +8691,14 @@ async function saveCurrentProject() {
     data.lastActivity = todayISO();
     projects.unshift(data);
   }
+  const wasNew = !editingProjectId;
+  if (window._c360Return) { window._c360Return.sel = editingProjectId || data.id; if (data.zakaznik) window._c360Return.name = data.zakaznik; }
   await persistProjects();
   populateFilterDropdowns();
   renderAll();
+  const back360 = !!window._c360Return;
   closeProjectModal();
-  showToast('Projekt a poznámky uloženy.');
+  showToast(wasNew && back360 ? 'Projekt založen a označen – můžeš k němu vytvořit nabídku.' : 'Projekt a poznámky uloženy.');
 }
 
 async function deleteCurrentProject() {
@@ -11340,6 +11347,11 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   alert('Sdílení není v tomhle prohlížeči dostupné. Použij 🖨 Tisk / PDF nebo 📊 Excel a soubor pošli ze Souborů.');};
  window.openQuoteForProject=async pid=>{await load();build();ov.style.display='flex';const ex=Q.quotes.filter(x=>x.projectId===pid);if(ex.length){resetCur();cur=ex[ex.length-1].id;draw();if(typeof showToast==='function'&&ex.length>1)showToast('Projekt má '+ex.length+' nabídek – otevřena poslední.');return;}
   const p=(projects||[]).find(x=>x.id===pid)||{};const q={id:uid('Q'),no:nextNo(),status:'Koncept',projectId:pid,customer:p.zakaznik||'',title:p.stavba||'',email:p.email||'',phone:p.telefon||'',date:todayISO(),validDays:'30',vat:'21',discount:'0',note:'',lines:[]};Q.quotes.push(q);resetCur();cur=q.id;await save();draw();};
+ /* vždy NOVÁ nabídka k danému projektu (i když už nějaké má) */
+ window.newQuoteForProject=async pid=>{await load();build();ov.style.display='flex';
+  const p=(projects||[]).find(x=>x.id===pid)||{};const q={id:uid('Q'),no:nextNo(),status:'Koncept',projectId:pid,customer:p.zakaznik||'',title:p.stavba||'',email:p.email||'',phone:p.telefon||'',date:todayISO(),validDays:'30',vat:'21',discount:'0',note:'',lines:[]};Q.quotes.push(q);resetCur();cur=q.id;await save();draw();
+  if(p.id){p.lastActivity=todayISO();try{await persistProjects();}catch(e){}}
+  if(typeof showToast==='function')showToast('Nová nabídka '+q.no+' k projektu „'+(p.stavba||p.nabidka||'')+'“.');};
  window.openQuoteForFirm=async name=>{await load();build();ov.style.display='flex';const p=(projects||[]).find(x=>x.zakaznik===name);const q={id:uid('Q'),no:nextNo(),status:'Koncept',projectId:p?p.id:'',customer:name,title:(p&&p.stavba)||'',email:(p&&p.email)||'',phone:(p&&p.telefon)||'',date:todayISO(),validDays:'30',vat:'21',discount:'0',note:'',lines:[]};Q.quotes.push(q);cur=q.id;await save();draw();};
  /* ===== CENÍK S KÓDY, EUR, MINIMÁLNÍ MARŽE ===== */
  const fxr=()=>{try{return getEurToCzkRate();}catch(e){return 25.3;}};
@@ -11803,11 +11815,14 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  function mk(id,title,color){let ov=document.getElementById(id);if(ov)ov.remove();ov=document.createElement('div');ov.id=id;ov.style.cssText='position:fixed;inset:0;z-index:9300;background:#f8fafc;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)';
   ov.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:${color};color:#fff"><h2 style="margin:0;font-size:20px;flex:1" id="${id}-t">${title}</h2><button class="btn" onclick="document.getElementById('${id}').remove()">← Zpět</button></div><div id="${id}-m" style="flex:1;overflow:auto;padding:16px"></div>`;document.body.appendChild(ov);return document.getElementById(id+'-m');}
  /* ---------- zákazník 360 ---------- */
- window.openCust360=name=>{
+ let c360Name='',c360Sel='';
+ window.openCust360=(name,selId)=>{
+  c360Name=name;
   const m=mk('c360-ov','📈 '+E(name),'#1e3a8a');const key=norm(name);
   const P=(window.projects||projects).filter(p=>norm(p.zakaznik)===key),pids=P.map(p=>p.id);
+  c360Sel=selId&&pids.includes(selId)?selId:(P.length===1?P[0].id:'');
   const M=(window.meetings||meetings||[]).filter(x=>norm(x.firmName)===key||pids.includes(x.projectId));
-  const D=QD(),Qs=(D.quotes||[]).filter(q=>norm(q.customer)===key),O=(D.orders||[]).filter(o=>o.kind==='cust'&&norm(o.party)===key);
+  const D=QD(),Qs=(D.quotes||[]).filter(q=>norm(q.customer)===key||(q.projectId&&pids.includes(q.projectId))),O=(D.orders||[]).filter(o=>o.kind==='cust'&&norm(o.party)===key);
   const live1=O.filter(o=>o.status!=='Zrušená');let obr=0,mar=0,paid=0,rem=0;live1.forEach(o=>{const t=tot(o);obr+=t.base-t.crB;mar+=t.margin;paid+=t.paid;rem+=t.remain;});
   const ev=[];
   M.forEach(x=>ev.push({d:x.date,ic:'📅',tx:'Schůzka: '+x.title+(x.nextStep?' → '+x.nextStep:''),go:''}));
@@ -11818,15 +11833,48 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    if(o.invNo)ev.push({d:o.invDate,ic:'🧾',tx:`Faktura ${o.invNo}, splatnost ${dcz(o.dueDate)}`,go:`oNavTo('${o.id}')`});
    (o.payments||[]).forEach(p=>ev.push({d:p.date,ic:'💰',tx:`Platba ${kc(n(p.amount))} (${p.type||''})`,go:`oNavTo('${o.id}')`}));
    (o.credits||[]).forEach(c=>ev.push({d:c.date,ic:'↩',tx:`Dobropis ${c.no}`,go:`oNavTo('${o.id}')`}));});
-  P.forEach(p=>ev.push({d:p.lastActivity,ic:'🧭',tx:`Projekt ${p.stavba||p.nabidka}: fáze ${window.crmFaze?crmFaze(p):''}`,go:`openProjectModal('${p.id}')`}));
+  P.forEach(p=>ev.push({d:p.lastActivity||p.datum,ic:'🧭',tx:`Projekt ${p.stavba||p.nabidka}: fáze ${window.crmFaze?crmFaze(p):''}`,go:`c360OpenProj('${p.id}')`}));
   ev.sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));
   const last=ev.filter(e=>e.d&&['📅','💼','💰','🚚'].includes(e.ic))[0];
   const steps=P.filter(p=>p.krok||p.termin);
   const kp=(l,v,c)=>`<div style="${card};margin:0;flex:1;min-width:150px"><div style="font-size:12px;color:#64748b;font-weight:700">${l}</div><div style="font-size:21px;font-weight:800;color:${c||'#0f172a'}">${v}</div></div>`;
+  /* seznam projektů – klepnutím projekt označíš, nabídka se pak tvoří k němu */
+  const prow=p=>{const qn=Qs.filter(q=>q.projectId===p.id).length,fz=window.crmFaze?crmFaze(p):'';
+   return `<div class="c360-prow" data-pid="${E(p.id)}" onclick="c360Pick('${E(p.id)}')" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px;border:2px solid #e2e8f0;border-radius:12px;margin-top:8px;cursor:pointer;background:#fff">
+    <span class="c360-dot" style="width:22px;height:22px;border-radius:50%;border:2px solid #94a3b8;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:#fff"></span>
+    <div style="flex:1;min-width:200px"><div style="font-weight:700;font-size:15px">${E(p.stavba||p.nabidka||'Projekt')}</div>
+     <div style="font-size:12.5px;color:#64748b">${fz?'Fáze: '+E(fz)+' · ':''}${p.castka?kc(n(p.castka))+' · ':''}${p.termin?'Krok do '+E(dcz(p.termin))+' · ':''}Nabídek: <b>${qn}</b>${p.tenderId?' · 🏛 Tendr':''}</div></div>
+    <button type="button" class="btn btn-sm" onclick="event.stopPropagation();c360OpenProj('${E(p.id)}')">✏️ Detail</button>
+    ${qn?`<button type="button" class="btn btn-sm" onclick="event.stopPropagation();document.getElementById('c360-ov').remove();openQuoteForProject('${E(p.id)}')">💼 Otevřít nabídku</button>`:''}
+   </div>`;};
   m.innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">${kp('OBRAT BEZ DPH',kc(obr),'#0f766e')}${kp('MARŽE',kc(mar)+(obr?' · '+Math.round(mar/obr*100)+' %':''))}${kp('ZAPLACENO',kc(paid))}${kp('K ÚHRADĚ',kc(rem),rem>0.5?'#b45309':'#15803d')}</div>
-  <div style="${card}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px;font-size:14px;line-height:1.7">Projekty: <b>${P.length}</b> · Nabídky: <b>${Qs.length}</b> · Objednávky: <b>${O.length}</b> · Schůzky: <b>${M.length}</b><br>Poslední kontakt/obchod: <b>${last?dcz(last.d):'—'}</b>${steps.length?`<br>Další krok: <b>${E(steps[0].krok||'')}</b> ${steps[0].termin?'('+dcz(steps[0].termin)+')':''}`:''}${P[0]&&(P[0].email||P[0].telefon)?`<br>${E(P[0].email||'')} ${E(P[0].telefon||'')}`:''}</div><button class="btn" onclick="openMailTpl('cust','${E(name).replace(/'/g,"\\'")}')">✉ E-maily</button><button class="btn btn-teal" onclick="document.getElementById('c360-ov').remove();openQuoteForFirm('${E(name).replace(/'/g,"\\'")}')">💼 Nová nabídka</button></div></div>
+  <div style="${card}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px;font-size:14px;line-height:1.7">Projekty: <b>${P.length}</b> · Nabídky: <b>${Qs.length}</b> · Objednávky: <b>${O.length}</b> · Schůzky: <b>${M.length}</b><br>Poslední kontakt/obchod: <b>${last?dcz(last.d):'—'}</b>${steps.length?`<br>Další krok: <b>${E(steps[0].krok||'')}</b> ${steps[0].termin?'('+dcz(steps[0].termin)+')':''}`:''}${P[0]&&(P[0].email||P[0].telefon)?`<br>${E(P[0].email||'')} ${E(P[0].telefon||'')}`:''}</div><button class="btn" onclick="openMailTpl('cust',window.c360CurName())">✉ E-maily</button><button class="btn btn-teal" id="c360-qbtn" onclick="c360NewQuote()">💼 Nová nabídka</button></div></div>
+  <div style="${card}"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0;flex:1">Projekty zákazníka</h3><button type="button" class="btn btn-primary btn-sm" onclick="c360NewProject()">+ Nový projekt</button></div>
+   <div style="font-size:12.5px;color:#64748b;margin-top:4px">Klepnutím projekt označíš – tlačítko 💼 Nová nabídka pak vytvoří nabídku k němu.</div>
+   <div id="c360-plist">${P.map(prow).join('')||'<div style="color:#64748b;margin-top:8px">Zatím žádný projekt. Založ ho tlačítkem + Nový projekt.</div>'}</div></div>
   <div style="${card}"><h3 style="margin:0 0 8px">Časová osa</h3>${ev.map(e=>`<div ${e.go?`onclick="document.getElementById('c360-ov').remove();${e.go}"`:''} style="padding:7px 4px;border-top:1px solid #f1f5f9;font-size:14px;${e.go?'cursor:pointer':''}"><span style="color:#64748b;display:inline-block;min-width:84px">${E(dcz(e.d))}</span> ${e.ic} ${E(e.tx)}</div>`).join('')||'<div style="color:#64748b">Zatím žádná historie.</div>'}</div>`;
+  c360Paint();
  };
+ window.c360CurName=()=>c360Name;
+ function c360Paint(){
+  document.querySelectorAll('#c360-plist .c360-prow').forEach(r=>{const on=r.dataset.pid===c360Sel;r.style.borderColor=on?'#0f766e':'#e2e8f0';r.style.background=on?'#f0fdfa':'#fff';const d=r.querySelector('.c360-dot');d.style.background=on?'#0f766e':'transparent';d.style.borderColor=on?'#0f766e':'#94a3b8';d.textContent=on?'✓':'';});
+  const b=document.getElementById('c360-qbtn');if(!b)return;const p=(window.projects||projects).find(x=>x.id===c360Sel);
+  b.textContent=p?'💼 Nová nabídka k: '+((p.stavba||p.nabidka||'projektu').length>38?(p.stavba||p.nabidka).slice(0,36)+'…':(p.stavba||p.nabidka||'projektu')):'💼 Nová nabídka';}
+ window.c360Pick=pid=>{c360Sel=c360Sel===pid?'':pid;c360Paint();};
+ window.c360NewQuote=()=>{const ov=document.getElementById('c360-ov');
+  if(c360Sel){if(ov)ov.remove();newQuoteForProject(c360Sel);return;}
+  const has=document.querySelector('#c360-plist .c360-prow');
+  if(has&&!confirm('Není označený žádný projekt.\n\nOK = vytvořit nabídku bez projektu\nZrušit = vrátit se a projekt označit'))return;
+  if(ov)ov.remove();openQuoteForFirm(c360Name);};
+ window.c360OpenProj=pid=>{window._c360Return={name:c360Name,sel:pid};const ov=document.getElementById('c360-ov');if(ov)ov.remove();openProjectModal(pid);};
+ window.c360NewProject=()=>{const name=c360Name,key=norm(name);
+  const P=(window.projects||projects).filter(p=>norm(p.zakaznik)===key);const src=P.find(p=>p.email||p.telefon)||{};
+  const ov=document.getElementById('c360-ov');if(ov)ov.remove();
+  openNewProjectModal();window._c360Return={name,sel:''};
+  document.getElementById('m-title').textContent='Nový projekt – '+name;
+  const set=(k,v)=>{const el=document.getElementById('f-'+k);if(el&&v){el.value=v;try{syncUniversalClearBtn(el);}catch(e){}}};
+  set('zakaznik',name);set('email',src.email||'');set('telefon',src.telefon||'');
+  setTimeout(()=>{const st=document.getElementById('f-stavba');if(st)st.focus();},250);};
  /* ---------- reporty ---------- */
  let ryear=new Date().getFullYear();
  window.openReports=()=>{renderReports();};
