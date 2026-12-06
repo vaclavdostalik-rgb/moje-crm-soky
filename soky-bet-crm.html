@@ -12003,7 +12003,15 @@ function toObj(raw){raw=String(raw||'').trim();if(!raw)return null;
  if(/^https?:\/\/\S+$/.test(raw))return{url:raw,text:''};
  return{text:raw};}
 
+const KEYS=['title','vz','zadavatel','ico','misto','kraj','druh','rezim','hodnota','zverejneno','lhuta','url','profilUrl','popis','poznamka','vitez','vitezCena','status','role'];
+async function importBatch(list){let n=0,u=0;for(const it of list){if(!it||typeof it!=='object')continue;const p={};KEYS.forEach(k=>{if(it[k]!=null&&String(it[k]).trim()!=='')p[k]=String(it[k]).trim();});if(!p.title&&!p.vz&&!p.url)continue;
+ if(p.status&&!ST.includes(p.status))delete p.status;if(p.role&&!ROLE.includes(p.role))delete p.role;
+ const ex=T.find(x=>(p.vz&&x.vz===p.vz)||(p.url&&x.url===p.url));
+ if(ex){for(const k of Object.keys(p)){if(!ex[k])ex[k]=p[k];else if(k==='lhuta')ex[k]=p[k];}ex.updatedAt=todayISO();u++;continue;}
+ T.unshift(Object.assign({id:'TDR-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'Sledujeme',role:ROLE[0],vitez:'',vitezCena:'',poznamka:'',popis:'',projectId:'',docLinks:[],createdAt:todayISO()},p));n++;}
+ await save();goTab();renderTendry();try{renderWeeklyMonSunOverview(todayISO());}catch(e){}showToast('🏛 Vloženo tendrů: '+n+(u?', doplněno stávajících: '+u:''));}
 async function importRaw(raw){await load();const o=toObj(raw);if(!o)return showToast('Ve schránce nic není.');
+ if(Array.isArray(o))return importBatch(o);if(Array.isArray(o.tendry))return importBatch(o.tendry);
  const p=parsePage(o);if(!p.title&&!p.vz&&!p.url)return showToast('Z textu se nepodařilo poznat zakázku.');
  let ex=T.find(x=>(p.vz&&x.vz===p.vz)||(p.url&&x.url===p.url));
  if(ex){for(const k of Object.keys(p)){const v=p[k];if(!(Array.isArray(v)?v.length:v))continue;if(k==='title'&&ex.title&&!/^(detail( zakázky)?|zakázka z |oznámení|veřejné zakázky)/i.test(ex.title))continue;if(k!=='lhuta'&&k!=='rawText'&&k!=='docLinks'&&k!=='title'&&ex[k]&&!(Array.isArray(ex[k])&&!ex[k].length))continue;if(k==='rawText'&&ex.rawText&&!ex.rawText.includes(v.slice(0,300))){ex.rawText=(ex.rawText+'\n\n──────── další stránka ────────\n\n'+v).slice(-60000);continue;}ex[k]=v;}ex.updatedAt=todayISO();await save();goTab();tdOpen(ex.id);showToast('Tendr už v CRM byl – údaje doplněny.');return;}
@@ -12011,6 +12019,7 @@ async function importRaw(raw){await load();const o=toObj(raw);if(!o)return showT
  T.unshift(t);await save();goTab();tdOpen(t.id);showToast('🏛 Tendr vložen: '+(t.vz||t.title));
  try{renderWeeklyMonSunOverview(todayISO());}catch(e){}}
 window.tdImportRaw=importRaw;
+window.tdFile=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;const tx=await f.text();inp.value='';importRaw(tx);};
 window.tdPaste=async()=>{let raw='';try{raw=await navigator.clipboard.readText();}catch(e){}
  if(!raw)raw=prompt('Vlož sem obsah schránky (podrž prst → Vložit):','')||'';if(raw)importRaw(raw);};
 window.tdSafari=u=>{if(!u)return;const ios=/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document;if(ios&&/^https?:\/\//.test(u)){location.href='x-safari-'+u;}else window.open(u,'_blank');};
@@ -12037,6 +12046,7 @@ window.renderTendry=async()=>{await load();const el=$('tab-tendry');if(!el)retur
    <div><h2 style="margin:0">🏛 Tendry – veřejné zakázky</h2><div class="meta-line">Zakázky z etendry.cz a profilů zadavatelů: lhůty, dokumentace, kdo vyhrál → nový zákazník.</div></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button type="button" class="btn btn-primary" onclick="tdPaste()">📋 Vložit ze schránky</button>
+    <label class="btn" style="cursor:pointer">📂 Ze souboru<input type="file" accept=".json,application/json,text/plain" style="display:none" onchange="tdFile(this)"></label>
     <button type="button" class="btn" onclick="tdNew()">＋ Ručně</button>
     <button type="button" class="btn" onclick="tdToggleHelp()">❓ Zkratka v iPadu</button>
    </div></div>
