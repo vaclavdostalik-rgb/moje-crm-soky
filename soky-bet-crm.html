@@ -1530,7 +1530,11 @@
         <div class="meta-line" id="m-nabidka-meta"></div>
         <h2 style="margin:2px 0 0; font-size:20px;" id="m-title">Detail projektu</h2>
       </div>
-      <button class="btn btn-sm" onclick="closeProjectModal()">✕ Zavřít</button>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+        <button type="button" class="btn btn-sm" id="projQuoteNewBtn" style="background:#0f766e; color:#fff; border-color:#0f766e; font-weight:700;" onclick="projNewQuoteFromDrawer()">💼 Nová nabídka</button>
+        <button type="button" class="btn btn-sm hidden" id="projQuoteOpenBtn" style="background:#ecfdf5; color:#065f46; border-color:#a7f3d0;" onclick="projOpenQuotesFromDrawer()">📂 Nabídky</button>
+        <button class="btn btn-sm" onclick="closeProjectModal()">✕ Zavřít</button>
+      </div>
     </div>
 
     <!-- Quick Note DDMMYY_VD_ -->
@@ -1545,11 +1549,11 @@
         <textarea id="f-poznamka" rows="4" placeholder="Zatím bez poznámky..."></textarea>
       </div>
       <div style="margin-top:10px;">
-        <label style="display:block; font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:6px;">CO SE NA PROJEKTU ŘEŠÍ (ZAŠKRTNI JEDEN, DVA NEBO VŠECHNY)</label>
+        <label style="display:block; font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:6px;">CO SE NA PROJEKTU ŘEŠÍ (ZAŠKRTNI JEDEN, DVA NEBO VŠECHNY) – zaškrtnuté produkty se samy předvyplní do „💼 Nová nabídka“</label>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <label style="display:flex; align-items:center; gap:8px; padding:10px 16px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; min-height:44px;"><input type="checkbox" id="pr-ha" style="width:22px; height:22px; margin:0;"> Healing Agent</label>
-          <label style="display:flex; align-items:center; gap:8px; padding:10px 16px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; min-height:44px;"><input type="checkbox" id="pr-mr3" style="width:22px; height:22px; margin:0;"> MR3</label>
-          <label style="display:flex; align-items:center; gap:8px; padding:10px 16px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; min-height:44px;"><input type="checkbox" id="pr-er7" style="width:22px; height:22px; margin:0;"> ER7</label>
+          <label style="display:flex; align-items:center; gap:8px; padding:10px 16px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; min-height:44px;"><input type="checkbox" id="pr-ha" style="width:22px; height:22px; margin:0;" onchange="projProduktyChanged()"> Healing Agent</label>
+          <label style="display:flex; align-items:center; gap:8px; padding:10px 16px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; min-height:44px;"><input type="checkbox" id="pr-mr3" style="width:22px; height:22px; margin:0;" onchange="projProduktyChanged()"> MR3</label>
+          <label style="display:flex; align-items:center; gap:8px; padding:10px 16px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; min-height:44px;"><input type="checkbox" id="pr-er7" style="width:22px; height:22px; margin:0;" onchange="projProduktyChanged()"> ER7</label>
         </div>
       </div>
     </div>
@@ -8480,6 +8484,7 @@ function openProjectModal(id) {
   fields.forEach(k => { const el = document.getElementById('f-' + k); if (el) { el.value = p[k] ?? ''; syncUniversalClearBtn(el); } });
   document.getElementById('quickNoteInput').value = '';
   setProduktyChecks(p.produkty);
+  projRefreshQuoteBtns();
   if (fillProjectContactFieldsFromCustomer()) {
     p.email = document.getElementById('f-email').value.trim();
     p.telefon = document.getElementById('f-telefon').value.trim();
@@ -8590,8 +8595,40 @@ function getProduktyChecks() {
   return [['pr-ha','HA'],['pr-mr3','MR3'],['pr-er7','ER7']].filter(([id]) => (document.getElementById(id) || {}).checked).map(([, k]) => k);
 }
 
+/* ===== Nabídka přímo z detailu projektu – předvyplní zaškrtnuté produkty (HA / MR3 / ER7) ===== */
+function projQuoteCount(pid) {
+  try { const QQ = window.getQuotesData ? window.getQuotesData() : null; return QQ && QQ.quotes ? QQ.quotes.filter(x => x.projectId === pid).length : 0; } catch (e) { return 0; }
+}
+function projRefreshQuoteBtns() {
+  const ob = document.getElementById('projQuoteOpenBtn'); if (!ob) return;
+  const c = editingProjectId ? projQuoteCount(editingProjectId) : 0;
+  ob.textContent = '📂 Nabídky (' + c + ')';
+  ob.classList.toggle('hidden', !c);
+}
+async function projProduktyChanged() {
+  if (!editingProjectId) return;
+  const p = projects.find(x => x.id === editingProjectId); if (!p) return;
+  p.produkty = getProduktyChecks();
+  try { await persistProjects(); } catch (e) {}
+}
+async function projNewQuoteFromDrawer() {
+  if (!editingProjectId) { showToast('Nejdříve ulož nový projekt, pak vytvoř nabídku.'); return; }
+  const p = projects.find(x => x.id === editingProjectId); if (!p) return;
+  p.produkty = getProduktyChecks();
+  try { await persistProjects(); } catch (e) {}
+  if (!p.produkty.length && !confirm('Není zaškrtnutý žádný produkt (Healing Agent / MR3 / ER7).\nVytvořit prázdnou nabídku?')) return;
+  if (typeof window.newQuoteForProject !== 'function') { showToast('Modul nabídek není načtený.'); return; }
+  await window.newQuoteForProject(p.id);
+  projRefreshQuoteBtns();
+}
+async function projOpenQuotesFromDrawer() {
+  if (!editingProjectId || typeof window.openQuoteForProject !== 'function') return;
+  await window.openQuoteForProject(editingProjectId);
+}
+
 function openNewProjectModal() {
   editingProjectId = null;
+  projRefreshQuoteBtns();
   editingProjectMfgs = [];
   document.getElementById('m-title').textContent = 'Nový projekt / nabídka';
   document.getElementById('m-nabidka-meta').textContent = 'Nový záznam';
@@ -11345,11 +11382,13 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  window.qShare=async()=>{const f=xlsxFile(false);if(!f)return;const file=new File([f.blob],f.name,{type:f.blob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:f.name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   alert('Sdílení není v tomhle prohlížeči dostupné. Použij 🖨 Tisk / PDF nebo 📊 Excel a soubor pošli ze Souborů.');};
- window.openQuoteForProject=async pid=>{await load();build();ov.style.display='flex';const ex=Q.quotes.filter(x=>x.projectId===pid);if(ex.length){resetCur();cur=ex[ex.length-1].id;draw();if(typeof showToast==='function'&&ex.length>1)showToast('Projekt má '+ex.length+' nabídek – otevřena poslední.');return;}
-  const p=(projects||[]).find(x=>x.id===pid)||{};const q={id:uid('Q'),no:nextNo(),status:'Koncept',projectId:pid,customer:p.zakaznik||'',title:p.stavba||'',email:p.email||'',phone:p.telefon||'',date:todayISO(),validDays:'30',vat:'21',discount:'0',note:'',lines:[]};Q.quotes.push(q);resetCur();cur=q.id;await save();draw();};
+ /* řádky předvyplněné podle zaškrtnutých produktů projektu (HA / MR3 / ER7) – ceny z Ceníku, kusy a slevy doplníš */
+ const projLines=p=>(Array.isArray(p&&p.produkty)?p.produkty:[]).filter(t=>cat()[t]).map(t=>{const c=cat()[t];const l={type:t,code:'',desc:c.desc,qty:'',unit:c.unit,price:c.price,cost:c.cost,disc:''};let pr=null;try{pr=prods().find(x=>x.type===t);}catch(e){}if(pr)applyProd(l,pr,'cust');return l;});
+ window.openQuoteForProject=async pid=>{await load();build();ov.style.display='flex';const ex=Q.quotes.filter(x=>x.projectId===pid);if(ex.length){resetCur();const lq=ex[ex.length-1];cur=lq.id;if(!(lq.lines||[]).length){const pp=(projects||[]).find(x=>x.id===pid);const ls=projLines(pp);if(ls.length){lq.lines=ls;await save();}}draw();if(typeof showToast==='function'&&ex.length>1)showToast('Projekt má '+ex.length+' nabídek – otevřena poslední.');return;}
+  const p=(projects||[]).find(x=>x.id===pid)||{};const q={id:uid('Q'),no:nextNo(),status:'Koncept',projectId:pid,customer:p.zakaznik||'',title:p.stavba||'',email:p.email||'',phone:p.telefon||'',date:todayISO(),validDays:'30',vat:'21',discount:'0',note:'',lines:projLines(p)};Q.quotes.push(q);resetCur();cur=q.id;await save();draw();};
  /* vždy NOVÁ nabídka k danému projektu (i když už nějaké má) */
  window.newQuoteForProject=async pid=>{await load();build();ov.style.display='flex';
-  const p=(projects||[]).find(x=>x.id===pid)||{};const q={id:uid('Q'),no:nextNo(),status:'Koncept',projectId:pid,customer:p.zakaznik||'',title:p.stavba||'',email:p.email||'',phone:p.telefon||'',date:todayISO(),validDays:'30',vat:'21',discount:'0',note:'',lines:[]};Q.quotes.push(q);resetCur();cur=q.id;await save();draw();
+  const p=(projects||[]).find(x=>x.id===pid)||{};const q={id:uid('Q'),no:nextNo(),status:'Koncept',projectId:pid,customer:p.zakaznik||'',title:p.stavba||'',email:p.email||'',phone:p.telefon||'',date:todayISO(),validDays:'30',vat:'21',discount:'0',note:'',lines:projLines(p)};Q.quotes.push(q);resetCur();cur=q.id;await save();draw();
   if(p.id){p.lastActivity=todayISO();try{await persistProjects();}catch(e){}}
   if(typeof showToast==='function')showToast('Nová nabídka '+q.no+' k projektu „'+(p.stavba||p.nabidka||'')+'“.');};
  window.openQuoteForFirm=async name=>{await load();build();ov.style.display='flex';const p=(projects||[]).find(x=>x.zakaznik===name);const q={id:uid('Q'),no:nextNo(),status:'Koncept',projectId:p?p.id:'',customer:name,title:(p&&p.stavba)||'',email:(p&&p.email)||'',phone:(p&&p.telefon)||'',date:todayISO(),validDays:'30',vat:'21',discount:'0',note:'',lines:[]};Q.quotes.push(q);cur=q.id;await save();draw();};
