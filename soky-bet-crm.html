@@ -531,6 +531,7 @@
     <button class="btn" onclick="crmThemeMenu()">🎨 Barvy</button>
     <button class="btn" onclick="linkMenu()">🔗 Propojení</button>
     <button class="btn" onclick="openMailList()">📧 E-maily</button>
+    <button type="button" class="btn" id="radarHdrBtn" style="background:#ecfeff; color:#155e75; border-color:#a5f3fc;" onclick="radarMenu()">📡 Radar projektů</button>
     <button class="btn" onclick="jumpToRealizatori()">🏗️ Realizátoři</button>
   </div>
 </header>
@@ -3422,6 +3423,7 @@ function renderProjects() {
       const qCnt = (() => { try { const QQ = window.getQuotesData ? window.getQuotesData() : null; return QQ && QQ.quotes ? QQ.quotes.filter(x => x.projectId === p.id).length : 0; } catch (e) { return 0; } })();
       const qBtn = `<button type="button" class="btn btn-sm" style="min-height:26px; padding:2px 9px; font-size:12px; background:${qCnt ? '#ecfdf5' : '#0f766e'}; color:${qCnt ? '#065f46' : '#fff'}; border-color:${qCnt ? '#a7f3d0' : '#0f766e'};" onclick="event.stopPropagation(); openQuoteForProject('${esc(p.id)}')">${qCnt ? '💼 Nabídka (' + qCnt + ')' : '💼 Vytvořit nabídku'}</button>`;
       const tdBadge = p.tenderId ? `<span class="mfg-tag" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;" onclick="event.stopPropagation(); switchTab('tendry'); tdOpen('${esc(p.tenderId)}')">🏛 Tendr${p.kod ? ' ' + esc(p.kod) : ''}</span>` : '';
+      const radarBadge = p.skore ? `<span class="mfg-tag" style="background:${p.skore >= 70 ? '#dcfce7; color:#166534; border-color:#86efac' : '#f1f5f9; color:#334155; border-color:#cbd5e1'};">📡 ${esc(String(p.skore))}${p.typStavby ? ' · ' + esc(p.typStavby) : ''}</span>` : '';
       const crmBadge = isCreatedInCRM(p) ? `<span class="mfg-tag" style="background:#eef2ff; color:#3730a3; border-color:#c7d2fe;">✨ Z CRM</span>` : '';
       const idleDays = p.status === 'Aktivní' ? getProjectIdleDays(p, mtgDateMapForRender) : null;
       const sleepBadge = (idleDays !== null && idleDays >= (sleepingDaysFilter || 14)) ? `<span class="mtg-tag" style="background:#fff7ed; color:#c2410c; border-color:#fed7aa;">💤 ${idleDays} d. bez pohybu</span>` : '';
@@ -3435,7 +3437,7 @@ function renderProjects() {
           </div>
           ${p.stavba ? `<div class="proj-name">🏗 ${esc(p.stavba)}</div>` : ''}
           ${p.gd ? `<div class="meta-line" style="font-weight:700; color:#334155;">🏢 GD: ${esc(p.gd)}</div>` : ''}
-          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:3px;">${qBtn}${segBadge}${tdBadge}${crmBadge}${sleepBadge}${mfgTags}${mtgBadge}${attBadge}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:3px;">${qBtn}${radarBadge}${segBadge}${tdBadge}${crmBadge}${sleepBadge}${mfgTags}${mtgBadge}${attBadge}</div>
           ${p.poznamka ? `<div class="note-preview" title="${esc(p.poznamka)}">📝 ${esc(p.poznamka)}</div>` : ''}
           ${p.termin ? `<div class="meta-line" style="color:var(--primary); font-weight:700; margin-top:2px;">📅 Termín: ${fmtDate(p.termin)}</div>` : ''}
         </td>
@@ -12128,19 +12130,24 @@ function toObj(raw){raw=String(raw||'').trim();if(!raw)return null;
  return{text:raw};}
 
 const KEYS=['title','vz','zadavatel','ico','misto','kraj','druh','rezim','hodnota','zverejneno','lhuta','url','profilUrl','popis','poznamka','vitez','vitezCena','status','role'];
-async function importBatch(list,nf){let n=0,u=0;for(const it of list){if(!it||typeof it!=='object')continue;const p={};KEYS.forEach(k=>{if(it[k]!=null&&String(it[k]).trim()!=='')p[k]=String(it[k]).trim();});if(!p.title&&!p.vz&&!p.url)continue;
+async function importBatch(list,nf,quiet){let n=0,u=0;for(const it of list){if(!it||typeof it!=='object')continue;const p={};KEYS.forEach(k=>{if(it[k]!=null&&String(it[k]).trim()!=='')p[k]=String(it[k]).trim();});if(!p.title&&!p.vz&&!p.url)continue;
  if(p.status&&!ST.includes(p.status))delete p.status;if(p.role&&!ROLE.includes(p.role))delete p.role;
  const ex=T.find(x=>(p.vz&&x.vz===p.vz)||(p.url&&x.url===p.url));
  if(ex){for(const k of Object.keys(p)){if(!ex[k])ex[k]=p[k];else if(k==='lhuta')ex[k]=p[k];}ex.updatedAt=todayISO();u++;continue;}
  T.unshift(Object.assign({id:'TDR-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'Sledujeme',role:ROLE[0],vitez:'',vitezCena:'',poznamka:'',popis:'',projectId:'',docLinks:[],createdAt:todayISO()},p));n++;}
- await save();goTab();renderTendry();try{renderWeeklyMonSunOverview(todayISO());}catch(e){}showToast('🏛 Vloženo tendrů: '+n+(u?', doplněno stávajících: '+u:'')+(nf?' • firem do Projektů: '+nf:''));}
+ await save();if(quiet){try{badge();renderWeeklyMonSunOverview(todayISO());}catch(e){}return n;}goTab();renderTendry();try{renderWeeklyMonSunOverview(todayISO());}catch(e){}showToast('🏛 Vloženo tendrů: '+n+(u?', doplněno stávajících: '+u:'')+(nf?' • firem do Projektů: '+nf:''));}
 async function importFirms(list){if(!window.crmReady){try{await window.crmInitDone;}catch(e){}}if(!window.crmReady)return 0;let n=0;
+ const PRS=['HA','MR3','ER7'];
  for(const f of list){if(!f||!f.firma)continue;const seg=['realizator','investor','projektant','betonarka'].includes(f.typ)?f.typ:'';
-  const ex=projects.find(p=>norm(p.zakaznik)===norm(f.firma)&&(p.kampan==='Akvizice'||p.segment===seg));
-  if(ex){if(!ex.segment&&seg)ex.segment=seg;if(f.reference&&!(ex.poznamka||'').includes(f.reference))ex.poznamka=((ex.poznamka||'')+'\n'+f.reference).trim();continue;}
+  const sk=Number(f.skore)||0,prod=Array.isArray(f.produkty)?f.produkty.map(x=>String(x).toUpperCase()).filter(x=>PRS.includes(x)):[];
+  const radarNote=[sk?('📡 Radar '+todayISO()+' · skóre '+sk+'/100'+(f.typStavby?' · '+f.typStavby:'')+(f.kraj?' · '+f.kraj:'')):'',f.reference,f.ico?'IČO: '+f.ico:'',f.zdroj?'Zdroj: '+f.zdroj:''].filter(Boolean).join('\n');
+  /* duplicita: stejná firma + stejná stavba (radar), jinak stejná firma v akvizici */
+  const ex=f.stavba?projects.find(p=>norm(p.zakaznik)===norm(f.firma)&&norm(p.stavba)===norm(f.stavba)):projects.find(p=>norm(p.zakaznik)===norm(f.firma)&&(p.kampan==='Akvizice'||p.segment===seg));
+  if(ex){if(!ex.segment&&seg)ex.segment=seg;if(f.reference&&!(ex.poznamka||'').includes(f.reference))ex.poznamka=((ex.poznamka||'')+'\n'+f.reference).trim();
+   if(sk&&!(Number(ex.skore)>=sk))ex.skore=sk;if(prod.length&&!(ex.produkty||[]).length)ex.produkty=prod;if(!ex.email&&f.email)ex.email=f.email;if(!ex.telefon&&f.telefon)ex.telefon=f.telefon;if(!ex.web&&f.web)ex.web=f.web;continue;}
   const pid='AKV-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   projects.unshift({id:pid,zakaznik:f.firma,stavba:f.stavba||'',gd:'',nabidka:pid,status:'Aktivní',castka:Number(f.castka)||0,ht:0,datum:todayISO(),platnost:'',stredisko:'',reditel:'',poridil:'DOSTALIK',prodejce:'',kod:f.ico?('IČO '+f.ico):'',kampan:'Akvizice',duvod:'',
-   poznamka:[f.reference,f.ico?'IČO: '+f.ico:'',f.zdroj?'Zdroj: '+f.zdroj:''].filter(Boolean).join('\n'),email:'',telefon:'',termin:'',vyrobci:[],createdInCRM:true,segment:seg,web:f.web||''});n++;}
+   poznamka:radarNote,email:f.email||'',telefon:f.telefon||'',termin:f.termin||'',vyrobci:[],createdInCRM:true,segment:seg,web:f.web||'',produkty:prod,skore:sk||undefined,radar:sk?todayISO():undefined,typStavby:f.typStavby||''});n++;}
  if(n||list.length){await persistProjects();try{populateFilterDropdowns();renderAll();}catch(e){}}return n;}
 async function importRaw(raw){await load();const o=toObj(raw);if(!o)return showToast('Ve schránce nic není.');
  if(Array.isArray(o))return importBatch(o);
@@ -12152,6 +12159,52 @@ async function importRaw(raw){await load();const o=toObj(raw);if(!o)return showT
  T.unshift(t);await save();goTab();tdOpen(t.id);showToast('🏛 Tendr vložen: '+(t.vz||t.title));
  try{renderWeeklyMonSunOverview(todayISO());}catch(e){}}
 window.tdImportRaw=importRaw;
+/* ===== 📡 RADAR – automatické stažení z soukromého GitHub repozitáře soky-radar ===== */
+const RADAR_URL='https://api.github.com/repos/vaclavdostalik-rgb/soky-radar/contents/radar/latest.json';
+const rGet=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
+const rSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}};
+async function radarApply(o,silent){
+ if(!o||typeof o!=='object')return;
+ const nf=Array.isArray(o.firmy)?await importFirms(o.firmy):0;
+ let nt=0;if(Array.isArray(o.tendry)&&o.tendry.length){await load();nt=await importBatch(o.tendry,0,true);}
+ if(o.datum)rSet('soky_radar_last',String(o.datum));rSet('soky_radar_checked',todayISO());
+ const b=document.getElementById('radarHdrBtn');if(b)b.textContent='📡 Radar'+(o.datum?' '+String(o.datum).slice(8,10)+'.'+String(o.datum).slice(5,7)+'.':'')+(nf?' · +'+nf:'');
+ if(!silent||nf||nt)showToast('📡 Radar '+(o.datum||'')+': nových projektů '+nf+(nt?', tendrů '+nt:'')+(nf||nt?'':' (vše už v CRM)'));
+}
+async function radarFetch(silent){
+ const tok=rGet('soky_radar_token');if(!tok){if(!silent)radarMenu();return;}
+ try{const r=await fetch(RADAR_URL+'?t='+Date.now(),{headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github.raw+json'},cache:'no-store'});
+  if(r.status===401||r.status===403){if(!silent)alert('GitHub klíč nefunguje (vypršel nebo je špatně). Vlož nový přes 📡 Radar → Nastavit klíč.');return;}
+  if(!r.ok){if(!silent)showToast('📡 Radar: soubor zatím není ('+r.status+').');return;}
+  const o=JSON.parse(await r.text());
+  if(silent&&o.datum&&o.datum===rGet('soky_radar_last'))return;
+  await radarApply(o,silent);
+ }catch(e){if(!silent)showToast('📡 Radar: nepodařilo se stáhnout (jsi online?).');}
+}
+window.radarFetch=radarFetch;
+window.radarMenu=()=>{let m=document.getElementById('radar-menu');if(m){m.remove();return;}
+ const tok=rGet('soky_radar_token'),last=rGet('soky_radar_last');
+ m=document.createElement('div');m.id='radar-menu';m.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+ m.onclick=e=>{if(e.target===m)m.remove();};
+ m.innerHTML=`<div style="background:#fff;border-radius:16px;padding:20px;max-width:440px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)">
+  <h3 style="margin:0 0 6px;font-size:19px">📡 Radar projektů</h3>
+  <div style="font-size:13.5px;color:#475569;margin-bottom:14px;line-height:1.5">Každé pracovní ráno se nové projekty uloží do tvého soukromého GitHubu (soky-radar). CRM si je při otevření stáhne samo.<br>Klíč: <b>${tok?'✅ nastaven':'❌ chybí'}</b>${last?' · poslední radar: <b>'+E(last)+'</b>':''}</div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+   <button type="button" class="btn btn-primary" style="min-height:46px" onclick="document.getElementById('radar-menu').remove();radarFetch(false)">⬇️ Stáhnout nové projekty teď</button>
+   <button type="button" class="btn" style="min-height:46px" onclick="radarSetToken()">🔑 ${tok?'Změnit':'Nastavit'} GitHub klíč</button>
+   <label class="btn" style="min-height:46px;cursor:pointer;display:flex;align-items:center;justify-content:center">📂 Nahrát soubor ručně<input type="file" accept=".json,application/json,text/plain" style="display:none" onchange="document.getElementById('radar-menu').remove();radarFile(this)"></label>
+   <button type="button" class="btn btn-sm" onclick="document.getElementById('radar-menu').remove()">Zavřít</button>
+  </div></div>`;
+ document.body.appendChild(m);};
+window.radarSetToken=()=>{const v=(prompt('Vlož GitHub klíč (začíná github_pat_…). Zůstane uložený jen v tomto iPadu. Prázdné = smazat klíč.',rGet('soky_radar_token'))||'').trim();
+ if(v&&!/^(github_pat_|ghp_)/.test(v)){alert('Tohle nevypadá jako GitHub klíč (má začínat github_pat_).');return;}
+ rSet('soky_radar_token',v);const m=document.getElementById('radar-menu');if(m)m.remove();
+ if(v){showToast('🔑 Klíč uložen, stahuji radar…');radarFetch(false);}else showToast('Klíč smazán.');};
+/* automaticky při otevření CRM a při návratu do aplikace (max. 1× za 30 min) */
+let radarLastTry=0;const radarAuto=()=>{if(Date.now()-radarLastTry<30*60e3)return;radarLastTry=Date.now();radarFetch(true);};
+(async()=>{try{await window.crmInitDone;}catch(e){}setTimeout(radarAuto,1500);})();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')radarAuto();});
+window.radarFile=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;const tx=await f.text();inp.value='';await importRaw(tx);};
 window.tdFile=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;const tx=await f.text();inp.value='';importRaw(tx);};
 window.tdPaste=async()=>{let raw='';try{raw=await navigator.clipboard.readText();}catch(e){}
  if(!raw)raw=prompt('Vlož sem obsah schránky (podrž prst → Vložit):','')||'';if(raw)importRaw(raw);};
