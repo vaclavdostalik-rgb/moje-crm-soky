@@ -553,6 +553,9 @@
   <button class="tab-btn" id="tabBtn-pipeline" onclick="switchTab('pipeline')">
     🧭 Pipeline <span class="tab-badge" id="badge-pipeline">0</span>
   </button>
+  <button class="tab-btn" id="tabBtn-tendry" onclick="switchTab('tendry')">
+    🏛 Tendry <span class="tab-badge" id="badge-tendry">0</span>
+  </button>
   <button class="tab-btn" id="tabBtn-customers" onclick="switchTab('customers')">
     🏗 Zákazníci <span class="tab-badge" id="badge-customers">0</span>
   </button>
@@ -1007,7 +1010,7 @@
             <option value="Poptávka od zákazníka">Poptávka od zákazníka</option>
             <option value="Nákupní cena">Nákupní cena</option>
             <option value="Cenová nabídka">Cenová nabídka</option>
-            <option value="Rozpočet / Výkaz">Rozpočet / Výkaz</option>
+            <option value="Rozpočet / Výkaz">Rozpočet / Výkaz</option><option value="Zadávací dokumentace">Zadávací dokumentace</option>
             <option value="Technický list">Technický list</option>
             <option value="Fotka ze stavby">Fotka ze stavby</option>
             <option value="Smlouva / Objednávka">Smlouva / Objednávka</option>
@@ -1060,7 +1063,7 @@
     </div>
 
     <!-- Filters & Search -->
-    <select id="attTypeSelect" onchange="setAttFilter(this.value)" style="width:auto; min-width:230px; min-height:42px; font-size:15px; margin-bottom:8px;"><option value="Vše">📂 Všechny typy</option><option value="Končí platnost">⏰ Končí do 7 dnů</option><option value="Nabídka pro zákazníka">Nabídka pro zákazníka</option><option value="Nabídka od dodavatele">Nabídka od dodavatele</option><option value="Poptávka od zákazníka">Poptávka od zákazníka</option><option value="Nákupní cena">Nákupní cena</option><option value="Cenová nabídka">Cenová nabídka</option><option value="Rozpočet / Výkaz">Rozpočet / Výkaz</option><option value="Technický list">Technický list</option><option value="Fotka ze stavby">Fotka ze stavby</option><option value="Smlouva / Objednávka">Smlouva / Objednávka</option></select>
+    <select id="attTypeSelect" onchange="setAttFilter(this.value)" style="width:auto; min-width:230px; min-height:42px; font-size:15px; margin-bottom:8px;"><option value="Vše">📂 Všechny typy</option><option value="Končí platnost">⏰ Končí do 7 dnů</option><option value="Nabídka pro zákazníka">Nabídka pro zákazníka</option><option value="Nabídka od dodavatele">Nabídka od dodavatele</option><option value="Poptávka od zákazníka">Poptávka od zákazníka</option><option value="Nákupní cena">Nákupní cena</option><option value="Cenová nabídka">Cenová nabídka</option><option value="Rozpočet / Výkaz">Rozpočet / Výkaz</option><option value="Zadávací dokumentace">Zadávací dokumentace</option><option value="Technický list">Technický list</option><option value="Fotka ze stavby">Fotka ze stavby</option><option value="Smlouva / Objednávka">Smlouva / Objednávka</option></select>
     <div class="status-bar" id="attFilterPills">
       <button class="pill active" onclick="setAttFilter('Vše')">Vše</button>
       <button class="pill" id="attExpiringPill" onclick="setAttFilter('Končí platnost')">⏰ Končí do 7 dnů</button>
@@ -1070,6 +1073,7 @@
       <button class="pill" onclick="setAttFilter('Nákupní cena')">Nákupní cena</button>
       <button class="pill" onclick="setAttFilter('Cenová nabídka')">Cenová nabídka</button>
       <button class="pill" onclick="setAttFilter('Rozpočet / Výkaz')">Rozpočet / Výkaz</button>
+      <button class="pill" onclick="setAttFilter('Zadávací dokumentace')">🏛 Zadávací dokumentace</button>
       <button class="pill" onclick="setAttFilter('Technický list')">Technický list</button>
       <button class="pill" onclick="setAttFilter('Fotka ze stavby')">Fotka ze stavby</button>
       <button class="pill" onclick="setAttFilter('Smlouva / Objednávka')">Smlouva / Objednávka</button>
@@ -1244,6 +1248,8 @@
 
   <!-- TAB 6: CALENDAR -->
   <div id="tab-pipeline" class="panel hidden"></div>
+
+  <div id="tab-tendry" class="panel hidden"></div>
 
   <div id="tab-orders" class="panel hidden"></div>
 
@@ -1562,7 +1568,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
         <h3 style="margin:0; color:var(--warning);">📎 Nabídky & Přílohy k tomuto projektu</h3>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <select id="projAttTypeFilter" onchange="renderProjectAttachmentsSection(editingProjectId)" style="width:auto; min-width:190px; min-height:36px; font-size:13px;"><option value="">📂 Všechny typy</option><option value="Nabídka pro zákazníka">Nabídka pro zákazníka</option><option value="Nabídka od dodavatele">Nabídka od dodavatele</option><option value="Poptávka od zákazníka">Poptávka od zákazníka</option><option value="Nákupní cena">Nákupní cena</option><option value="Cenová nabídka">Cenová nabídka</option><option value="Rozpočet / Výkaz">Rozpočet / Výkaz</option><option value="Technický list">Technický list</option><option value="Fotka ze stavby">Fotka ze stavby</option><option value="Smlouva / Objednávka">Smlouva / Objednávka</option></select>
+          <select id="projAttTypeFilter" onchange="renderProjectAttachmentsSection(editingProjectId)" style="width:auto; min-width:190px; min-height:36px; font-size:13px;"><option value="">📂 Všechny typy</option><option value="Nabídka pro zákazníka">Nabídka pro zákazníka</option><option value="Nabídka od dodavatele">Nabídka od dodavatele</option><option value="Poptávka od zákazníka">Poptávka od zákazníka</option><option value="Nákupní cena">Nákupní cena</option><option value="Cenová nabídka">Cenová nabídka</option><option value="Rozpočet / Výkaz">Rozpočet / Výkaz</option><option value="Zadávací dokumentace">Zadávací dokumentace</option><option value="Technický list">Technický list</option><option value="Fotka ze stavby">Fotka ze stavby</option><option value="Smlouva / Objednávka">Smlouva / Objednávka</option></select>
           <button type="button" class="btn btn-sm btn-purple hidden" id="projCompareOffersBtn" onclick="openCompareModalForProject(editingProjectId)">⚖️ Porovnat nabídky</button>
           <label class="btn btn-sm btn-primary" style="cursor:pointer;">
             + Přiložit soubor
@@ -2272,7 +2278,7 @@
             <option value="Poptávka od zákazníka">Poptávka od zákazníka</option>
             <option value="Nákupní cena">Nákupní cena</option>
             <option value="Cenová nabídka">Cenová nabídka</option>
-            <option value="Rozpočet / Výkaz">Rozpočet / Výkaz</option>
+            <option value="Rozpočet / Výkaz">Rozpočet / Výkaz</option><option value="Zadávací dokumentace">Zadávací dokumentace</option>
             <option value="Technický list">Technický list</option>
             <option value="Fotka ze stavby">Fotka ze stavby</option>
             <option value="Smlouva / Objednávka">Smlouva / Objednávka</option>
@@ -2628,6 +2634,7 @@ async function init() {
   }
 
   initFxDailyCheck();
+  try { await backfillProjectContacts(); } catch (e) { console.warn('backfill kontaktů', e); }
   populateFilterDropdowns();
   renderAll();
   const prefToday = localStorage.getItem('soky_crm_open_today');
@@ -2637,6 +2644,53 @@ async function init() {
   if (openToday && projects.length > 0) {
     switchTab('today');
   }
+}
+
+/* ================= AUTO-DOPLNĚNÍ KONTAKTU ZÁKAZNÍKA DO PROJEKTU ================= */
+const PROJ_MAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+const PROJ_TEL_RE = /(?<![\d,.])(?:(?:\+|00)(?:420|421)[\s.-]?)?[1-9]\d{2}[\s.-]?\d{3}[\s.-]?\d{3}(?!\d|[,.]\d|\s*(?:Kč|CZK|tis|EUR|€|,-))/;
+function getProjectCustomerContact(zakaznik, poznamka) {
+  const out = { email: '', phone: '', name: '' };
+  const firm = String(zakaznik || '').trim();
+  if (firm) {
+    const cand = [];
+    try { getCustomerLinkedContacts(firm, null, 100).forEach(c => cand.push(c)); } catch (e) {}
+    const nf = norm(firm);
+    contacts.forEach(c => { if (c.org && norm(c.org) === nf && !cand.includes(c)) cand.push(c); });
+    for (const c of cand) {
+      if (!out.email && c.email) { out.email = c.email; if (!out.name) out.name = c.name || ''; }
+      if (!out.phone && c.phone) { out.phone = c.phone; if (!out.name) out.name = c.name || ''; }
+      if (out.email && out.phone) break;
+    }
+  }
+  const txt = String(poznamka || '');
+  if (!out.email) { const m = txt.match(PROJ_MAIL_RE); if (m) out.email = m[0]; }
+  if (!out.phone) { const m = txt.match(PROJ_TEL_RE); if (m) out.phone = m[0].trim(); }
+  return out;
+}
+function fillProjectContactFieldsFromCustomer() {
+  const eEl = document.getElementById('f-email'), tEl = document.getElementById('f-telefon');
+  if (!eEl || !tEl) return false;
+  if (eEl.value.trim() && tEl.value.trim()) return false;
+  const zak = document.getElementById('f-zakaznik')?.value || '';
+  const note = document.getElementById('f-poznamka')?.value || '';
+  const c = getProjectCustomerContact(zak, note);
+  let changed = false;
+  if (!eEl.value.trim() && c.email) { eEl.value = c.email; changed = true; }
+  if (!tEl.value.trim() && c.phone) { tEl.value = c.phone; changed = true; }
+  return changed;
+}
+async function backfillProjectContacts(firmOnly) {
+  let n = 0;
+  projects.forEach(p => {
+    if (firmOnly && norm(p.zakaznik || '') !== norm(firmOnly)) return;
+    if ((p.email || '').trim() && (p.telefon || '').trim()) return;
+    const c = getProjectCustomerContact(p.zakaznik, p.poznamka);
+    if (!(p.email || '').trim() && c.email) { p.email = c.email; n++; }
+    if (!(p.telefon || '').trim() && c.phone) { p.telefon = c.phone; n++; }
+  });
+  if (n) await persistProjects();
+  return n;
 }
 
 async function persistProjects() { await dbSet('projects', projects); }
@@ -2669,7 +2723,7 @@ function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;',
 function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
 
 function switchTab(tab) {
-  ['today', 'projects', 'pipeline', 'customers', 'meetings', 'porady', 'attachments', 'orders', 'sklad', 'manufacturers', 'reps', 'contacts', 'stats', 'calendar'].forEach(t => {
+  ['today', 'projects', 'pipeline', 'tendry', 'customers', 'meetings', 'porady', 'attachments', 'orders', 'sklad', 'manufacturers', 'reps', 'contacts', 'stats', 'calendar'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
     document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
   });
@@ -2686,6 +2740,7 @@ function switchTab(tab) {
   if (tab === 'orders' && window.renderOrders) window.renderOrders();
   if (tab === 'sklad' && window.renderSklad) window.renderSklad();
   if (tab === 'pipeline' && window.renderPipeline) window.renderPipeline();
+  if (tab === 'tendry' && window.renderTendry) window.renderTendry();
 }
 
 /* ================= MANUFACTURER MATCHING ================= */
@@ -6426,6 +6481,20 @@ function renderWeeklyMonSunOverview(today) {
     }
   }
 
+  try {
+    for (const x of (window.tenderWeekEntries ? window.tenderWeekEntries(monISO, sunISO) : [])) {
+      if (!dayEntries.has(x.date)) continue;
+      dayEntries.get(x.date).push({
+        sortKey: `${x.date} ${x.time || '23:59'}`,
+        kind: 'term',
+        whenText: `🏛 Lhůta tendru${x.time ? ' do ' + x.time : ''}`,
+        title: x.t.title || x.t.vz || 'Tendr',
+        sub: [x.t.vz, x.t.zadavatel, x.t.status].filter(Boolean).join(' • '),
+        onClick: `switchTab('tendry');tdOpen('${esc(x.t.id)}')`
+      });
+    }
+  } catch (e) {}
+
   gridEl.innerHTML = days.map(d => {
     const isToday = d.iso === today;
     const list = (dayEntries.get(d.iso) || []).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
@@ -8392,6 +8461,11 @@ function openProjectModal(id) {
   fields.forEach(k => { const el = document.getElementById('f-' + k); if (el) { el.value = p[k] ?? ''; syncUniversalClearBtn(el); } });
   document.getElementById('quickNoteInput').value = '';
   setProduktyChecks(p.produkty);
+  if (fillProjectContactFieldsFromCustomer()) {
+    p.email = document.getElementById('f-email').value.trim();
+    p.telefon = document.getElementById('f-telefon').value.trim();
+    persistProjects();
+  }
   renderProjectMeetingsSection(p.id);
   renderProjectAttachmentsSection(p.id);
   renderProjectMfgSection(p);
@@ -9083,13 +9157,13 @@ function openContactPicker(mode, targetId) {
     document.getElementById('pickerSearch').value = '';
   } else if (mode === 'customer_modal') {
     document.getElementById('pickerTitle').textContent = `Přidat kontakt k firmě ${targetId}`;
-    document.getElementById('pickerSearch').value = (targetId || '').split(/[\s,.-]+/)[0] || '';
+    { const tk = getSignificantFirmTokens(targetId || '').filter(w => !['obec','mesto','mestys','okres','kraj','statek'].includes(w)); document.getElementById('pickerSearch').value = tk[0] || (targetId || '').split(/[\s,.-]+/)[0] || ''; }
   } else if (mode === 'project_rep_any') {
     document.getElementById('pickerTitle').textContent = targetId ? `Obchodník / kontakt (${targetId})` : 'Vybrat obchodníka nebo kontakt';
     document.getElementById('pickerSearch').value = targetId ? targetId.slice(0, 6) : '';
   } else {
     document.getElementById('pickerTitle').textContent = 'Vybrat kontakt pro nabídku';
-    document.getElementById('pickerSearch').value = document.getElementById('f-zakaznik').value.split(/\s+/)[0] || '';
+    { const zv = document.getElementById('f-zakaznik').value; const tk = getSignificantFirmTokens(zv).filter(w => !['obec','mesto','mestys','okres','kraj','statek'].includes(w)); document.getElementById('pickerSearch').value = tk[0] || zv.split(/\s+/)[0] || ''; }
   }
   renderContactPicker();
   document.getElementById('pickerModal').classList.add('open');
@@ -9284,9 +9358,11 @@ async function pickContact(id) {
         if (c.phone && !document.getElementById('f-telefon').value.trim()) document.getElementById('f-telefon').value = c.phone;
       }
     }
+    const filled = await backfillProjectContacts(firmName);
+    if (filled) renderAll();
     renderCustomers();
     renderContacts();
-    showToast(`Kontakt ${c.name || c.org} propojen s firmou ${firmName}.`);
+    showToast(`Kontakt ${c.name || c.org} propojen s firmou ${firmName}${filled ? ' a doplněn do jejích projektů' : ''}.`);
   } else if (pickerMode === 'quick_task') {
     qtLinkedContactId = c.id;
     const cInp = document.getElementById('qt-contact-name');
@@ -10104,7 +10180,7 @@ function openBackupModal() {
 function closeBackupModal() { document.getElementById('backupModal').classList.remove('open'); }
 
 function downloadJsonBackup() {
-  const payload = { version: 9, exportedAt: new Date().toISOString(), projects, meetings, porady, attachments, entityNotes, contacts, manufacturers, repContactMap, customerMeta, todos, quotes: (window.getQuotesData ? window.getQuotesData() : null) };
+  const payload = { version: 9, exportedAt: new Date().toISOString(), projects, meetings, porady, attachments, entityNotes, contacts, manufacturers, repContactMap, customerMeta, todos, quotes: (window.getQuotesData ? window.getQuotesData() : null), tenders: (window.getTendersData ? window.getTendersData() : null) };
   const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url;
@@ -10129,6 +10205,7 @@ function handleJsonRestore(ev) {
       if (Array.isArray(data.contacts)) contacts = data.contacts;
       if (data.customerMeta && typeof data.customerMeta === 'object') customerMeta = data.customerMeta;
       if (data.quotes && window.setQuotesData) window.setQuotesData(data.quotes);
+      if (Array.isArray(data.tenders) && window.setTendersData) await window.setTendersData(data.tenders);
       if (Array.isArray(data.todos)) todos = data.todos;
       if (Array.isArray(data.manufacturers) && data.manufacturers.length) manufacturers = data.manufacturers;
       if (data.repContactMap && typeof data.repContactMap === 'object') repContactMap = data.repContactMap;
@@ -10383,7 +10460,8 @@ document.addEventListener('click', function(e) {
 
 function setupAllUniversalCombos() {
   // Project Modal
-  attachUniversalCombo('f-zakaznik', 'firms');
+  attachUniversalCombo('f-zakaznik', 'firms', () => fillProjectContactFieldsFromCustomer());
+  (function(){ const z = document.getElementById('f-zakaznik'); if (z && !z.dataset.ctFill) { z.dataset.ctFill = '1'; z.addEventListener('change', () => fillProjectContactFieldsFromCustomer()); z.addEventListener('blur', () => fillProjectContactFieldsFromCustomer()); } })();
   attachUniversalCombo('f-gd', 'gd');
   attachUniversalCombo('f-prodejce', 'reps', (item, val) => {
     renderRepDetailBox({ prodejce: val });
@@ -11604,6 +11682,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   try{const lb=localStorage.getItem('soky_crm_last_backup');const has=projects.length||Q.quotes.length||ords().length;
    if(has){const ago=lb?days(lb,td):null;if(ago===null)it.push({p:1,ic:'🔴',tx:'Zatím žádná záloha! Data jsou jen v tomhle iPadu. Udělej 💾 Zálohu.',go:"if(window.downloadJsonBackup)downloadJsonBackup()"});else if(ago>=7)it.push({p:ago>=14?1:2,ic:ago>=14?'🔴':'🟠',tx:'Poslední záloha je stará '+ago+' dní. Udělej 💾 Zálohu.',go:"if(window.downloadJsonBackup)downloadJsonBackup()"});}}catch(e){}
   try{(window.crmPipeIssues?window.crmPipeIssues():[]).forEach(x=>it.push(x));}catch(e){}
+  try{(window.crmTenderIssues?window.crmTenderIssues():[]).forEach(x=>it.push(x));}catch(e){}
   it.sort((a,b)=>a.p-b.p);
   el.innerHTML=it.length?`<div style="background:#fff;border:1px solid #e2e8f0;border-left:5px solid #7c3aed;border-radius:14px;padding:12px 14px;margin-bottom:14px"><div style="font-weight:800;margin-bottom:8px">📦 Obchod k řešení (${it.length})</div>${it.slice(0,12).map(x=>`<div onclick="${x.go}" style="cursor:pointer;padding:7px 4px;border-top:1px solid #f1f5f9;font-size:14px">${x.ic} ${E(x.tx)}</div>`).join('')}${it.length>12?`<div style="font-size:12px;color:#64748b;padding-top:6px">… a dalších ${it.length-12}</div>`:''}</div>`:'';
  };
@@ -11824,6 +11903,240 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   document.body.appendChild(ov);st={type,id,k:k||'meet'};draw();};
 })();
 
+</script>
+<script>
+/* ================= 🏛 TENDRY – veřejné zakázky (etendry.cz apod.) ================= */
+(function(){
+const ST=['Sledujeme','Připravujeme nabídku','Podáno','Nepodáváme','Vyhodnoceno'];
+const ROLE=['Sledovat (kdo vyhraje)','Dodávka materiálu vítězi','Podáme sami'];
+const FINAL=['Nepodáváme','Vyhodnoceno'];
+const DOC_TYPE='Zadávací dokumentace';
+let T=[],tdFilter='aktivni',tdQ='',tdHelp=false,loaded=false;
+const $=id=>document.getElementById(id);
+const E=s=>esc(s);
+const pad=n=>String(n).padStart(2,'0');
+async function load(){if(loaded)return;const r=await dbGet('tenders');T=Array.isArray(r)?r:[];window.TENDERS=T;loaded=true;}
+async function save(){window.TENDERS=T;await dbSet('tenders',T);badge();}
+window.getTendersData=()=>T;
+window.setTendersData=async a=>{if(Array.isArray(a)){T=a;await save();}};
+
+/* ---------- datumy ---------- */
+function pDate(s){const m=/(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})(?:[^\d\n]{0,6}(\d{1,2}):(\d{2}))?/.exec(s||'');if(!m)return '';return `${m[3]}-${pad(m[2])}-${pad(m[1])}`+(m[4]?`T${pad(m[4])}:${m[5]}`:'');}
+function endOf(l){return l?new Date(l.length>10?l:l+'T23:59'):null;}
+function fmtL(l){if(!l)return '—';return fmtDate(l.slice(0,10))+(l.length>10?' '+l.slice(11,16):'');}
+function msLeft(l){const e=endOf(l);return e?e-new Date():null;}
+function leftTxt(l){const ms=msLeft(l);if(ms==null)return 'bez lhůty';if(ms<0)return 'lhůta uplynula';const h=Math.floor(ms/36e5);if(h<48)return 'zbývá '+h+' h';const d=Math.floor(h/24);return 'zbývá '+d+(d<5?' dny':' dní');}
+function leftColor(t){if(FINAL.includes(t.status)||t.status==='Podáno')return['#e2e8f0','#334155'];const ms=msLeft(t.lhuta);if(ms==null)return['#e2e8f0','#334155'];if(ms<0)return['#e2e8f0','#64748b'];if(ms<3*864e5)return['#fee2e2','#b91c1c'];if(ms<7*864e5)return['#fef3c7','#92400e'];return['#dcfce7','#166534'];}
+const isActive=t=>!FINAL.includes(t.status)&&!(msLeft(t.lhuta)<0&&t.status!=='Podáno');
+
+/* ---------- čtení stránky zakázky ---------- */
+const ORG=/(příspěvková organizace|organizační složka|\bkraj\b|krajsk|\bměsto\b|\bobec\b|městys|statutární|s\.\s?r\.\s?o|a\.\s?s\.|správa|ředitelství|státní|univerzit|nemocnic|ministerstv|úřad|škola|z\.\s?s\.|svazek|společnost|povodí|vodárn|lesy čr)/i;
+const DOC_RE=/\.(pdf|docx?|xlsx?|zip|rar|7z|dwg|dxf|xml|odt|ods)(\?|#|$)/i;
+const PROF_RE=/(ezak|e-zak|nen\.nipez|tenderarena|vhodne-uverejneni|zakazky\.|profil|josephine|egordion|proebiz|fen\.cz|gemin|evezaky|stavebnizakazky)/i;
+function parsePage(o){
+ const tx=String(o.text||'').replace(/\r/g,''),lines=tx.split(/\n+/).map(s=>s.trim()).filter(Boolean),t={};
+ t.url=String(o.url||'').trim();
+ if(!t.url){const m=/https?:\/\/[^\s"'<>]+/.exec(tx);if(m)t.url=m[0];}
+ let title=String(o.h1||'').trim()||String(o.title||'').replace(/\s[·|]\s[^·|]*$/,'');
+ if(!title){const i=lines.findIndex(l=>/Zveřejněno/i.test(l));if(i>=0&&lines[i+1])title=lines[i+1];}
+ t.title=title.replace(/^[„"“”']+|[“”"'‟]+$/g,'').replace(/\s+/g,' ').trim();
+ t.vz=(/\bVZ\d{5,}\b/.exec(tx)||[])[0]||((/Evidenční číslo[^:\n]*:?\s*\n?\s*([A-Z0-9\-\/]{4,})/i.exec(tx)||[])[1])||'';
+ const zv=/Zveřejněno\s*:?\s*\n?\s*(\d{1,2}\.\s*\d{1,2}\.\s*\d{4})/i.exec(tx);t.zverejneno=zv?pDate(zv[1]):'';
+ let lh='';const re=/(Lhůta\s+pro\s+podání(?:\s+nabídek)?|Konec\s+lhůty|Lhůta\s+pro\s+nabídky)/gi;let m;
+ while((m=re.exec(tx))){const d=pDate(tx.slice(m.index+m[0].length,m.index+m[0].length+120));if(d&&(!lh||(d.length>lh.length&&d.slice(0,10)===lh.slice(0,10))||(!lh.includes('T')&&d.includes('T'))))lh=d;}
+ t.lhuta=lh;
+ const kr=/([A-ZÁ-Ž][a-zá-ž]+ý kraj|Kraj Vysočina|Hlavní město Praha)/.exec(tx);t.kraj=kr?kr[1]:'';
+ const ms=/(^|\n)\s*([^\n,]{2,40}),\s*okres\s+([^\n]{2,40})/.exec(tx);t.misto=ms?(ms[2].trim()+', okres '+ms[3].trim()):'';
+ let zad=((/(?:^|\n)\s*Zadavatel\s*:?\s*\n?\s*([^\n]{4,140})/.exec(tx))||[])[1]||'';
+ if(!zad||!ORG.test(zad)){const ti=t.title?lines.findIndex(l=>l.includes(t.title.slice(0,20))):-1;for(let i=Math.max(0,ti+1);i<Math.min(lines.length,(ti<0?40:ti+10));i++){if(ORG.test(lines[i])&&lines[i].length<140&&!/Přehled|Zadavatelé|mapa/i.test(lines[i])){zad=lines[i];break;}}}
+ t.zadavatel=zad.trim();
+ t.ico=((/IČO?\s*:?\s*(\d{8})/.exec(tx))||[])[1]||'';
+ const dr=/(Stavební práce|Dodávky|Služby)/i.exec(tx.slice(Math.max(0,tx.indexOf(t.title.slice(0,15)))));t.druh=dr?dr[1].charAt(0).toUpperCase()+dr[1].slice(1).toLowerCase():'';
+ const rz=/(Veřejn[áé] zakázk[ay] malého rozsahu|Zjednodušené podlimitní řízení|Otevřené řízení|Užší řízení|Jednací řízení[^\n]{0,30}|Nadlimitní[^\n]{0,30}|Podlimitní[^\n]{0,30})/i.exec(tx);t.rezim=rz?rz[1]:'';
+ const hv=/(Předpokládaná hodnota|Odhadovaná hodnota|Hodnota zakázky)[^\n]*\n?\s*([\d][\d\s .,]*)\s*(Kč|CZK)/i.exec(tx);t.hodnota=hv?hv[2].replace(/[\s ]/g,'').replace(/,\d{1,2}$/,'').replace(/[.,]/g,''):'';
+ const links=Array.isArray(o.links)?o.links:[];
+ const prof=links.find(l=>/podat nabídku|profil zadavatele|zadávací dokumentac|dokumentace/i.test(l.t||'')&&/^https?:/.test(l.h||''))||links.find(l=>PROF_RE.test(l.h||'')&&!/etendry/i.test(l.h||''));
+ t.profilUrl=prof?prof.h:'';
+ const seen=new Set();t.docLinks=links.filter(l=>DOC_RE.test(l.h||'')).filter(l=>!seen.has(l.h)&&seen.add(l.h)).slice(0,60).map(l=>({t:(l.t||'').slice(0,120)||decodeURIComponent((l.h.split('/').pop()||'').split('?')[0]),h:l.h}));
+ return t;
+}
+function toObj(raw){raw=String(raw||'').trim();if(!raw)return null;
+ try{const j=JSON.parse(raw);if(j&&typeof j==='object')return j;}catch(e){}
+ if(/^https?:\/\/\S+$/.test(raw))return{url:raw,text:''};
+ return{text:raw};}
+
+async function importRaw(raw){await load();const o=toObj(raw);if(!o)return showToast('Ve schránce nic není.');
+ const p=parsePage(o);if(!p.title&&!p.vz&&!p.url)return showToast('Z textu se nepodařilo poznat zakázku.');
+ let ex=T.find(x=>(p.vz&&x.vz===p.vz)||(p.url&&x.url===p.url));
+ if(ex){for(const k of Object.keys(p)){const v=p[k];if(Array.isArray(v)?v.length:v){if(!ex[k]||(Array.isArray(ex[k])&&!ex[k].length)||k==='lhuta')ex[k]=v;}}ex.updatedAt=todayISO();await save();goTab();tdOpen(ex.id);showToast('Tendr už v CRM byl – údaje doplněny.');return;}
+ const t=Object.assign({id:'TDR-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),status:'Sledujeme',role:ROLE[0],vitez:'',vitezCena:'',poznamka:'',projectId:'',createdAt:todayISO()},p);
+ T.unshift(t);await save();goTab();tdOpen(t.id);showToast('🏛 Tendr vložen: '+(t.vz||t.title));
+ try{renderWeeklyMonSunOverview(todayISO());}catch(e){}}
+window.tdImportRaw=importRaw;
+window.tdPaste=async()=>{let raw='';try{raw=await navigator.clipboard.readText();}catch(e){}
+ if(!raw)raw=prompt('Vlož sem obsah schránky (podrž prst → Vložit):','')||'';if(raw)importRaw(raw);};
+function goTab(){if(typeof switchTab==='function')switchTab('tendry');}
+
+/* ---------- přehled ---------- */
+function badge(){const b=$('badge-tendry');if(b)b.textContent=T.filter(isActive).length;}
+function list(){let a=T.slice();const q=norm(tdQ);
+ if(tdFilter==='aktivni')a=a.filter(isActive);
+ else if(tdFilter==='7dni')a=a.filter(t=>isActive(t)&&msLeft(t.lhuta)!=null&&msLeft(t.lhuta)<7*864e5);
+ else if(tdFilter==='podano')a=a.filter(t=>t.status==='Podáno');
+ else if(tdFilter==='vitez')a=a.filter(t=>!t.vitez&&msLeft(t.lhuta)<0&&t.status!=='Nepodáváme');
+ else if(tdFilter==='archiv')a=a.filter(t=>!isActive(t));
+ if(q)a=a.filter(t=>norm([t.title,t.vz,t.zadavatel,t.misto,t.kraj,t.vitez,t.poznamka].join(' ')).includes(q));
+ return a.sort((x,y)=>{const ax=isActive(x),ay=isActive(y);if(ax!==ay)return ax?-1:1;return String(ax?x.lhuta||'9':y.lhuta||'').localeCompare(String(ax?y.lhuta||'9':x.lhuta||''));});}
+function docs(t){return attachments.filter(a=>a.tenderId===t.id);}
+window.renderTendry=async()=>{await load();const el=$('tab-tendry');if(!el)return;badge();
+ const a=list(),pill=(k,l)=>`<button type="button" class="pill ${tdFilter===k?'active':''}" onclick="tdSetF('${k}')">${l}</button>`;
+ const crmUrl=location.origin+location.pathname;
+ el.innerHTML=`<div class="box" style="margin-bottom:12px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <div><h2 style="margin:0">🏛 Tendry – veřejné zakázky</h2><div class="meta-line">Zakázky z etendry.cz a profilů zadavatelů: lhůty, dokumentace, kdo vyhrál → nový zákazník.</div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" class="btn btn-primary" onclick="tdPaste()">📋 Vložit ze schránky</button>
+    <button type="button" class="btn" onclick="tdNew()">＋ Ručně</button>
+    <button type="button" class="btn" onclick="tdToggleHelp()">❓ Zkratka v iPadu</button>
+   </div></div>
+  ${tdHelp?help(crmUrl):''}
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center">
+   ${pill('aktivni','Aktivní')}${pill('7dni','⏰ Končí do 7 dní')}${pill('podano','📨 Podané')}${pill('vitez','🏆 Doplnit vítěze')}${pill('archiv','🗄 Archiv')}${pill('vse','Vše')}
+   <input type="search" placeholder="Hledat název, VZ, zadavatele…" value="${E(tdQ)}" oninput="tdSearch(this.value)" style="flex:1;min-width:200px;min-height:38px">
+  </div></div>
+ <div id="td-list" style="display:flex;flex-direction:column;gap:10px">${a.length?a.map(card).join(''):`<div class="box meta-line" style="text-align:center;padding:26px">Žádné tendry v tomto filtru. Na stránce zakázky klepni na Sdílet → „Do Soky-bet CRM“ a tady na 📋 Vložit ze schránky.</div>`}</div>`;};
+function card(t){const [bg,fg]=leftColor(t),n=docs(t).length;
+ return `<div class="box" style="padding:12px 14px;cursor:pointer" onclick="tdOpen('${E(t.id)}')">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap">
+   <div style="flex:1;min-width:240px">
+    <div style="font-size:12px;color:var(--muted);font-weight:700">${E(t.vz||'bez čísla')} • ${E(t.druh||'')} ${t.rezim?'• '+E(t.rezim):''}</div>
+    <div style="font-size:16px;font-weight:800;margin:2px 0">${E(t.title||'(bez názvu)')}</div>
+    <div class="meta-line">🏢 ${E(t.zadavatel||'—')}${t.misto?' • 📍 '+E(t.misto):''}${t.hodnota?' • 💰 '+fmtMoney(t.hodnota):''}</div>
+    ${t.vitez?`<div class="meta-line">🏆 Vítěz: <b>${E(t.vitez)}</b>${t.vitezCena?' • '+fmtMoney(t.vitezCena):''}</div>`:''}
+   </div>
+   <div style="text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+    <span style="background:${bg};color:${fg};border-radius:999px;padding:4px 10px;font-weight:800;font-size:12.5px">⏰ ${fmtL(t.lhuta)} • ${leftTxt(t.lhuta)}</span>
+    <span class="tab-badge">${E(t.status)}</span>
+    <span class="meta-line">📎 ${n} dok.${t.projectId?' • 📋 projekt':''}</span>
+   </div></div></div>`;}
+function help(u){const js=SHORTCUT_JS;return `<div style="margin-top:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5">
+ <b>Zkratka „Do Soky-bet CRM“ (nastavíš jednou):</b>
+ <ol style="margin:6px 0 8px 18px;padding:0">
+  <li>Otevři aplikaci <b>Zkratky</b> → <b>＋</b> → pojmenuj ji <b>Do Soky-bet CRM</b>.</li>
+  <li>Klepni na ⓘ (Podrobnosti) → zapni <b>Zobrazit v listu sdílení</b>; jako vstup nech jen <b>Webové stránky Safari</b>.</li>
+  <li>Přidej akci <b>Spustit JavaScript na webové stránce</b>, smaž ukázkový kód a vlož kód níže (tlačítko Kopírovat).</li>
+  <li>Přidej akci <b>Zkopírovat do schránky</b> (vstup = Výsledek JavaScriptu).</li>
+  <li>Přidej akci <b>Zobrazit oznámení</b> s textem „Tendr zkopírován – otevři CRM“.</li>
+ </ol>
+ <b>Použití:</b> na etendry.cz u zakázky → Sdílet → Do Soky-bet CRM → otevři CRM → Tendry → <b>📋 Vložit ze schránky</b>.<br>
+ <span class="meta-line">Proč přes schránku: CRM z plochy má vlastní paměť, oddělenou od Safari – adresa otevřená ze Zkratek by data uložila jinam.</span>
+ <div style="display:flex;gap:6px;align-items:center;margin-top:8px"><b>Kód pro zkratku:</b> <button type="button" class="btn btn-sm btn-primary" onclick="tdCopy('td-js')">📋 Kopírovat</button></div>
+ <textarea id="td-js" readonly rows="5" style="width:100%;font-family:monospace;font-size:11.5px;margin-top:4px">${E(js)}</textarea>
+ <hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0">
+ <b>Volitelně – zkratka „Stáhnout dokumentaci“</b> (pro stránku zadavatele s dokumenty, např. E-ZAK, NEN):
+ <ol style="margin:6px 0 8px 18px;padding:0">
+  <li>Nová zkratka, v listu sdílení, vstup Webové stránky Safari.</li>
+  <li><b>Spustit JavaScript na webové stránce</b> s kódem níže (vrátí odkazy na soubory, každý na řádek).</li>
+  <li><b>Rozdělit text</b> podle Nových řádků → <b>Opakovat s každou položkou</b> → uvnitř <b>Získat obsah URL</b> (Opakovaná položka) a <b>Uložit soubor</b> (vypni „Zeptat se kam uložit“, složka např. <i>Soky-bet/Tendry</i>).</li>
+ </ol>
+ Pak v CRM u tendru klepni na <b>📂 Nahrát dokumenty</b> a vyber je ze složky najednou. Pokud stránka zadavatele vyžaduje přihlášení, stáhni je ručně.
+ <div style="display:flex;gap:6px;align-items:center;margin-top:8px"><b>Kód pro dokumentaci:</b> <button type="button" class="btn btn-sm btn-primary" onclick="tdCopy('td-js2')">📋 Kopírovat</button></div>
+ <textarea id="td-js2" readonly rows="3" style="width:100%;font-family:monospace;font-size:11.5px;margin-top:4px">${E(DOCS_JS)}</textarea>
+ <div class="meta-line" style="margin-top:6px">Adresa tohoto CRM: ${E(u)}</div></div>`;}
+const SHORTCUT_JS="var L=[].slice.call(document.querySelectorAll('a[href]')).map(function(a){return {t:(a.innerText||'').trim().slice(0,120),h:a.href};}).filter(function(l){return /\\.(pdf|docx?|xlsx?|zip|rar|7z|dwg|xml)(\\?|#|$)/i.test(l.h)||/podat|profil|dokument|ezak|nen\\.nipez|tenderarena|zakazky/i.test(l.t+' '+l.h);}).slice(0,80);\ncompletion(JSON.stringify({crmTendr:1,url:location.href,title:document.title,h1:((document.querySelector('h1')||{}).innerText||''),text:document.body.innerText.slice(0,20000),links:L}));";
+const DOCS_JS="var s={};[].slice.call(document.querySelectorAll('a[href]')).forEach(function(a){if(/\\.(pdf|docx?|xlsx?|zip|rar|7z|dwg|xml)(\\?|#|$)/i.test(a.href)||/download|stahn|soubor|dokument/i.test(a.href))s[a.href]=1;});\ncompletion(Object.keys(s).join('\\n'));";
+window.tdCopy=async id=>{const el=$(id);if(!el)return;try{await navigator.clipboard.writeText(el.value);showToast('Zkopírováno.');}catch(e){el.select();document.execCommand('copy');showToast('Zkopírováno.');}};
+window.tdSetF=k=>{tdFilter=k;renderTendry();};
+window.tdToggleHelp=()=>{tdHelp=!tdHelp;renderTendry();};
+let _sT;window.tdSearch=v=>{tdQ=v;clearTimeout(_sT);_sT=setTimeout(()=>{const l=$('td-list');if(!l)return;const a=list();l.innerHTML=a.length?a.map(card).join(''):'<div class="box meta-line" style="text-align:center;padding:20px">Nic nenalezeno.</div>';},200);};
+window.tdNew=async()=>{await load();const t={id:'TDR-'+Date.now().toString(36),title:'',vz:'',status:'Sledujeme',role:ROLE[0],vitez:'',vitezCena:'',poznamka:'',projectId:'',docLinks:[],createdAt:todayISO(),_new:true};T.unshift(t);tdOpen(t.id);};
+
+/* ---------- detail ---------- */
+const F=[['title','Název zakázky','text',2],['vz','Ev. číslo (VZ)','text'],['zadavatel','Zadavatel','text'],['ico','IČO zadavatele','text'],['misto','Místo','text'],['kraj','Kraj','text'],['druh','Druh','text'],['rezim','Režim','text'],['hodnota','Předpokl. hodnota (Kč)','number'],['zverejneno','Zveřejněno','date'],['lhuta','Lhůta pro nabídky','datetime-local'],['url','Odkaz na zakázku','url',2],['profilUrl','Profil zadavatele / dokumentace','url',2]];
+window.tdOpen=async id=>{await load();const t=T.find(x=>x.id===id);if(!t)return;const old=$('td-ov');if(old)old.remove();
+ const ov=document.createElement('div');ov.id='td-ov';ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:20px 12px;overflow:auto;';
+ const inp=([k,l,ty,w])=>`<label style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--muted);${w?'grid-column:1/-1;':''}">${l}<input id="tdf-${k}" type="${ty}" value="${E(ty==='datetime-local'&&t[k]&&t[k].length===10?t[k]+'T23:59':t[k]||'')}" style="min-height:40px;font-size:15px"></label>`;
+ const sel=(k,arr)=>`<select id="tdf-${k}" style="min-height:40px;font-size:15px">${arr.map(v=>`<option ${t[k]===v?'selected':''}>${E(v)}</option>`).join('')}</select>`;
+ const [bg,fg]=leftColor(t);
+ ov.innerHTML=`<div style="background:#fff;border-radius:16px;width:min(900px,100%);padding:16px 18px;display:flex;flex-direction:column;gap:12px" onclick="event.stopPropagation()">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+   <div><div style="font-size:12px;color:var(--muted);font-weight:700">🏛 TENDR ${E(t.vz||'')}</div><h2 style="margin:2px 0">${E(t.title||'Nový tendr')}</h2>
+    <span style="background:${bg};color:${fg};border-radius:999px;padding:3px 10px;font-weight:800;font-size:12.5px">⏰ ${fmtL(t.lhuta)} • ${leftTxt(t.lhuta)}</span></div>
+   <button type="button" class="btn" onclick="tdClose()">✕</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+   ${t.url?`<button type="button" class="btn btn-sm" onclick="window.open('${E(t.url)}','_blank')">🌐 Zakázka na webu</button>`:''}
+   ${t.profilUrl?`<button type="button" class="btn btn-sm" onclick="window.open('${E(t.profilUrl)}','_blank')">🏢 Profil zadavatele / dokumenty</button>`:''}
+   ${t.projectId&&projects.some(p=>p.id===t.projectId)?`<button type="button" class="btn btn-sm btn-primary" onclick="tdClose();openProjectModal('${E(t.projectId)}')">📋 Otevřít projekt</button>`:`<button type="button" class="btn btn-sm btn-primary" onclick="tdMakeProject('${E(t.id)}')">➕ Založit projekt${t.vitez?' s vítězem':''}</button>`}
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+   ${F.map(inp).join('')}
+   <label style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--muted)">Stav${sel('status',ST)}</label>
+   <label style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--muted)">Naše role${sel('role',ROLE)}</label>
+  </div>
+  <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+   <div style="grid-column:1/-1;font-weight:800">🏆 Výsledek – kdo vyhrál (= potenciální odběratel materiálu)</div>
+   <label style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--muted)">Vítěz / zhotovitel<input id="tdf-vitez" value="${E(t.vitez||'')}" list="td-firms" style="min-height:40px;font-size:15px"></label>
+   <label style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--muted)">Vítězná cena (Kč)<input id="tdf-vitezCena" type="number" value="${E(t.vitezCena||'')}" style="min-height:40px;font-size:15px"></label>
+   <datalist id="td-firms">${[...new Set(projects.map(p=>p.zakaznik).filter(Boolean))].slice(0,400).map(f=>`<option value="${E(f)}">`).join('')}</datalist>
+  </div>
+  <label style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--muted)">Poznámka<textarea id="tdf-poznamka" rows="3" style="font-size:15px">${E(t.poznamka||'')}</textarea></label>
+  <div style="border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>📎 Dokumentace v CRM (${docs(t).length})</b>
+    <label class="btn btn-sm btn-primary" style="cursor:pointer">📂 Nahrát dokumenty<input type="file" multiple style="display:none" onchange="tdUpload('${E(t.id)}',this)"></label></div>
+   <div id="td-docs" style="display:flex;flex-direction:column;gap:6px;margin-top:8px">${docsHtml(t)}</div>
+   ${(t.docLinks||[]).length?`<div style="margin-top:10px;border-top:1px dashed #cbd5e1;padding-top:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>🔗 Soubory nalezené na stránce (${t.docLinks.length})</b><button type="button" class="btn btn-sm" onclick="tdGrabAll('${E(t.id)}')">⬇️ Stáhnout vše do CRM</button></div>
+    ${t.docLinks.map((l,i)=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0"><span style="font-size:13px;word-break:break-all">${E(l.t)}</span><button type="button" class="btn btn-sm" onclick="tdGrab('${E(t.id)}',${i})">⬇️</button></div>`).join('')}</div>`:''}
+   <div class="meta-line" style="margin-top:6px">Dokumenty se ukládají jen v iPadu a najdeš je i v záložce 📎 Nabídky & Přílohy (typ „${DOC_TYPE}“).</div>
+  </div>
+  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+   <button type="button" class="btn btn-danger" onclick="tdDelete('${E(t.id)}')">🗑 Smazat tendr</button>
+   <span style="display:flex;gap:8px"><button type="button" class="btn" onclick="tdClose()">Zavřít</button><button type="button" class="btn btn-primary" onclick="tdSave('${E(t.id)}')">💾 Uložit</button></span>
+  </div></div>`;
+ ov.onclick=()=>tdClose();document.body.appendChild(ov);};
+function docsHtml(t){const d=docs(t);return d.length?d.map(a=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;background:#f8fafc;border-radius:8px;padding:6px 8px"><span style="font-size:13.5px;word-break:break-all">📄 ${E(a.fileName||a.title)} <span class="meta-line">${a.size?fmtSize(a.size):''}</span></span><span style="display:flex;gap:4px;flex-shrink:0"><button type="button" class="btn btn-sm btn-primary" onclick="openAttachmentFile('${E(a.id)}')">👁</button><button type="button" class="btn btn-sm" onclick="downloadAttachmentFile('${E(a.id)}')">⬇️</button><button type="button" class="btn btn-sm btn-danger" onclick="tdDelDoc('${E(t.id)}','${E(a.id)}')">✕</button></span></div>`).join(''):'<div class="meta-line">Zatím žádné dokumenty.</div>';}
+function readForm(t){F.forEach(([k])=>{const e=$('tdf-'+k);if(e)t[k]=e.value.trim();});['status','role','vitez','vitezCena','poznamka'].forEach(k=>{const e=$('tdf-'+k);if(e)t[k]=e.value.trim();});}
+window.tdClose=()=>{const o=$('td-ov');if(o)o.remove();const i=T.findIndex(x=>x._new&&!x.title&&!x.vz&&!x.url);if(i>=0)T.splice(i,1);};
+window.tdSave=async(id,keep)=>{const t=T.find(x=>x.id===id);if(!t)return;readForm(t);delete t._new;t.updatedAt=todayISO();
+ if(t.projectId){const p=projects.find(x=>x.id===t.projectId);if(p&&t.lhuta&&p.termin!==t.lhuta.slice(0,10)&&!FINAL.includes(t.status)){p.termin=t.lhuta.slice(0,10);await persistProjects();}}
+ await save();if(!keep){tdClose();showToast('Tendr uložen.');}renderTendry();try{renderWeeklyMonSunOverview(todayISO());}catch(e){}};
+window.tdDelete=async id=>{const t=T.find(x=>x.id===id);if(!t)return;const d=docs(t);if(!confirm('Smazat tendr'+(d.length?' včetně '+d.length+' dokumentů':'')+'?'))return;
+ for(const a of d)await dbDelete('file_'+a.id);attachments=attachments.filter(a=>a.tenderId!==id);await persistAttachments();T=T.filter(x=>x.id!==id);await save();tdClose();renderTendry();showToast('Tendr smazán.');};
+async function addDoc(t,f){const id='ATT-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
+ await dbSet('file_'+id,{buffer:f.buffer,type:f.type||'application/octet-stream',name:f.name});
+ attachments.unshift({id,title:f.name.replace(/\.[^.]+$/,''),type:DOC_TYPE,fileName:f.name,mimeType:f.type||'application/octet-stream',size:f.size||0,hasFile:true,projectId:t.projectId||'',tenderId:t.id,zakaznik:t.zadavatel||'',mfgName:'',repCode:'',castka:0,validUntil:'',note:'Tendr '+(t.vz||'')+' – '+(t.title||''),date:todayISO()});}
+function refreshDocs(t){const el=$('td-docs');if(el)el.innerHTML=docsHtml(t);}
+window.tdUpload=async(id,inp)=>{const t=T.find(x=>x.id===id);if(!t)return;readForm(t);delete t._new;const fs=Array.from(inp.files||[]);
+ for(const f of fs)await addDoc(t,{name:f.name,type:f.type,size:f.size,buffer:await readFileAsArrayBuffer(f)});
+ await persistAttachments();await save();inp.value='';tdOpen(id);showToast('Nahráno dokumentů: '+fs.length);};
+window.tdDelDoc=async(tid,aid)=>{if(!confirm('Smazat dokument?'))return;await dbDelete('file_'+aid);attachments=attachments.filter(a=>a.id!==aid);await persistAttachments();const t=T.find(x=>x.id===tid);if(t)refreshDocs(t);};
+async function grab(t,l){try{const r=await fetch(l.h);if(!r.ok)throw new Error(r.status);const b=await r.arrayBuffer();let nm=decodeURIComponent((l.h.split('/').pop()||'').split(/[?#]/)[0])||l.t||'dokument';if(!/\.[a-z0-9]{2,4}$/i.test(nm)&&/\.[a-z0-9]{2,4}$/i.test(l.t||''))nm=l.t;
+ await addDoc(t,{name:nm,type:r.headers.get('content-type')||'',size:b.byteLength,buffer:b});return true;}catch(e){return false;}}
+window.tdGrab=async(id,i)=>{const t=T.find(x=>x.id===id);if(!t)return;readForm(t);delete t._new;const l=t.docLinks[i];showToast('Stahuji…');
+ if(await grab(t,l)){await persistAttachments();await save();refreshDocs(t);showToast('Uloženo do CRM.');}else{showToast('Web nepovolil přímé stažení – otevírám soubor, ulož ho a nahraj přes 📂.');window.open(l.h,'_blank');}};
+window.tdGrabAll=async id=>{const t=T.find(x=>x.id===id);if(!t)return;readForm(t);delete t._new;let ok=0,bad=0;showToast('Stahuji '+t.docLinks.length+' souborů…');
+ for(const l of t.docLinks){(await grab(t,l))?ok++:bad++;}await persistAttachments();await save();refreshDocs(t);
+ if(bad&&!ok){if(t.profilUrl&&confirm('Web zadavatele nepovolil přímé stažení. Otevřít stránku s dokumenty? (Stáhni je zkratkou „Stáhnout dokumentaci“ nebo ručně a nahraj přes 📂.)'))window.open(t.profilUrl,'_blank');else showToast('Web nepovolil přímé stažení – použij zkratku nebo 📂 Nahrát.');}
+ else showToast('Staženo '+ok+(bad?', nepovedlo se '+bad:'')+'.');};
+window.tdMakeProject=async id=>{const t=T.find(x=>x.id===id);if(!t)return;readForm(t);delete t._new;
+ const firm=t.vitez||t.zadavatel||'Tendr';if(!confirm(`Založit projekt pro „${firm}“?`+(t.vitez?'':'\n(Vítěz zatím není vyplněný – zákazníkem bude zadavatel; po vyhodnocení ho můžeš změnit.)')))return;
+ const pid='TDR-'+Date.now().toString().slice(-6),num=v=>Number(String(v||'').replace(/[^\d]/g,''))||0;
+ const np={id:pid,zakaznik:firm,stavba:t.title||'',gd:'',nabidka:pid,status:'Aktivní',castka:num(t.vitezCena)||num(t.hodnota),ht:0,datum:todayISO(),platnost:'',stredisko:'',reditel:'',poridil:'DOSTALIK',prodejce:'',kod:t.vz||'',kampan:'Tendr',duvod:'',
+  poznamka:`[Tendr ${t.vz||''}] Zadavatel: ${t.zadavatel||'—'}${t.misto?'. Místo: '+t.misto:''}. Lhůta: ${fmtL(t.lhuta)}.${t.vitez?' Vítěz: '+t.vitez+'.':''} ${t.url||''}`.trim(),
+  email:'',telefon:'',termin:t.vitez?'':(t.lhuta||'').slice(0,10),vyrobci:[],createdInCRM:true,tenderId:t.id};
+ try{np.vyrobci=detectManufacturersForProject(np);}catch(e){}
+ projects.unshift(np);await persistProjects();t.projectId=pid;attachments.forEach(a=>{if(a.tenderId===t.id)a.projectId=pid;});await persistAttachments();await save();
+ try{populateFilterDropdowns();renderAll();}catch(e){}tdClose();showToast('Projekt založen.');openProjectModal(pid);};
+
+/* ---------- napojení na Dnes / týden ---------- */
+window.crmTenderIssues=()=>{const it=[],now=new Date();T.forEach(t=>{const ms=msLeft(t.lhuta);
+ if(isActive(t)&&t.status!=='Podáno'&&ms!=null&&ms>=0&&ms<3*864e5)it.push({p:ms<864e5?1:2,ic:ms<864e5?'🔴':'🟠',tx:`Tendr ${t.vz||''} „${(t.title||'').slice(0,60)}“: ${leftTxt(t.lhuta)} (${fmtL(t.lhuta)})`,go:`switchTab('tendry');tdOpen('${t.id}')`});
+ if(!t.vitez&&t.status!=='Nepodáváme'&&ms!=null&&ms<-14*864e5&&ms>-120*864e5)it.push({p:3,ic:'🔵',tx:`Tendr ${t.vz||''} „${(t.title||'').slice(0,50)}“: zjisti, kdo vyhrál (potenciální zákazník)`,go:`switchTab('tendry');tdOpen('${t.id}')`});});return it;};
+window.tenderWeekEntries=(monISO,sunISO)=>T.filter(t=>t.lhuta&&!FINAL.includes(t.status)).filter(t=>{const d=t.lhuta.slice(0,10);return d>=monISO&&d<=sunISO;}).map(t=>({date:t.lhuta.slice(0,10),time:t.lhuta.length>10?t.lhuta.slice(11,16):'',t}));
+
+/* ---------- start ---------- */
+(async()=>{try{await load();badge();try{renderWeeklyMonSunOverview(todayISO());}catch(e){}
+ if(location.hash.startsWith('#tendr=')){const raw=decodeURIComponent(location.hash.slice(7));history.replaceState(null,'',location.pathname);setTimeout(()=>importRaw(raw),1500);}}catch(e){console.error('Tendry',e);}})();
+})();
 </script>
 </body>
 </html>
