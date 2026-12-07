@@ -12197,6 +12197,9 @@ async function syncProjects(){if(!window.crmReady){try{await window.crmInitDone;
  for(const t of T){if(t._new&&!t.title&&!t.vz&&!t.url)continue;let p=projFor(t);
   if(!p&&t.projectId)continue; /* projekt byl ručně smazán – znovu nezakládat */
   const firm=t.vitez||t.zadavatel||'Tendr';
+  /* stejná stavba už je v Projektech (např. z radaru) → napojit tendr na ni, nezakládat duplicitu */
+  if(!p&&t.title&&window.sokyFindDup){const d=window.sokyFindDup(firm,t.title,{noTender:true})||(t.zadavatel&&t.zadavatel!==firm?window.sokyFindDup(t.zadavatel,t.title,{noTender:true}):null);
+   if(d){p=d;t.projectId=d.id;const tn=`[Tendr ${t.vz||''}] Zadavatel: ${t.zadavatel||'—'}${t.misto?'. Místo: '+t.misto:''}. ${t.url||''}`.trim();if(!(d.poznamka||'').includes('[Tendr'))d.poznamka=((d.poznamka||'')+'\n'+tn).trim();attachments.forEach(a=>{if(a.tenderId===t.id&&!a.projectId)a.projectId=d.id;});ch=true;}}
   if(!p){const pid='TDR-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
    p={id:pid,zakaznik:firm,stavba:t.title||'',gd:'',nabidka:t.vz||pid,status:'Aktivní',castka:0,ht:0,datum:todayISO(),platnost:'',stredisko:'',reditel:'',poridil:'DOSTALIK',prodejce:'',kod:t.vz||'',kampan:'Tendr',duvod:'',
     poznamka:`[Tendr ${t.vz||''}] Zadavatel: ${t.zadavatel||'—'}${t.misto?'. Místo: '+t.misto:''}. ${t.url||''}`.trim(),email:'',telefon:'',termin:'',vyrobci:[],createdInCRM:true,tenderId:t.id};
@@ -12295,7 +12298,7 @@ async function importFirms(list){if(!window.crmReady){try{await window.crmInitDo
   const sk=Number(f.skore)||0,prod=Array.isArray(f.produkty)?f.produkty.map(x=>String(x).toUpperCase()).filter(x=>PRS.includes(x)):[];
   const radarNote=[sk?('📡 Radar '+todayISO()+' · skóre '+sk+'/100'+(f.typStavby?' · '+f.typStavby:'')+(f.kraj?' · '+f.kraj:'')):'',f.reference,f.ico?'IČO: '+f.ico:'',f.zdroj?'Zdroj: '+f.zdroj:''].filter(Boolean).join('\n');
   /* duplicita: stejná firma + stejná stavba (radar), jinak stejná firma v akvizici */
-  const ex=f.stavba?projects.find(p=>norm(p.zakaznik)===norm(f.firma)&&norm(p.stavba)===norm(f.stavba)):projects.find(p=>norm(p.zakaznik)===norm(f.firma)&&(p.kampan==='Akvizice'||p.segment===seg));
+  const ex=f.stavba?((window.sokyFindDup&&window.sokyFindDup(f.firma,f.stavba))||projects.find(p=>norm(p.zakaznik)===norm(f.firma)&&norm(p.stavba)===norm(f.stavba))):projects.find(p=>norm(p.zakaznik)===norm(f.firma)&&(p.kampan==='Akvizice'||p.segment===seg));
   if(ex){if(!ex.segment&&seg)ex.segment=seg;if(f.reference&&!(ex.poznamka||'').includes(f.reference))ex.poznamka=((ex.poznamka||'')+'\n'+f.reference).trim();
    if(sk&&!(Number(ex.skore)>=sk))ex.skore=sk;if(prod.length&&!(ex.produkty||[]).length)ex.produkty=prod;if(!ex.email&&f.email)ex.email=f.email;if(!ex.telefon&&f.telefon)ex.telefon=f.telefon;if(!ex.web&&f.web)ex.web=f.web;if(!Number(ex.hodnotaStavby)&&Number(f.castka))ex.hodnotaStavby=Number(f.castka);doplnHodnotuZTextu(ex,f.reference);if(f.profilUrl&&!ex.profilUrl)ex.profilUrl=f.profilUrl;if(f.coCenit)ex.coCenit=String(f.coCenit);if(Array.isArray(f.dokumentace)){const D=Array.isArray(ex.dokumentace)?ex.dokumentace:[];f.dokumentace.forEach(d=>{if(d&&d.url&&!D.some(x=>x.url===d.url))D.push({nazev:String(d.nazev||''),url:String(d.url)});});ex.dokumentace=D.slice(0,60);}continue;}
   const pid='AKV-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -12345,6 +12348,7 @@ window.radarMenu=()=>{let m=document.getElementById('radar-menu');if(m){m.remove
   <div style="display:flex;flex-direction:column;gap:8px">
    <button type="button" class="btn btn-primary" style="min-height:46px" onclick="document.getElementById('radar-menu').remove();radarFetch(false)">⬇️ Stáhnout nové projekty teď</button>
    <button type="button" class="btn" style="min-height:46px" onclick="radarSetToken()">🔑 ${tok?'Změnit':'Nastavit'} GitHub klíč</button>
+   <button type="button" class="btn" style="min-height:46px" onclick="document.getElementById('radar-menu').remove();sokyDupDialog(false)">🧹 Najít a sloučit duplicitní stavby</button>
    <label class="btn" style="min-height:46px;cursor:pointer;display:flex;align-items:center;justify-content:center">📂 Nahrát soubor ručně<input type="file" accept=".json,application/json,text/plain" style="display:none" onchange="document.getElementById('radar-menu').remove();radarFile(this)"></label>
    <button type="button" class="btn btn-sm" onclick="document.getElementById('radar-menu').remove()">Zavřít</button>
   </div></div>`;
@@ -12572,6 +12576,104 @@ window.tenderWeekEntries=(monISO,sunISO)=>T.filter(t=>t.lhuta&&!FINAL.includes(t
 /* ---------- start ---------- */
 (async()=>{try{await load();try{await window.crmInitDone;}catch(e){}await syncProjects();await dbSet('tenders',T);badge();try{renderWeeklyMonSunOverview(todayISO());}catch(e){}
  if(location.hash.startsWith('#tendr=')){const raw=decodeURIComponent(location.hash.slice(7));history.replaceState(null,'',location.pathname);setTimeout(()=>importRaw(raw),1500);}}catch(e){console.error('Tendry',e);}})();
+})();
+</script>
+<script>
+/* ===== 🧹 DUPLICITNÍ STAVBY – rozpoznání podobných projektů (radar × tendr × opakovaný radar) a jejich sloučení ===== */
+(function(){
+const STOP=new Set(['a','i','u','v','ve','na','do','od','pro','se','s','z','ze','k','ke','o','po','pri','c','ev','cs','tr','ul','cca','vc','vcetne','tzv','mezi','dle']);
+const dia=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function tokens(s){const out=new Set(),nums=new Set();
+ dia(s).replace(/[^a-z0-9]+/g,' ').split(' ').forEach(w=>{if(!w)return;
+  if(/^\d+$/.test(w)){nums.add(w);out.add('#'+w);return;}
+  if(w.length<3||STOP.has(w))return;out.add(w.length>5?w.slice(0,5):w);});
+ return {t:out,n:nums};}
+function sim(a,b){const A=tokens(a),B=tokens(b);if(!A.t.size||!B.t.size)return {s:0,c:0};
+ if(A.n.size&&B.n.size&&![...A.n].some(x=>B.n.has(x)))return {s:0,c:0}; /* jiná čísla (Stavba 12 × Stavba 13) = jiná stavba */
+ let c=0;A.t.forEach(x=>{if(B.t.has(x))c++;});return {s:c/Math.min(A.t.size,B.t.size),c};}
+const firmN=s=>dia(s).replace(/\b(s\.?\s?r\.?\s?o\.?|a\.?\s?s\.?|s\.?\s?p\.?|k\.?\s?s\.?|spol\.?|statni podnik|cr)\b/g,' ').replace(/[^a-z0-9]/g,'');
+function firmSame(a,b){const x=firmN(a),y=firmN(b);if(!x||!y)return false;if(x===y)return true;
+ let L=0;while(L<x.length&&L<y.length&&x[L]===y[L])L++;return L>=12&&L>=0.8*Math.min(x.length,y.length);}
+function isDup(firmA,stA,firmB,stB){if(!stA||!stB)return false;if(!firmSame(firmA,firmB))return false;
+ if(dia(stA).trim()===dia(stB).trim())return true;
+ const r=sim(stA,stB);return r.c>=3&&r.s>=0.6;}
+/* pro import: najdi existující projekt se stejnou stavbou */
+window.sokyFindDup=(firm,stavba,opt)=>{opt=opt||{};if(!stavba)return null;
+ return (projects||[]).find(p=>p&&!(opt.noTender&&p.tenderId)&&isDup(firm,stavba,p.zakaznik,p.stavba))||null;};
+
+const IGN_KEY='soky_dup_ignore';
+const ign=()=>{try{return new Set(JSON.parse(localStorage.getItem(IGN_KEY)||'[]'));}catch(e){return new Set();}};
+const pairKey=(a,b)=>[a,b].sort().join('|');
+function quoteIds(){try{const Q=window.getQuotesData?window.getQuotesData():null;return new Set(((Q&&Q.quotes)||[]).map(q=>q.projectId).filter(Boolean));}catch(e){return new Set();}}
+function scan(){const P=(projects||[]).filter(p=>p&&p.stavba),ig=ign(),par=new Map();
+ const f=x=>{while(par.get(x)!==x)x=par.get(x);return x;};P.forEach(p=>par.set(p.id,p.id));
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];
+  if(a.tenderId&&b.tenderId&&a.tenderId!==b.tenderId)continue;if(ig.has(pairKey(a.id,b.id)))continue;
+  if(isDup(a.zakaznik,a.stavba,b.zakaznik,b.stavba))par.set(f(a.id),f(b.id));}
+ const G=new Map();P.forEach(p=>{const r=f(p.id);if(!G.has(r))G.set(r,[]);G.get(r).push(p);});
+ const hasQ=quoteIds(),idx=new Map((projects||[]).map((p,i)=>[p.id,i]));
+ const score=p=>(p.tenderId?1000:0)+(hasQ.has(p.id)?500:0)+(Number(p.castka)>0?200:0)+((p.status&&p.status!=='Aktivní')?100:0)+(idx.get(p.id)||0)/1e4; /* starší = vyšší index */
+ return [...G.values()].filter(g=>g.length>1).map(g=>g.sort((x,y)=>score(y)-score(x)));}
+window.sokyDupScan=scan;
+
+const empty=v=>v==null||v===''||v===0||(Array.isArray(v)&&!v.length);
+function mergeInto(k,d){
+ for(const key of Object.keys(d)){if(['id','nabidka','stavba','zakaznik','datum','mergedFrom'].includes(key))continue;
+  const a=k[key],b=d[key];
+  if(key==='poznamka'){const add=String(b||'').split('\n').filter(l=>l.trim()&&!String(a||'').includes(l.trim()));if(add.length)k.poznamka=((a||'')+'\n'+add.join('\n')).trim();continue;}
+  if(key==='skore'){if(Number(b)>Number(a||0))k.skore=b;continue;}
+  if(key==='dokumentace'&&Array.isArray(b)){const D=Array.isArray(a)?a.slice():[];b.forEach(x=>{if(x&&x.url&&!D.some(y=>y.url===x.url))D.push(x);});k.dokumentace=D.slice(0,60);continue;}
+  if(Array.isArray(b)&&Array.isArray(a)){const S=new Set(a.map(x=>JSON.stringify(x)));b.forEach(x=>{if(!S.has(JSON.stringify(x)))a.push(x);});continue;}
+  if(empty(a)&&!empty(b))k[key]=b;}
+ if(d.datum&&(!k.datum||d.datum<k.datum))k.datum=d.datum;
+ k.mergedFrom=(k.mergedFrom||[]).concat(d.id,d.mergedFrom||[]);}
+function rep(v,map){if(typeof v==='string')return Object.prototype.hasOwnProperty.call(map,v)?{v:map[v],c:1}:{v,c:0};
+ if(Array.isArray(v)){let c=0;const o=v.map(x=>{const r=rep(x,map);c+=r.c;return r.v;});return c?{v:o,c}:{v,c:0};}
+ if(v&&typeof v==='object'){let c=0;const o={};for(const k in v){const r=rep(v[k],map);c+=r.c;o[k]=r.v;}return c?{v:o,c}:{v,c:0};}
+ return {v,c:0};}
+const LINKED=['meetings','attachments','todos','emails','quotes','tenders','entityNotes','porady','training','customerMeta'];
+async function mergeGroups(groups){
+ const map={},drop=new Set();
+ const bk={projects:JSON.parse(JSON.stringify(projects)),at:new Date().toISOString()};
+ for(const g of groups){const k=g[0];for(const d of g.slice(1)){mergeInto(k,d);map[d.id]=k.id;drop.add(d.id);}}
+ for(const key of LINKED){try{const v=await dbGet(key);if(v==null)continue;bk[key]=v;const r=rep(v,map);if(r.c)await dbSet(key,r.v);}catch(e){console.error(e);}}
+ try{await dbSet('dedupeBackup',bk);}catch(e){}
+ projects=projects.filter(p=>!drop.has(p.id));await persistProjects();
+ return drop.size;}
+
+window.sokyDupDialog=(auto)=>{const groups=scan();let m=document.getElementById('dup-menu');if(m)m.remove();
+ if(!groups.length){if(!auto)showToast('🧹 Žádné duplicitní stavby nenalezeny.');return;}
+ const fmt=v=>Number(v)?Number(v).toLocaleString('cs-CZ')+' Kč':'';
+ const row=(p,i)=>`<div style="font-size:13px;line-height:1.35;padding:3px 0;${i?'color:#64748b':'font-weight:700'}">${i?'↳ sloučit: ':'✅ ponechat: '}${esc(p.zakaznik||'')} – ${esc(p.stavba||'')} <span style="color:#94a3b8">(${esc(p.tenderId?'🏛 tendr':(p.kampan||''))}${p.hodnotaStavby||p.hodnotaZakazky?', '+fmt(p.hodnotaStavby||p.hodnotaZakazky):''})</span></div>`;
+ m=document.createElement('div');m.id='dup-menu';m.style.cssText='position:fixed;inset:0;z-index:10001;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+ m.innerHTML=`<div style="background:#fff;border-radius:16px;padding:20px;max-width:640px;width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.3)">
+  <h3 style="margin:0 0 6px;font-size:19px">🧹 Duplicitní stavby: ${groups.length}</h3>
+  <div style="font-size:13.5px;color:#475569;margin-bottom:10px;line-height:1.5">Stejná firma a stejná stavba je v Projektech víckrát (např. z radaru i z tendru). Při sloučení zůstane jeden projekt; poznámky, dokumentace, nabídky, schůzky, přílohy i e-maily se přepojí na něj. Odškrtni, co duplicita není.</div>
+  <div style="overflow:auto;flex:1;border:1px solid #e2e8f0;border-radius:10px;padding:6px 10px">
+   ${groups.map((g,gi)=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f1f5f9;cursor:pointer"><input type="checkbox" data-g="${gi}" checked style="width:22px;height:22px;margin-top:2px;flex:none"><div>${g.map(row).join('')}</div></label>`).join('')}
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+   <button type="button" class="btn btn-primary" id="dup-go" style="min-height:46px;flex:1">🧹 Sloučit vybrané</button>
+   <button type="button" class="btn" id="dup-no" style="min-height:46px">Teď ne</button>
+  </div></div>`;
+ document.body.appendChild(m);
+ m.querySelector('#dup-no').onclick=()=>{
+  /* odškrtnuté skupiny si zapamatovat jako „není duplicita“ */
+  const ig=ign();m.querySelectorAll('input[data-g]').forEach(c=>{if(!c.checked){const g=groups[+c.dataset.g];g.forEach(a=>g.forEach(b=>{if(a.id<b.id)ig.add(pairKey(a.id,b.id));}));}});
+  try{localStorage.setItem(IGN_KEY,JSON.stringify([...ig]));}catch(e){}m.remove();};
+ m.querySelector('#dup-go').onclick=async()=>{const sel=[],ig=ign();
+  m.querySelectorAll('input[data-g]').forEach(c=>{const g=groups[+c.dataset.g];if(c.checked)sel.push(g);else g.forEach(a=>g.forEach(b=>{if(a.id<b.id)ig.add(pairKey(a.id,b.id));}));});
+  try{localStorage.setItem(IGN_KEY,JSON.stringify([...ig]));}catch(e){}
+  if(!sel.length){m.remove();return;}
+  const b=m.querySelector('#dup-go');b.disabled=true;b.textContent='⏳ Slučuji…';
+  try{const n=await mergeGroups(sel);try{sessionStorage.setItem('soky_dup_done',String(n));}catch(e){}location.reload();}
+  catch(e){console.error(e);alert('Sloučení se nepodařilo: '+e.message);m.remove();}};
+};
+/* po startu: oznámit výsledek a případně nabídnout sloučení */
+(async()=>{try{await window.crmInitDone;}catch(e){}
+ let done='';try{done=sessionStorage.getItem('soky_dup_done')||'';sessionStorage.removeItem('soky_dup_done');}catch(e){}
+ if(done)setTimeout(()=>showToast('🧹 Sloučeno duplicitních projektů: '+done),800);
+ setTimeout(()=>{try{window.sokyDupDialog(true);}catch(e){console.error(e);}},4000);})();
 })();
 </script>
 </body>
