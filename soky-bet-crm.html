@@ -2704,6 +2704,31 @@ async function backfillProjectContacts(firmOnly) {
 }
 
 async function persistProjects() { await dbSet('projects', projects); }
+/* Vytáhne částku z volného textu (např. „7 mil. Kč“, „14,3 mil. Kč“, „1,483 mld. Kč“, „19 700 000 Kč“). Vrací Kč nebo 0. */
+function castkaZTextu(text) {
+  const t = String(text || '').replace(/\u00a0/g, ' ');
+  const re = /(\d{1,3}(?:[ .]\d{3})+(?:,\d+)?|\d+(?:[,.]\d+)?)\s*(mld\.?|miliard[a-zěýy]*|mil\.?|milion[a-zůy]*|tis\.?|tisíc[a-z]*)?\s*(?:Kč|korun)/gi;
+  let m;
+  while ((m = re.exec(t))) {
+    let raw = m[1], unit = (m[2] || '').toLowerCase();
+    let n = /^\d{1,3}(?:[ .]\d{3})+/.test(raw) ? parseFloat(raw.replace(/[ .]/g, '').replace(',', '.')) : parseFloat(raw.replace(',', '.'));
+    if (!isFinite(n)) continue;
+    if (unit.startsWith('mld') || unit.startsWith('miliard')) n *= 1e9;
+    else if (unit.startsWith('mil')) n *= 1e6;
+    else if (unit.startsWith('tis')) n *= 1e3;
+    if (n >= 10000) return Math.round(n);
+  }
+  return 0;
+}
+window.castkaZTextu = castkaZTextu;
+/* Projekt bez jakékoli částky → zkusí ji najít v textu poznámky (uloží jako hodnotu stavby, odhad z textu). */
+function doplnHodnotuZTextu(p, text) {
+  if (!p || Number(p.castka) || Number(p.hodnotaStavby) || Number(p.hodnotaZakazky)) return false;
+  const v = castkaZTextu(text != null ? text : p.poznamka);
+  if (!v) return false;
+  p.hodnotaStavby = v; p.hvTxt = 1; return true;
+}
+window.doplnHodnotuZTextu = doplnHodnotuZTextu;
 async function persistContacts() { await dbSet('contacts', contacts); }
 async function persistRepMap() { await dbSet('repContactMap', repContactMap); }
 async function persistManufacturers() { await dbSet('manufacturers', manufacturers); }
@@ -3281,8 +3306,9 @@ function getFilteredProjects() {
   });
 
   list.sort((a, b) => {
-    if (sort === 'castka_desc') return (b.castka || 0) - (a.castka || 0);
-    if (sort === 'castka_asc') return (a.castka || 0) - (b.castka || 0);
+    const amtKey = x => Number(x.castka) || Number(x.hodnotaStavby) || Number(x.hodnotaZakazky) || 0;
+    if (sort === 'castka_desc') return amtKey(b) - amtKey(a);
+    if (sort === 'castka_asc') return amtKey(a) - amtKey(b);
     if (sort === 'ht_desc') return (b.ht || 0) - (a.ht || 0);
     if (sort === 'datum_desc') return (b.datum || '').localeCompare(a.datum || '');
     if (sort === 'datum_asc') return (a.datum || '9999-99-99').localeCompare(b.datum || '9999-99-99');
@@ -3424,7 +3450,7 @@ function renderProjects() {
       const qBtn = `<button type="button" class="btn btn-sm" style="min-height:26px; padding:2px 9px; font-size:12px; background:${qCnt ? '#ecfdf5' : '#0f766e'}; color:${qCnt ? '#065f46' : '#fff'}; border-color:${qCnt ? '#a7f3d0' : '#0f766e'};" onclick="event.stopPropagation(); openQuoteForProject('${esc(p.id)}')">${qCnt ? '💼 Nabídka (' + qCnt + ')' : '💼 Vytvořit nabídku'}</button>`;
       const tdBadge = p.tenderId ? `<span class="mfg-tag" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;" onclick="event.stopPropagation(); switchTab('tendry'); tdOpen('${esc(p.tenderId)}')">🏛 Tendr${p.kod ? ' ' + esc(p.kod) : ''}</span>` : '';
       const radarBadge = p.skore ? `<span class="mfg-tag" style="background:${p.skore >= 70 ? '#dcfce7; color:#166534; border-color:#86efac' : '#f1f5f9; color:#334155; border-color:#cbd5e1'};">📡 ${esc(String(p.skore))}${p.typStavby ? ' · ' + esc(p.typStavby) : ''}</span>` : '';
-      const hvBadge = Number(p.hodnotaStavby) ? `<span class="mfg-tag" title="Hodnota celé stavby z radaru – nepočítá se do objemu nabídek" style="background:#f8fafc; color:#475569; border-color:#cbd5e1;">🏗️ Stavba ${fmtMoney(p.hodnotaStavby)}</span>` : '';
+      const hvBadge = (Number(p.hodnotaStavby) ? `<span class="mfg-tag" title="${p.hvTxt ? 'Odhad vytažený z textu poznámky – ověř' : 'Hodnota celé stavby z radaru'} – nepočítá se do objemu nabídek" style="background:#f8fafc; color:#475569; border-color:#cbd5e1;">🏗️ Stavba ${p.hvTxt ? '≈ ' : ''}${fmtMoney(p.hodnotaStavby)}</span>` : '') + (Number(p.hodnotaZakazky) ? `<span class="mfg-tag" title="Předpokládaná hodnota / cena vítěze veřejné zakázky – nepočítá se do objemu nabídek" style="background:#f8fafc; color:#475569; border-color:#cbd5e1;">🏛 Zakázka ${fmtMoney(p.hodnotaZakazky)}</span>` : '');
       const crmBadge = isCreatedInCRM(p) ? `<span class="mfg-tag" style="background:#eef2ff; color:#3730a3; border-color:#c7d2fe;">✨ Z CRM</span>` : '';
       const idleDays = p.status === 'Aktivní' ? getProjectIdleDays(p, mtgDateMapForRender) : null;
       const sleepBadge = (idleDays !== null && idleDays >= (sleepingDaysFilter || 14)) ? `<span class="mtg-tag" style="background:#fff7ed; color:#c2410c; border-color:#fed7aa;">💤 ${idleDays} d. bez pohybu</span>` : '';
@@ -3461,7 +3487,7 @@ function renderProjects() {
             return `<div style="margin-top:4px;"><span class="exp-pill ${cls}" style="font-size:11px; padding:2px 6px;" title="${esc(a.title)}">🏭 ${esc(lbl)}: do ${fmtDate(a.validUntil)}</span></div>`;
           }).join('')}
         </td>
-        <td class="num" style="font-weight:700;">${fmtMoney(p.castka)}</td>
+        <td class="num" style="font-weight:700;">${Number(p.castka) ? fmtMoney(p.castka) : (Number(p.hodnotaStavby) || Number(p.hodnotaZakazky)) ? `<span title="${Number(p.hodnotaStavby) ? (p.hvTxt ? 'Odhad z textu poznámky' : 'Hodnota celé stavby z radaru') : 'Hodnota veřejné zakázky'} – není to vaše nabídka, nepočítá se do součtů" style="font-weight:600; color:#94a3b8;">${Number(p.hodnotaStavby) ? '🏗️' : '🏛'} ${p.hvTxt ? '≈ ' : ''}${fmtMoney(Number(p.hodnotaStavby) || Number(p.hodnotaZakazky))}</span>` : fmtMoney(0)}</td>
         <td class="num" style="color:${p.ht > 0 ? 'var(--success)' : 'var(--muted)'}; font-weight:${p.ht > 0 ? '700' : '400'};">${fmtMoney(p.ht)}</td>
       </tr>`;
     }).join('');
@@ -8676,6 +8702,7 @@ async function appendQuickNote() {
     if (idx !== -1) {
       projects[idx].poznamka = ta.value;
       projects[idx].lastActivity = todayISO();
+      if (doplnHodnotuZTextu(projects[idx], txt)) showToast('💰 Z poznámky doplněna hodnota stavby: ' + fmtMoney(projects[idx].hodnotaStavby));
       projects[idx].vyrobci = detectManufacturersForProject(projects[idx]);
       editingProjectMfgs = [...projects[idx].vyrobci];
       renderProjectMfgSection(projects[idx]);
@@ -11794,7 +11821,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  const rank=f=>FZ.findIndex(x=>x[0]===f);
  const lost=p=>['Prohraná','Nerealizovaná'].includes(p.status);
  function fz(p){if(lost(p))return 'Prohráno';if(p.faze&&rank(p.faze)>=0)return p.faze;return p.status==='Vyhraná'?'Vyhráno':'Lead';}
- function score(p){let s=0;if(p.email)s++;if(p.telefon)s++;if(p.web&&!/google\.com\/search/.test(p.web))s++;{const v=n(p.castka)||n(p.hodnotaStavby);if(v>=500000)s+=2;else if(v>=100000)s++;}if(p.termin)s++;if((p.produkty||[]).length)s++;if(p.segment==='investor')s+=2;if(p.reditel)s++;return s;}
+ function score(p){let s=0;if(p.email)s++;if(p.telefon)s++;if(p.web&&!/google\.com\/search/.test(p.web))s++;{const v=n(p.castka)||n(p.hodnotaStavby)||n(p.hodnotaZakazky);if(v>=500000)s+=2;else if(v>=100000)s++;}if(p.termin)s++;if((p.produkty||[]).length)s++;if(p.segment==='investor')s+=2;if(p.reditel)s++;return s;}
  const grade=p=>{const s=score(p);return s>=6?'A':s>=4?'B':'C';};
  const gcol={A:'#15803d',B:'#d97706',C:'#94a3b8'};
  window.crmFaze=fz;window.crmGrade=grade;window.crmFazeList=FZ;window.crmReasons=REASONS;
@@ -11821,7 +11848,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  };
  function card(p,f){const st=p.termin,over=st&&st<todayISO(),ago=daysAgo(p.lastActivity),g=grade(p),i=rank(f);
   return `<div class="card" style="background:#fff;border-radius:12px;padding:10px;margin-bottom:8px;border:1px solid #e2e8f0"><div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:14px">${E(p.zakaznik)}</b><span title="Orientační kvalita leadu" style="font-weight:800;color:${gcol[g]}">${g}</span></div>
-   ${p.stavba?`<div style="font-size:12.5px;color:#64748b">${E(p.stavba).slice(0,70)}</div>`:''}${n(p.castka)?`<div style="margin-top:4px;font-weight:700">${kc(n(p.castka))}</div>`:''}${!n(p.castka)&&n(p.hodnotaStavby)?`<div style="margin-top:4px;font-size:12px;color:#64748b">🏗️ Stavba ${kc(n(p.hodnotaStavby))}</div>`:''}
+   ${p.stavba?`<div style="font-size:12.5px;color:#64748b">${E(p.stavba).slice(0,70)}</div>`:''}${n(p.castka)?`<div style="margin-top:4px;font-weight:700">${kc(n(p.castka))}</div>`:''}${!n(p.castka)&&n(p.hodnotaStavby)?`<div style="margin-top:4px;font-size:12px;color:#64748b">🏗️ Stavba ${kc(n(p.hodnotaStavby))}</div>`:''}${!n(p.castka)&&n(p.hodnotaZakazky)?`<div style="margin-top:4px;font-size:12px;color:#64748b">🏛 Zakázka ${kc(n(p.hodnotaZakazky))}</div>`:''}
    <div style="margin-top:6px;font-size:13px;color:${(p.krok||st)?(over?'#b91c1c':'#334155'):'#b45309'}">${(p.krok||st)?'➜ '+E(p.krok||'krok bez popisu')+(st?' · '+E(new Date(st).toLocaleDateString('cs-CZ')):''):'⚠️ Chybí další krok'}</div>
    ${ago!==null&&ago>14?`<div style="font-size:12px;color:#94a3b8">${ago} dní bez aktivity</div>`:''}
    <div style="display:flex;gap:4px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-sm" ${i>0?'':'disabled style="opacity:.35"'} onclick="pipeMove('${E(p.id)}',-1)">◀</button><button class="btn btn-sm" ${i<FZ.length-1?'':'disabled style="opacity:.35"'} onclick="pipeMove('${E(p.id)}',1)">▶</button><button class="btn btn-sm" onclick="openProjectModal('${E(p.id)}')">✎ Upravit</button><button class="btn btn-sm" style="color:#b91c1c" onclick="pipeLoss('${E(p.id)}')">✖</button></div></div>`;}
@@ -12053,7 +12080,10 @@ async function syncProjects(){if(!window.crmReady){try{await window.crmInitDone;
     poznamka:`[Tendr ${t.vz||''}] Zadavatel: ${t.zadavatel||'—'}${t.misto?'. Místo: '+t.misto:''}. ${t.url||''}`.trim(),email:'',telefon:'',termin:'',vyrobci:[],createdInCRM:true,tenderId:t.id};
    projects.unshift(p);t.projectId=pid;attachments.forEach(a=>{if(a.tenderId===t.id&&!a.projectId)a.projectId=pid;});ch=true;}
   const lh=(t.lhuta||'').slice(0,10);
-  const upd={tenderId:t.id,kampan:'Tendr',zakaznik:firm,stavba:t.title||p.stavba,kod:t.vz||p.kod,castka:num(t.vitezCena)||num(t.hodnota)||Number(p.castka)||0,status:t.status==='Nepodáváme'?'Nerealizovaná':(p.status==='Vyhraná'||p.status==='Prohraná'?p.status:'Aktivní')};
+  const upd={tenderId:t.id,kampan:'Tendr',zakaznik:firm,stavba:t.title||p.stavba,kod:t.vz||p.kod,hodnotaZakazky:num(t.vitezCena)||num(t.hodnota)||Number(p.hodnotaZakazky)||0,status:t.status==='Nepodáváme'?'Nerealizovaná':(p.status==='Vyhraná'||p.status==='Prohraná'?p.status:'Aktivní')};
+  /* Jednorázová oprava: dřív se hodnota zakázky zapisovala jako částka nabídky. Pokud částka = hodnota zakázky a projekt nemá vlastní nabídku, vynulovat. */
+  if(!p.hvTdr){p.hvTdr=1;ch=true;const tv=num(t.vitezCena)||num(t.hodnota);let hasQ=false;try{const QQ=window.getQuotesData?window.getQuotesData():null;hasQ=!!(QQ&&QQ.quotes&&QQ.quotes.some(q=>q.projectId===p.id));}catch(e){}
+   if(tv&&Number(p.castka)===tv&&!hasQ)p.castka=0;}
   if(lh&&!FINAL.includes(t.status)&&t.status!=='Podáno')upd.termin=lh;
   if(t.vitez&&!p.segment)upd.segment='realizator';
   for(const k in upd){if(p[k]!==upd[k]){p[k]=upd[k];ch=true;}}}
@@ -12145,9 +12175,9 @@ async function importFirms(list){if(!window.crmReady){try{await window.crmInitDo
   /* duplicita: stejná firma + stejná stavba (radar), jinak stejná firma v akvizici */
   const ex=f.stavba?projects.find(p=>norm(p.zakaznik)===norm(f.firma)&&norm(p.stavba)===norm(f.stavba)):projects.find(p=>norm(p.zakaznik)===norm(f.firma)&&(p.kampan==='Akvizice'||p.segment===seg));
   if(ex){if(!ex.segment&&seg)ex.segment=seg;if(f.reference&&!(ex.poznamka||'').includes(f.reference))ex.poznamka=((ex.poznamka||'')+'\n'+f.reference).trim();
-   if(sk&&!(Number(ex.skore)>=sk))ex.skore=sk;if(prod.length&&!(ex.produkty||[]).length)ex.produkty=prod;if(!ex.email&&f.email)ex.email=f.email;if(!ex.telefon&&f.telefon)ex.telefon=f.telefon;if(!ex.web&&f.web)ex.web=f.web;if(!Number(ex.hodnotaStavby)&&Number(f.castka))ex.hodnotaStavby=Number(f.castka);continue;}
+   if(sk&&!(Number(ex.skore)>=sk))ex.skore=sk;if(prod.length&&!(ex.produkty||[]).length)ex.produkty=prod;if(!ex.email&&f.email)ex.email=f.email;if(!ex.telefon&&f.telefon)ex.telefon=f.telefon;if(!ex.web&&f.web)ex.web=f.web;if(!Number(ex.hodnotaStavby)&&Number(f.castka))ex.hodnotaStavby=Number(f.castka);doplnHodnotuZTextu(ex,f.reference);continue;}
   const pid='AKV-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  projects.unshift({id:pid,zakaznik:f.firma,stavba:f.stavba||'',gd:'',nabidka:pid,status:'Aktivní',castka:0,hodnotaStavby:Number(f.castka)||0,hvMig:1,ht:0,datum:todayISO(),platnost:'',stredisko:'',reditel:'',poridil:'DOSTALIK',prodejce:'',kod:f.ico?('IČO '+f.ico):'',kampan:'Akvizice',duvod:'',
+  projects.unshift({id:pid,zakaznik:f.firma,stavba:f.stavba||'',gd:'',nabidka:pid,status:'Aktivní',castka:0,hodnotaStavby:Number(f.castka)||castkaZTextu(f.reference)||0,hvTxt:(!Number(f.castka)&&castkaZTextu(f.reference))?1:undefined,hvMig:1,ht:0,datum:todayISO(),platnost:'',stredisko:'',reditel:'',poridil:'DOSTALIK',prodejce:'',kod:f.ico?('IČO '+f.ico):'',kampan:'Akvizice',duvod:'',
    poznamka:radarNote,email:f.email||'',telefon:f.telefon||'',termin:f.termin||'',vyrobci:[],createdInCRM:true,segment:seg,web:f.web||'',produkty:prod,skore:sk||undefined,radar:sk?todayISO():undefined,typStavby:f.typStavby||''});n++;}
  if(n||list.length){await persistProjects();try{populateFilterDropdowns();renderAll();}catch(e){}}return n;}
 async function importRaw(raw){await load();const o=toObj(raw);if(!o)return showToast('Ve schránce nic není.');
@@ -12209,6 +12239,7 @@ async function radarMigrateHodnota(){if(!window.crmReady)return;let ch=0;let QQ=
  for(const p of projects){if(!p||p.hvMig||!p.radar)continue;p.hvMig=1;ch++;
   const hasQ=QQ&&QQ.quotes?QQ.quotes.some(q=>q.projectId===p.id):false;
   if(!Number(p.hodnotaStavby)&&Number(p.castka)>0&&p.nabidka===p.id&&!hasQ){p.hodnotaStavby=Number(p.castka);p.castka=0;}}
+ for(const p of projects){if(!p||p.hvTxtChk)continue;p.hvTxtChk=1;ch++;doplnHodnotuZTextu(p);}
  if(ch){await persistProjects();try{renderAll();}catch(e){}}}
 (async()=>{try{await window.crmInitDone;}catch(e){}try{await radarMigrateHodnota();}catch(e){console.error(e);}setTimeout(radarAuto,1500);})();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')radarAuto();});
