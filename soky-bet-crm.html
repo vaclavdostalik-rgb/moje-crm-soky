@@ -1571,6 +1571,19 @@
       <div id="projectMeetingsList" style="display:flex; flex-direction:column; gap:7px;"></div>
     </div>
 
+    <!-- Zadávací dokumentace – co cenit -->
+    <div class="box" style="border-color:#c7d2fe; background:#f5f7ff;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+        <h3 style="margin:0; color:#3730a3;">📑 Zadávací dokumentace – co cenit</h3>
+        <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+          📥 Nahrát dokumentaci / soupis prací
+          <input type="file" multiple style="display:none" onchange="zdNahrat(event)">
+        </label>
+      </div>
+      <div id="projZdBody"></div>
+      <div class="meta-line" style="margin-top:6px;">Ze soupisu prací v Excelu (.xlsx/.xls) CRM vytáhne položky pro HA / MR3 / ER7 s výměrami. ZIP nejdřív rozbal v aplikaci Soubory (klepni na něj) a nahraj soubory z něj.</div>
+    </div>
+
     <!-- Linked Offers & Attachments on Project -->
     <div class="box" style="border-color:#fde68a; background:#fffbeb;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
@@ -2729,6 +2742,114 @@ function doplnHodnotuZTextu(p, text) {
   p.hodnotaStavby = v; p.hvTxt = 1; return true;
 }
 window.doplnHodnotuZTextu = doplnHodnotuZTextu;
+/* ===== 📑 Zadávací dokumentace – co cenit (radar + ruční nahrání soupisu prací) ===== */
+const ZD_PRAV = [
+  { prod: 'ER7', re: /trhlin|injekt|injekc|vlasov|utěsnění spár|sanace spár|těsnění spár/i },
+  { prod: 'MR3', re: /sanac|reprofil|správkov|opravn[áéý] malt|oprava betonu|oprav[ay] povrchu betonu|obnažen[áé] výztu|ochran[ay] výztu|degradovan|vysprávk|torkret|stříkan[ýéá] beton|\bS?PCC\b|římsy/i },
+  { prod: 'HA', re: /vodonepropust|bíl[áa] van|krystali|hydroizola|\bXV\d|vodostavebn|nádrž|jímk|průsak|tlakov[áé] vod|odolnost proti vodě/i }
+];
+const ZD_SKIP = /bourání|demontáž|odvoz|přesun hmot|likvidac|skládk|poplat/i;
+const ZD_MJ = /^(m2|m3|m|bm|kg|t|ks|kus|kpl|soubor|sb|hod|m²|m³|dm3|l)$/i;
+function zdCislo(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  const s = String(v || '').replace(/[\s ]/g, '').replace(',', '.');
+  return /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null;
+}
+function zdAnalyzujRadky(rows, soubor) {
+  const out = [];
+  for (const r of rows) {
+    if (!Array.isArray(r)) continue;
+    const cells = r.map(c => (c == null ? '' : c));
+    let popis = '', pi = -1;
+    cells.forEach((c, i) => { const s = String(c).trim(); if (typeof c !== 'number' && s.length > popis.length) { popis = s; pi = i; } });
+    if (popis.length < 8 || ZD_SKIP.test(popis)) continue;
+    const prods = ZD_PRAV.filter(p => p.re.test(popis)).map(p => p.prod);
+    if (!prods.length) continue;
+    let mj = '', mi = -1;
+    cells.forEach((c, i) => { if (mi < 0 && i !== pi && ZD_MJ.test(String(c).trim())) { mj = String(c).trim(); mi = i; } });
+    let mn = null;
+    if (mi >= 0) for (let i = mi + 1; i < cells.length && mn === null; i++) mn = zdCislo(cells[i]);
+    out.push({ popis: popis.slice(0, 240), mj, mnozstvi: mn, prod: prods.join('+'), soubor });
+  }
+  return out;
+}
+function zdOdkazy(p) {
+  const L = [];
+  const add = (nazev, url) => { if (url && /^https?:\/\//.test(url) && !L.some(x => x.url === url)) L.push({ nazev: nazev || url, url }); };
+  add('🏛 Profil zadavatele / stránka zakázky', p.profilUrl);
+  (Array.isArray(p.dokumentace) ? p.dokumentace : []).forEach(d => d && add(d.nazev, d.url));
+  return L;
+}
+function renderZdBox(projId) {
+  const el = document.getElementById('projZdBody');
+  if (!el) return;
+  const p = projects.find(x => x.id === projId);
+  if (!p) { el.innerHTML = ''; return; }
+  const odkazy = zdOdkazy(p);
+  const pol = Array.isArray(p.coCenitPolozky) ? p.coCenitPolozky : [];
+  const nZd = attachments.filter(a => a.projectId === projId && attHasType(a, 'Zadávací dokumentace')).length;
+  let h = '';
+  if (p.coCenit) h += `<div style="background:#fff; border:1px solid #c7d2fe; border-radius:9px; padding:9px 11px; white-space:pre-wrap; font-size:14px; margin-bottom:8px;"><b>📡 Co cenit (z radaru):</b>\n${esc(p.coCenit)}</div>`;
+  if (odkazy.length) h += `<div style="display:flex; flex-direction:column; gap:5px; margin-bottom:8px;">${odkazy.map(d => `<button type="button" class="btn btn-sm" style="text-align:left; justify-content:flex-start;" onclick="tdSafari('${esc(d.url)}')">🔗 ${esc(d.nazev)}</button>`).join('')}</div>`;
+  if (pol.length) {
+    const sum = {};
+    pol.forEach(x => { if (x.mnozstvi != null && x.mj) { const k = x.prod + ' · ' + x.mj; sum[k] = (sum[k] || 0) + x.mnozstvi; } });
+    h += `<div style="font-weight:700; margin:6px 0 4px;">🧮 Výtah ze soupisu prací (${pol.length} položek)</div>`;
+    if (Object.keys(sum).length) h += `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;">${Object.entries(sum).map(([k, v]) => `<span class="mfg-tag" style="background:#eef2ff; color:#3730a3; border-color:#c7d2fe; font-weight:700;">${esc(k.split(' · ')[0])}: ${v.toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} ${esc(k.split(' · ')[1])}</span>`).join('')}</div>`;
+    h += `<div style="max-height:320px; overflow:auto; background:#fff; border:1px solid #c7d2fe; border-radius:9px;"><table style="width:100%; font-size:13px; border-collapse:collapse;">
+      <tr style="background:#eef2ff;"><th style="text-align:left; padding:5px;">Produkt</th><th style="text-align:left; padding:5px;">Položka</th><th style="text-align:right; padding:5px;">Množství</th><th style="padding:5px;">MJ</th></tr>
+      ${pol.map(x => `<tr style="border-top:1px solid #e5e7eb;"><td style="padding:5px; font-weight:700;">${esc(x.prod)}</td><td style="padding:5px;">${esc(x.popis)}<div class="meta-line">${esc(x.soubor || '')}</div></td><td style="padding:5px; text-align:right;">${x.mnozstvi != null ? x.mnozstvi.toLocaleString('cs-CZ', { maximumFractionDigits: 2 }) : '—'}</td><td style="padding:5px; text-align:center;">${esc(x.mj || '')}</td></tr>`).join('')}
+    </table></div>
+    <button type="button" class="btn btn-sm" style="margin-top:6px;" onclick="zdVymazat()">🗑 Vymazat výtah</button>`;
+  }
+  if (!h) h = `<div class="meta-line">Zatím žádná dokumentace. Radar ji doplní u vypsaných zakázek, nebo ji nahraj sám tlačítkem 📥.</div>`;
+  if (nZd) h += `<div class="meta-line" style="margin-top:6px;">📎 Soubory zadávací dokumentace: ${nZd} (najdeš je dole v Nabídky & Přílohy)</div>`;
+  el.innerHTML = h;
+}
+window.renderZdBox = renderZdBox;
+async function zdNahrat(ev) {
+  if (!editingProjectId) { showToast('Nejdříve ulož nový projekt.'); ev.target.value = ''; return; }
+  const files = ev.target.files ? Array.from(ev.target.files) : [];
+  if (!files.length) return;
+  const p = projects.find(x => x.id === editingProjectId);
+  let nalez = [], neumim = 0;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    const id = 'ATT-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 5);
+    const buffer = await readFileAsArrayBuffer(f);
+    await dbSet('file_' + id, { buffer, type: f.type || 'application/octet-stream', name: f.name });
+    attachments.unshift({ id, title: f.name.replace(/\.[^.]+$/, ''), type: /soupis|výkaz|vykaz|rozpo/i.test(f.name) ? 'Rozpočet / Výkaz' : 'Zadávací dokumentace', extras: [{ type: 'Zadávací dokumentace' }], fileName: f.name, mimeType: f.type || 'application/octet-stream', size: f.size, hasFile: true, projectId: editingProjectId, zakaznik: (p && p.zakaznik) || '', mfgName: '', repCode: (p && p.prodejce) || '', castka: 0, validUntil: '', note: 'Zadávací dokumentace', date: todayISO() });
+    if (/\.(xlsx|xls|xlsm|ods|csv)$/i.test(f.name) && window.XLSX) {
+      try {
+        const wb = XLSX.read(new Uint8Array(buffer), { type: 'array' });
+        wb.SheetNames.forEach(sn => { nalez = nalez.concat(zdAnalyzujRadky(XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' }), f.name + ' · ' + sn)); });
+      } catch (e) { console.error(e); neumim++; }
+    } else neumim++;
+  }
+  if (p && nalez.length) {
+    const old = Array.isArray(p.coCenitPolozky) ? p.coCenitPolozky : [];
+    const key = x => x.popis + '|' + x.mnozstvi + '|' + x.mj;
+    const seen = new Set(old.map(key));
+    p.coCenitPolozky = old.concat(nalez.filter(x => !seen.has(key(x)) && seen.add(key(x)))).slice(0, 400);
+    p.lastActivity = todayISO();
+    await persistProjects();
+  }
+  await persistAttachments();
+  ev.target.value = '';
+  renderZdBox(editingProjectId);
+  renderProjectAttachmentsSection(editingProjectId);
+  try { renderAll(); } catch (e) {}
+  showToast(`📑 Uloženo souborů: ${files.length}` + (nalez.length ? ` • položek k nacenění: ${nalez.length}` : (files.length > neumim ? ' • v soupisu jsem nenašel položky pro HA/MR3/ER7' : ' • výtah umím jen z Excelu (soupis prací)')));
+}
+window.zdNahrat = zdNahrat;
+window.zdVymazat = async () => {
+  const p = projects.find(x => x.id === editingProjectId);
+  if (!p || !confirm('Vymazat výtah položek ze soupisu prací? Soubory zůstanou.')) return;
+  p.coCenitPolozky = [];
+  await persistProjects();
+  renderZdBox(p.id);
+};
+
 async function persistContacts() { await dbSet('contacts', contacts); }
 async function persistRepMap() { await dbSet('repContactMap', repContactMap); }
 async function persistManufacturers() { await dbSet('manufacturers', manufacturers); }
@@ -8521,6 +8642,7 @@ function openProjectModal(id) {
   }
   renderProjectMeetingsSection(p.id);
   renderProjectAttachmentsSection(p.id);
+  try { renderZdBox(p.id); } catch (e) { console.error(e); }
   renderProjectMfgSection(p);
   renderRepDetailBox(p);
   document.getElementById('projectModal').classList.add('open');
@@ -12162,9 +12284,9 @@ function toObj(raw){raw=String(raw||'').trim();if(!raw)return null;
 
 const KEYS=['title','vz','zadavatel','ico','misto','kraj','druh','rezim','hodnota','zverejneno','lhuta','url','profilUrl','popis','poznamka','vitez','vitezCena','status','role'];
 async function importBatch(list,nf,quiet){let n=0,u=0;for(const it of list){if(!it||typeof it!=='object')continue;const p={};KEYS.forEach(k=>{if(it[k]!=null&&String(it[k]).trim()!=='')p[k]=String(it[k]).trim();});if(!p.title&&!p.vz&&!p.url)continue;
- if(p.status&&!ST.includes(p.status))delete p.status;if(p.role&&!ROLE.includes(p.role))delete p.role;
+ if(Array.isArray(it.dokumentace)&&it.dokumentace.length)p.docLinks=it.dokumentace.filter(d=>d&&d.url).slice(0,60).map(d=>({t:String(d.nazev||'').slice(0,120),h:String(d.url)}));if(p.status&&!ST.includes(p.status))delete p.status;if(p.role&&!ROLE.includes(p.role))delete p.role;
  const ex=T.find(x=>(p.vz&&x.vz===p.vz)||(p.url&&x.url===p.url));
- if(ex){for(const k of Object.keys(p)){if(!ex[k])ex[k]=p[k];else if(k==='lhuta')ex[k]=p[k];}ex.updatedAt=todayISO();u++;continue;}
+ if(ex){for(const k of Object.keys(p)){if(!ex[k]||(k==='docLinks'&&!(ex.docLinks||[]).length))ex[k]=p[k];else if(k==='lhuta')ex[k]=p[k];}ex.updatedAt=todayISO();u++;continue;}
  T.unshift(Object.assign({id:'TDR-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'Sledujeme',role:ROLE[0],vitez:'',vitezCena:'',poznamka:'',popis:'',projectId:'',docLinks:[],createdAt:todayISO()},p));n++;}
  await save();if(quiet){try{badge();renderWeeklyMonSunOverview(todayISO());}catch(e){}return n;}goTab();renderTendry();try{renderWeeklyMonSunOverview(todayISO());}catch(e){}showToast('🏛 Vloženo tendrů: '+n+(u?', doplněno stávajících: '+u:'')+(nf?' • firem do Projektů: '+nf:''));}
 async function importFirms(list){if(!window.crmReady){try{await window.crmInitDone;}catch(e){}}if(!window.crmReady)return 0;let n=0;
@@ -12175,10 +12297,10 @@ async function importFirms(list){if(!window.crmReady){try{await window.crmInitDo
   /* duplicita: stejná firma + stejná stavba (radar), jinak stejná firma v akvizici */
   const ex=f.stavba?projects.find(p=>norm(p.zakaznik)===norm(f.firma)&&norm(p.stavba)===norm(f.stavba)):projects.find(p=>norm(p.zakaznik)===norm(f.firma)&&(p.kampan==='Akvizice'||p.segment===seg));
   if(ex){if(!ex.segment&&seg)ex.segment=seg;if(f.reference&&!(ex.poznamka||'').includes(f.reference))ex.poznamka=((ex.poznamka||'')+'\n'+f.reference).trim();
-   if(sk&&!(Number(ex.skore)>=sk))ex.skore=sk;if(prod.length&&!(ex.produkty||[]).length)ex.produkty=prod;if(!ex.email&&f.email)ex.email=f.email;if(!ex.telefon&&f.telefon)ex.telefon=f.telefon;if(!ex.web&&f.web)ex.web=f.web;if(!Number(ex.hodnotaStavby)&&Number(f.castka))ex.hodnotaStavby=Number(f.castka);doplnHodnotuZTextu(ex,f.reference);continue;}
+   if(sk&&!(Number(ex.skore)>=sk))ex.skore=sk;if(prod.length&&!(ex.produkty||[]).length)ex.produkty=prod;if(!ex.email&&f.email)ex.email=f.email;if(!ex.telefon&&f.telefon)ex.telefon=f.telefon;if(!ex.web&&f.web)ex.web=f.web;if(!Number(ex.hodnotaStavby)&&Number(f.castka))ex.hodnotaStavby=Number(f.castka);doplnHodnotuZTextu(ex,f.reference);if(f.profilUrl&&!ex.profilUrl)ex.profilUrl=f.profilUrl;if(f.coCenit)ex.coCenit=String(f.coCenit);if(Array.isArray(f.dokumentace)){const D=Array.isArray(ex.dokumentace)?ex.dokumentace:[];f.dokumentace.forEach(d=>{if(d&&d.url&&!D.some(x=>x.url===d.url))D.push({nazev:String(d.nazev||''),url:String(d.url)});});ex.dokumentace=D.slice(0,60);}continue;}
   const pid='AKV-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   projects.unshift({id:pid,zakaznik:f.firma,stavba:f.stavba||'',gd:'',nabidka:pid,status:'Aktivní',castka:0,hodnotaStavby:Number(f.castka)||castkaZTextu(f.reference)||0,hvTxt:(!Number(f.castka)&&castkaZTextu(f.reference))?1:undefined,hvMig:1,ht:0,datum:todayISO(),platnost:'',stredisko:'',reditel:'',poridil:'DOSTALIK',prodejce:'',kod:f.ico?('IČO '+f.ico):'',kampan:'Akvizice',duvod:'',
-   poznamka:radarNote,email:f.email||'',telefon:f.telefon||'',termin:f.termin||'',vyrobci:[],createdInCRM:true,segment:seg,web:f.web||'',produkty:prod,skore:sk||undefined,radar:sk?todayISO():undefined,typStavby:f.typStavby||''});n++;}
+   poznamka:radarNote,email:f.email||'',telefon:f.telefon||'',termin:f.termin||'',vyrobci:[],createdInCRM:true,segment:seg,web:f.web||'',produkty:prod,skore:sk||undefined,radar:sk?todayISO():undefined,typStavby:f.typStavby||'',profilUrl:f.profilUrl||'',coCenit:f.coCenit?String(f.coCenit):'',dokumentace:Array.isArray(f.dokumentace)?f.dokumentace.filter(d=>d&&d.url).slice(0,60).map(d=>({nazev:String(d.nazev||''),url:String(d.url)})):[]});n++;}
  if(n||list.length){await persistProjects();try{populateFilterDropdowns();renderAll();}catch(e){}}return n;}
 async function importRaw(raw){await load();const o=toObj(raw);if(!o)return showToast('Ve schránce nic není.');
  if(Array.isArray(o))return importBatch(o);
