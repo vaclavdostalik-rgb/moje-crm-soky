@@ -807,6 +807,8 @@
       <button class="pill" id="realizatoriFilterBtn" onclick="toggleRealizatoriFilter()" title="Pouze realizační firmy (stavitelé, aplikátoři, dodavatelé staveb)">🏗️ Soky-bet realizátoři (0)</button>
       <button class="pill" id="segInvBtn" onclick="toggleSegFilter('investor')" title="Investoři / vlastníci staveb (např. bioplynové stanice, zemědělci)">🌾 Investoři (0)</button>
       <button class="pill" id="segProjBtn" onclick="toggleSegFilter('projektant')" title="Projektanti – zapisují materiál do projektu">📐 Projektanti (0)</button>
+      <button class="pill" id="zadVerBtn" onclick="toggleZadFilter('verejny')" title="Státní / veřejný zadavatel: město, obec, kraj, ŘSD, SŽ, správa silnic, státní a městské firmy, tendry">🏛️ Státní / veřejné (0)</button>
+      <button class="pill" id="zadSoukBtn" onclick="toggleZadFilter('soukromy')" title="Soukromý investor: firmy, zemědělci, průmysl, developeři">💼 Soukromí investoři (0)</button>
       <button class="pill" id="tenderFilterBtn" onclick="toggleTenderFilter()" title="Projekty založené z tendrů (veřejných zakázek)">🏛 Tendry (0)</button>
       <button class="pill warn" id="sleepingFilterBtn" onclick="cycleSleepingFilter()" title="Aktivní projekty bez poznámky či schůzky za posledních 14+ nebo 30+ dnů">💤 Spící 14+ d. (0)</button>
       <button type="button" class="pill amt-pill" data-amt="-1" onclick="toggleAmtPill(-1)">💰 Nabídky 0–499 tis.</button>
@@ -1684,6 +1686,7 @@
         <div class="field"><label>Kód příjemce</label><input type="text" id="f-kod"></div>
         <div class="field"><label>Číslo kampaně</label><input type="text" id="f-kampan"></div>
         <div class="field"><label>Typ firmy (pro filtr)</label><select id="f-segment"><option value="">—</option><option value="realizator">🏗️ Realizátor</option><option value="investor">Investor / zákazník</option><option value="projektant">Projektant</option><option value="betonarka">Betonárka</option></select></div>
+        <div class="field"><label>Zadavatel / investor</label><select id="f-zadavatel"><option value="">🤖 Automaticky (podle názvu)</option><option value="verejny">🏛️ Státní / veřejná zakázka</option><option value="soukromy">💼 Soukromý investor</option></select></div>
         <div class="field full"><label>Důvod</label><input type="text" id="f-duvod"></div>
       </div>
     </div>
@@ -2538,6 +2541,18 @@ let onlyMyCrmOffers = false;
 let onlyRealizatori = false;
 let onlyTenders = false;
 let onlySeg = '';
+let onlyZad = ''; // 'verejny' | 'soukromy'
+/* Soukromý investor vs. státní / veřejná zakázka – ručně nastavené má přednost, jinak automatický odhad */
+const ZAD_VEREJNY_RE = /(?<!\p{L})(město|města|městys|obec|obce|statutární|městská část|mč(?!\p{L})|kraj(?!\p{L})|kraje(?!\p{L})|krajsk|správa (a údržba )?silnic|správa a údržba|ředitelství silnic|řsd(?!\p{L})|správa železnic|sž(?!\p{L})|ministerstv|úřad|povodí|státní|národní|letiště praha|vodohospodářsk|vodovody a kanalizace|vak(?!\p{L})|technické služby|nemocnic|univerzit|vysoká škola|základní škola|střední škola|gymnázium|příspěvková organizace|svazek obcí|armád|hasičsk|policie|česká republika|lesy čr|správa nemovitostí|dopravní podnik|čepro)/iu;
+function getZadavatel(p) {
+  if (!p) return '';
+  if (p.zadavatel === 'verejny' || p.zadavatel === 'soukromy') return p.zadavatel;
+  if (p.tenderId) return 'verejny';
+  const txt = `${p.zakaznik || ''} ${p.investor || ''}`;
+  if (ZAD_VEREJNY_RE.test(txt)) return 'verejny';
+  return p.zakaznik ? 'soukromy' : '';
+}
+function toggleZadFilter(z) { onlyZad = onlyZad === z ? '' : z; resetPageAndRender(); }
 let minAmountThreshold = 0; // 0 = off, or 100000, 200000, 500000, 1000000
 let sleepingDaysFilter = 0; // 0 = off, 14 = 14+ days, 30 = 30+ days
 let todos = [];
@@ -3325,7 +3340,7 @@ function jumpToRealizatori() {
 
 function setStatusFilter(st) {
   currentStatus = st;
-  document.querySelectorAll('#statusPills .pill:not(#myCrmFilterBtn):not(#sleepingFilterBtn):not(#realizatoriFilterBtn):not(#tenderFilterBtn):not(#segInvBtn):not(#segProjBtn)').forEach(b => b.classList.toggle('active', b.textContent === st));
+  document.querySelectorAll('#statusPills .pill:not(#myCrmFilterBtn):not(#sleepingFilterBtn):not(#realizatoriFilterBtn):not(#tenderFilterBtn):not(#segInvBtn):not(#segProjBtn):not(#zadVerBtn):not(#zadSoukBtn)').forEach(b => b.classList.toggle('active', b.textContent === st));
   resetPageAndRender();
 }
 
@@ -3358,7 +3373,7 @@ function syncAmtAndSortPills() {
 }
 
 function clearAllFilters() {
-  currentStatus = 'Vše'; onlyMyCrmOffers = false; onlyRealizatori = false; onlyTenders = false; onlySeg = ''; minAmountThreshold = 0; sleepingDaysFilter = 0; selectedMfg = ''; selectedRep = ''; selectedFirm = ''; selectedMat = '';
+  currentStatus = 'Vše'; onlyMyCrmOffers = false; onlyRealizatori = false; onlyTenders = false; onlySeg = ''; onlyZad = ''; minAmountThreshold = 0; sleepingDaysFilter = 0; selectedMfg = ''; selectedRep = ''; selectedFirm = ''; selectedMat = '';
   document.getElementById('searchInput').value = '';
   ['mfg', 'rep', 'firm', 'mat'].forEach(k => {
     const inp = document.getElementById(getComboInputId(k));
@@ -3404,6 +3419,7 @@ function getFilteredProjects() {
     if (onlyRealizatori && p.segment !== 'realizator') return false;
     if (onlyTenders && !p.tenderId) return false;
     if (onlySeg && p.segment !== onlySeg) return false;
+    if (onlyZad && getZadavatel(p) !== onlyZad) return false;
     if (minAmountThreshold === -1 && !((Number(p.castka) || 0) < 500000)) return false;
     if (minAmountThreshold > 0) {
       if (!((Number(p.castka) || 0) > minAmountThreshold)) return false;
@@ -3493,6 +3509,9 @@ function renderProjects() {
   const tdBtn = document.getElementById('tenderFilterBtn');
   const sInv = document.getElementById('segInvBtn'), sPrj = document.getElementById('segProjBtn');
   if (sInv) { sInv.textContent = `🌾 Investoři (${projects.filter(x => x.segment === 'investor').length})`; sInv.classList.toggle('active', onlySeg === 'investor'); }
+  const zV = document.getElementById('zadVerBtn'), zS = document.getElementById('zadSoukBtn');
+  if (zV) { zV.textContent = `🏛️ Státní / veřejné (${projects.filter(x => getZadavatel(x) === 'verejny').length})`; zV.classList.toggle('active', onlyZad === 'verejny'); }
+  if (zS) { zS.textContent = `💼 Soukromí investoři (${projects.filter(x => getZadavatel(x) === 'soukromy').length})`; zS.classList.toggle('active', onlyZad === 'soukromy'); }
   if (sPrj) { sPrj.textContent = `📐 Projektanti (${projects.filter(x => x.segment === 'projektant').length})`; sPrj.classList.toggle('active', onlySeg === 'projektant'); }
   if (tdBtn) { tdBtn.textContent = `🏛 Tendry (${projects.filter(x => x.tenderId).length})`; tdBtn.classList.toggle('active', onlyTenders); }
   syncAmtAndSortPills();
@@ -3582,6 +3601,8 @@ function renderProjects() {
       const hasExpAtt = attExpByProj.get(p.id);
       const attBadge = attCnt ? `<span class="mtg-tag" style="background:${hasExpAtt ? '#fee2e2; color:#b91c1c; border-color:#fca5a5;' : '#fef3c7; color:#b45309; border-color:#fde68a;'}">${hasExpAtt ? '⏰ ' : ''}📎 ${attCnt}</span>` : '';
       const SEGB = { realizator: ['🏗️ Realizátor', '#ecfdf5', '#065f46', '#a7f3d0'], investor: ['🌾 Investor', '#f7fee7', '#3f6212', '#d9f99d'], projektant: ['📐 Projektant', '#f5f3ff', '#5b21b6', '#ddd6fe'], betonarka: ['🏭 Betonárka', '#f1f5f9', '#334155', '#cbd5e1'] }[p.segment];
+      const zad = getZadavatel(p);
+      const zadBadge = zad === 'verejny' ? `<span class="mfg-tag" title="${p.zadavatel ? 'Nastaveno ručně' : 'Automatický odhad podle názvu – změníš v detailu projektu'}" style="background:#eff6ff; color:#1e40af; border-color:#93c5fd;">🏛️ Státní${p.zadavatel ? '' : '?'}</span>` : (zad === 'soukromy' ? `<span class="mfg-tag" title="${p.zadavatel ? 'Nastaveno ručně' : 'Automatický odhad podle názvu – změníš v detailu projektu'}" style="background:#fff7ed; color:#9a3412; border-color:#fdba74;">💼 Soukromý${p.zadavatel ? '' : '?'}</span>` : '');
       const segBadge = SEGB ? `<span class="mfg-tag" style="background:${SEGB[1]}; color:${SEGB[2]}; border-color:${SEGB[3]};">${SEGB[0]}</span>` : '';
       const qCnt = (() => { try { const QQ = window.getQuotesData ? window.getQuotesData() : null; return QQ && QQ.quotes ? QQ.quotes.filter(x => x.projectId === p.id).length : 0; } catch (e) { return 0; } })();
       const provAmt = (() => { try { return window.qProvForProject ? window.qProvForProject(p.id) : 0; } catch (e) { return 0; } })();
@@ -3603,7 +3624,7 @@ function renderProjects() {
           </div>
           ${p.stavba ? `<div class="proj-name">🏗 ${esc(p.stavba)}</div>` : ''}
           ${p.gd ? `<div class="meta-line" style="font-weight:700; color:#334155;">🏢 GD: ${esc(p.gd)}</div>` : ''}
-          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:3px;">${qBtn}${provBadge}${radarBadge}${hvBadge}${segBadge}${tdBadge}${crmBadge}${sleepBadge}${mfgTags}${mtgBadge}${attBadge}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:3px;">${qBtn}${provBadge}${radarBadge}${hvBadge}${zadBadge}${segBadge}${tdBadge}${crmBadge}${sleepBadge}${mfgTags}${mtgBadge}${attBadge}</div>
           ${p.poznamka ? `<div class="note-preview" title="${esc(p.poznamka)}">📝 ${esc(p.poznamka)}</div>` : ''}
           ${p.termin ? `<div class="meta-line" style="color:var(--primary); font-weight:700; margin-top:2px;">📅 Termín: ${fmtDate(p.termin)}</div>` : ''}
         </td>
@@ -8648,7 +8669,7 @@ function openProjectModal(id) {
   document.getElementById('m-nabidka-meta').textContent = `${p.nabidka} • Středisko ${p.stredisko || '—'}`;
   document.getElementById('deleteProjBtn').classList.remove('hidden');
 
-  const fields = ['zakaznik','stavba','gd','nabidka','status','castka','ht','datum','platnost','stredisko','reditel','poridil','prodejce','kod','kampan','segment','faze','krok','prohra','duvod','poznamka','email','telefon','termin'];
+  const fields = ['zakaznik','stavba','gd','nabidka','status','castka','ht','datum','platnost','stredisko','reditel','poridil','prodejce','kod','kampan','segment','zadavatel','faze','krok','prohra','duvod','poznamka','email','telefon','termin'];
   fields.forEach(k => { const el = document.getElementById('f-' + k); if (el) { el.value = p[k] ?? ''; syncUniversalClearBtn(el); } });
   document.getElementById('quickNoteInput').value = '';
   setProduktyChecks(p.produkty);
@@ -8809,6 +8830,7 @@ function openNewProjectModal() {
   document.getElementById('f-krok').value = '';
   document.getElementById('f-prohra').value = '';
   document.getElementById('f-segment').value = '';
+  if (document.getElementById('f-zadavatel')) document.getElementById('f-zadavatel').value = '';
   setProduktyChecks([]);
   document.getElementById('f-datum').value = todayISO();
   document.getElementById('f-poridil').value = 'DOSTALIK';
@@ -8874,6 +8896,7 @@ async function saveCurrentProject() {
     kod: document.getElementById('f-kod').value.trim(),
     kampan: document.getElementById('f-kampan').value.trim(),
     segment: (document.getElementById('f-segment') || {}).value || '',
+    zadavatel: (document.getElementById('f-zadavatel') || {}).value || '',
     produkty: getProduktyChecks(),
     faze: document.getElementById('f-faze').value,
     krok: document.getElementById('f-krok').value.trim(),
