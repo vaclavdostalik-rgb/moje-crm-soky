@@ -3568,6 +3568,8 @@ function renderProjects() {
       const SEGB = { realizator: ['🏗️ Realizátor', '#ecfdf5', '#065f46', '#a7f3d0'], investor: ['🌾 Investor', '#f7fee7', '#3f6212', '#d9f99d'], projektant: ['📐 Projektant', '#f5f3ff', '#5b21b6', '#ddd6fe'], betonarka: ['🏭 Betonárka', '#f1f5f9', '#334155', '#cbd5e1'] }[p.segment];
       const segBadge = SEGB ? `<span class="mfg-tag" style="background:${SEGB[1]}; color:${SEGB[2]}; border-color:${SEGB[3]};">${SEGB[0]}</span>` : '';
       const qCnt = (() => { try { const QQ = window.getQuotesData ? window.getQuotesData() : null; return QQ && QQ.quotes ? QQ.quotes.filter(x => x.projectId === p.id).length : 0; } catch (e) { return 0; } })();
+      const provAmt = (() => { try { return window.qProvForProject ? window.qProvForProject(p.id) : 0; } catch (e) { return 0; } })();
+      const provBadge = provAmt ? `<span class="mfg-tag" title="Provize projektantovi (interní)" style="background:#f5f3ff; color:#5b21b6; border-color:#c4b5fd;">🤝 Provize ${fmtMoney(provAmt)}</span>` : '';
       const qBtn = `<button type="button" class="btn btn-sm" style="min-height:26px; padding:2px 9px; font-size:12px; background:${qCnt ? '#ecfdf5' : '#0f766e'}; color:${qCnt ? '#065f46' : '#fff'}; border-color:${qCnt ? '#a7f3d0' : '#0f766e'};" onclick="event.stopPropagation(); openQuoteForProject('${esc(p.id)}')">${qCnt ? '💼 Nabídka (' + qCnt + ')' : '💼 Vytvořit nabídku'}</button>`;
       const tdBadge = p.tenderId ? `<span class="mfg-tag" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;" onclick="event.stopPropagation(); switchTab('tendry'); tdOpen('${esc(p.tenderId)}')">🏛 Tendr${p.kod ? ' ' + esc(p.kod) : ''}</span>` : '';
       const radarBadge = p.skore ? `<span class="mfg-tag" style="background:${p.skore >= 70 ? '#dcfce7; color:#166534; border-color:#86efac' : '#f1f5f9; color:#334155; border-color:#cbd5e1'};">📡 ${esc(String(p.skore))}${p.typStavby ? ' · ' + esc(p.typStavby) : ''}</span>` : '';
@@ -3585,7 +3587,7 @@ function renderProjects() {
           </div>
           ${p.stavba ? `<div class="proj-name">🏗 ${esc(p.stavba)}</div>` : ''}
           ${p.gd ? `<div class="meta-line" style="font-weight:700; color:#334155;">🏢 GD: ${esc(p.gd)}</div>` : ''}
-          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:3px;">${qBtn}${radarBadge}${hvBadge}${segBadge}${tdBadge}${crmBadge}${sleepBadge}${mfgTags}${mtgBadge}${attBadge}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:3px;">${qBtn}${provBadge}${radarBadge}${hvBadge}${segBadge}${tdBadge}${crmBadge}${sleepBadge}${mfgTags}${mtgBadge}${attBadge}</div>
           ${p.poznamka ? `<div class="note-preview" title="${esc(p.poznamka)}">📝 ${esc(p.poznamka)}</div>` : ''}
           ${p.termin ? `<div class="meta-line" style="color:var(--primary); font-weight:700; margin-top:2px;">📅 Termín: ${fmtDate(p.termin)}</div>` : ''}
         </td>
@@ -11186,7 +11188,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  function drawSide(){
   const sd=document.getElementById('q-side');
   sd.innerHTML='<button class="btn btn-primary" style="width:100%;margin-bottom:10px" onclick="qNew()">+ Nová nabídka</button>'+
-   (Q.quotes.length?Q.quotes.slice().sort((a,b)=>String(b.no).localeCompare(String(a.no))).map(q=>`<div class="qi ${q.id===cur?'on':''}" onclick="qOpen('${q.id}')"><b>${E(q.no)}</b> · ${E(q.status||'Koncept')}${(q.orderId&&(Q.orders||[]).some(x=>x.id===q.orderId))?' · 📦':''}<div style="font-size:13px;color:#475569">${E(q.customer||'bez zákazníka')}</div><div style="font-size:12px;color:#64748b">${kc(totals(q).base)} bez DPH · ${E(q.date||'')}</div></div>`).join(''):'<div style="color:#64748b;font-size:13px;padding:8px">Zatím žádná nabídka.</div>');
+   (Q.quotes.length?Q.quotes.slice().sort((a,b)=>String(b.no).localeCompare(String(a.no))).map(q=>`<div class="qi ${q.id===cur?'on':''}" onclick="qOpen('${q.id}')"><b>${E(q.no)}</b> · ${E(q.status||'Koncept')}${(q.orderId&&(Q.orders||[]).some(x=>x.id===q.orderId))?' · 📦':''}${(()=>{const c=provCalc(q);return c&&c.amt?' · 🤝':'';})()}<div style="font-size:13px;color:#475569">${E(q.customer||'bez zákazníka')}</div><div style="font-size:12px;color:#64748b">${kc(totals(q).base)} bez DPH · ${E(q.date||'')}</div></div>`).join(''):'<div style="color:#64748b;font-size:13px;padding:8px">Zatím žádná nabídka.</div>');
  }
  function custOptions(){const s=new Set();(window.projects||projects||[]).forEach(p=>{if(p.zakaznik)s.add(p.zakaznik);});return [...s].sort().map(x=>`<option value="${E(x)}">`).join('');}
  function draw(){
@@ -11222,10 +11224,11 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   <div class="qbox"><h3>📋 Položky</h3><div id="q-lines"></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-primary" onclick="qAddLine('CUS')">+ Přidat další produkt (UNIE karta)</button><button class="btn btn-sm" onclick="qAddLine('LAB')">+ Práce</button><button class="btn btn-sm" onclick="qAddLine('TRN')">+ Doprava</button><button class="btn btn-sm" onclick="qAddLine('OTH')">+ Jiná položka</button></div></div>
   <div class="qbox"><div class="qtot" id="q-tot"></div></div>
+  <div class="qbox" style="border:2px solid #c4b5fd;background:#faf5ff"><h3>🤝 Provize pro projektanta <span style="font-size:12px;font-weight:600;color:#7c3aed">(interní – zákazník ji nevidí)</span></h3><div id="q-prov"></div></div>
   <div class="qbox"><h3>📝 Poznámka v nabídce</h3><div class="qg" style="grid-template-columns:1fr"><textarea id="q-note" rows="3" oninput="qSet('note',this.value)" onchange="qSet('note',this.value)" onblur="qSet('note',this.value)" placeholder="Platební podmínky, termín dodání, podmínky aplikace…">${E(q.note)}</textarea></div></div>
   <div class="qbox"><h3>🏢 Údaje firmy v hlavičce nabídky</h3><div class="qg">${[['name','NÁZEV FIRMY'],['addr','ADRESA'],['ico','IČO'],['dic','DIČ'],['email','E-MAIL'],['tel','TELEFON'],['web','WEB'],['bank','BANKOVNÍ SPOJENÍ / ÚČET'],['sign','PODPIS (JMÉNO, FUNKCE)']].map(([k,l])=>`<div><label>${l}</label><input value="${E(co()[k])}" oninput="qCo('${k}',this.value)"></div>`).join('')}</div><div style="font-size:12px;color:#64748b;margin-top:6px">Vyplň jen to, co chceš mít v nabídce. Prázdná pole se nezobrazí.</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:30px"><button class="btn btn-primary" onclick="qPreview()">👁 Náhled nabídky</button><button class="btn btn-primary" onclick="qPdf()">📄 Stáhnout PDF</button><button class="btn btn-primary" onclick="qPrint()">🖨 Tisk</button><button class="btn btn-teal" onclick="qXlsx(false)">📊 Excel</button><button class="btn" onclick="qXlsx(true)">📊 Excel interní</button><button class="btn btn-primary" onclick="qSendDlg()">📤 Odeslat (e-mail / WhatsApp)</button><button class="btn btn-teal" onclick="qToProject()">➡️ Přenést částku do projektu</button><button class="btn btn-primary" onclick="qToOrder()">📦 ${'Prodejní objednávka'}</button><button class="btn" onclick="qDup()">⧉ Duplikovat</button><button class="btn" style="color:#b91c1c" onclick="qDel()">🗑 Smazat</button></div>`;
-  drawLines();qCalcUi();
+  drawLines();qCalcUi();drawProv();
  }
  function drawLines(focusLast){
   const q=Q.quotes.find(x=>x.id===cur);const tb=document.getElementById('q-lines');if(!q||!tb)return;
@@ -11254,6 +11257,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const t=totals(q);const el=document.getElementById('q-tot');if(!el)return;
   const col=t.margin<0?'#b91c1c':'#0f766e',bg=t.margin<0?'#fef2f2':'#f0fdfa',mp=t.base?t.margin/t.base*100:0;
   el.innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:stretch"><div style="flex:1;min-width:230px;background:${bg};border:2px solid ${col};border-radius:12px;padding:12px;text-align:left"><div style="font-size:12px;font-weight:700;color:#64748b">TVŮJ ZISK (INTERNĚ)</div><div style="font-size:28px;font-weight:800;color:${col}">${kc(t.margin)}</div><div style="font-size:20px;font-weight:800;color:${col}">Marže ${f2(mp)} %</div><div style="font-size:13px;color:#475569;margin-top:4px">Nákup celkem ${kc(t.cost)} · přirážka ${t.cost?f2(t.margin/t.cost*100)+' %':'—'}${t.margin<0?'<br><b style="color:#b91c1c">⚠ Prodáváš pod nákupní cenou</b>':''}</div></div><div style="flex:1;min-width:230px">Mezisoučet: ${kc(t.sub)}<br>${n(q.discount)?`Sleva ${E(q.discount)} %: −${kc(t.disc)}<br>`:''}Základ bez DPH: <b>${kc(t.base)}</b><br>DPH ${E(q.vat)} %: ${kc(t.vat)}<br>Celkem s DPH: <b>${kc(t.total)}</b></div></div>`;
+  try{provRes();}catch(e){}
   drawSide();
  }
  window.qCalcUi=()=>{
@@ -11481,6 +11485,64 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  function pdfFile(){syncNote();const q=Q.quotes.find(x=>x.id===cur);if(!q)return null;return{blob:pdfBlob(q),name:('Nabidka_'+q.no+'.pdf').replace(/[^A-Za-z0-9._-]/g,'_')};}
  window.qPdf=()=>{const f=pdfFile();if(!f)return;const u=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);if(typeof showToast==='function')showToast('PDF staženo: '+f.name);};
  window.qPdfTest=()=>pdfFile();
+ /* --- 🤝 PROVIZE PRO PROJEKTANTA (interní; do nabídky pro zákazníka se nikdy nedostane) --- */
+ function provCalc(q){const p=q&&q.prov;if(!p)return null;const t=totals(q);const zaklad=p.base==='zisk'?t.margin:t.base;
+  const pct=n(p.pct),fix=n(p.fixed);const amt=fix>0?fix:Math.max(0,zaklad*pct/100);if(!amt&&!p.name)return null;
+  return{zaklad,pct,fix,amt,base:p.base==='zisk'?'zisk':'obrat',ziskPo:t.margin-amt,obrat:t.base};}
+ window.qProvForProject=pid=>{let s=0,k=0;(Q.quotes||[]).forEach(q=>{if(q.projectId===pid){const c=provCalc(q);if(c&&c.amt){s+=c.amt;k++;}}});return k?s:0;};
+ function provNames(){const s=new Set();(contacts||[]).forEach(c=>{if(c&&c.name)s.add(c.name+(c.org?' · '+c.org:''));});(projects||[]).forEach(p=>{if(p&&p.segment==='projektant'&&p.zakaznik)s.add(p.zakaznik);});return [...s].sort().slice(0,1500).map(x=>`<option value="${E(x)}">`).join('');}
+ function drawProv(){
+  const q=Q.quotes.find(x=>x.id===cur);const el=document.getElementById('q-prov');if(!q||!el)return;
+  const p=q.prov||{};const c=provCalc(q);const inp='width:100%;box-sizing:border-box;min-height:40px;font-size:15px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff';
+  el.innerHTML=`<div class="qg">
+   <div><label>PROJEKTANT (JMÉNO / FIRMA)</label><input list="qp-names" style="${inp}" value="${E(p.name||'')}" oninput="qProv('name',this.value)" onchange="qProvPick(this.value)" placeholder="např. Ing. Novák, PROJEKT s.r.o."><datalist id="qp-names">${provNames()}</datalist></div>
+   <div><label>IČO PROJEKTANTA</label><input style="${inp}" inputmode="numeric" value="${E(p.ico||'')}" oninput="qProv('ico',this.value)"></div>
+   <div><label>E-MAIL PROJEKTANTA</label><input id="qp-mail" style="${inp}" type="email" value="${E(p.email||'')}" oninput="qProv('email',this.value)"></div>
+   <div><label>TELEFON PROJEKTANTA</label><input id="qp-tel" style="${inp}" inputmode="tel" value="${E(p.tel||'')}" oninput="qProv('tel',this.value)"></div>
+   <div><label>ZÁKLAD PROVIZE</label><select style="${inp}" onchange="qProv('base',this.value,1)"><option value="obrat" ${p.base!=='zisk'?'selected':''}>Z obratu (cena bez DPH)</option><option value="zisk" ${p.base==='zisk'?'selected':''}>Ze zisku (marže)</option></select></div>
+   <div><label>SAZBA %</label><input style="${inp}" inputmode="decimal" value="${E(p.pct||'')}" placeholder="např. 3" oninput="qProv('pct',this.value,1)"></div>
+   <div><label>NEBO PEVNÁ ČÁSTKA Kč</label><input style="${inp}" inputmode="decimal" value="${E(p.fixed||'')}" placeholder="místo %" oninput="qProv('fixed',this.value,1)"></div>
+   <div><label>SPLATNOST PROVIZE</label><select style="${inp}" onchange="qProv('due',this.value)">${['po úhradě faktury zákazníkem','po podpisu objednávky zákazníkem','po dodání materiálu'].map(s=>`<option ${(p.due||'po úhradě faktury zákazníkem')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+  </div>
+  <div class="qg" style="grid-template-columns:1fr;margin-top:8px"><div><label>POZNÁMKA PRO PROJEKTANTA (OBJEVÍ SE V PROVIZNÍM LISTU)</label><textarea style="${inp}" rows="2" oninput="qProv('note',this.value)">${E(p.note||'')}</textarea></div></div>
+  <div id="qp-res" style="margin-top:10px"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-primary" onclick="qProvPreview()">👁 Náhled provizního listu</button><button class="btn btn-primary" onclick="qProvPdf()">📄 PDF pro projektanta</button><button class="btn" onclick="qProvPrint()">🖨 Tisk</button><button class="btn btn-teal" onclick="qProvSend()">📤 Poslat projektantovi</button>${p.name||p.pct||p.fixed?`<button class="btn btn-sm" style="color:#b91c1c" onclick="qProvDel()">🗑 Zrušit provizi</button>`:''}</div>
+  <div style="font-size:12px;color:#64748b;margin-top:6px">Provize je jen interní – v nabídce pro zákazníka se nikdy neobjeví. Projektant dostane samostatný provizní list.</div>`;
+  provRes();
+ }
+ function provRes(){const q=Q.quotes.find(x=>x.id===cur);const el=document.getElementById('qp-res');if(!q||!el)return;const c=provCalc(q);
+  if(!c||!c.amt){el.innerHTML='<div style="color:#64748b">Vyplň sazbu % nebo pevnou částku.</div>';return;}
+  const col=c.ziskPo<0?'#b91c1c':'#5b21b6';
+  el.innerHTML=`<div style="display:flex;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:200px;background:#f5f3ff;border:2px solid #7c3aed;border-radius:12px;padding:10px 12px"><div style="font-size:12px;font-weight:700;color:#64748b">PROVIZE PROJEKTANTOVI</div><div style="font-size:26px;font-weight:800;color:#5b21b6">${kc(c.amt)}</div><div style="font-size:13px;color:#475569">${c.fix?'pevná částka':`${f2(c.pct)} % ${c.base==='zisk'?'ze zisku':'z obratu'} ${kc(c.zaklad)}`}</div></div>
+  <div style="flex:1;min-width:200px;background:#fff;border:2px solid ${col};border-radius:12px;padding:10px 12px"><div style="font-size:12px;font-weight:700;color:#64748b">TVŮJ ZISK PO PROVIZI (INTERNĚ)</div><div style="font-size:26px;font-weight:800;color:${col}">${kc(c.ziskPo)}</div><div style="font-size:13px;color:#475569">marže po provizi ${c.obrat?f2(c.ziskPo/c.obrat*100):'0'} %${c.ziskPo<0?' · <b style="color:#b91c1c">⚠ provize je vyšší než zisk</b>':''}</div></div></div>`;}
+ window.qProv=(k,v,re)=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;q.prov=Object.assign({base:'obrat',due:'po úhradě faktury zákazníkem'},q.prov||{});q.prov[k]=v;save();if(re)provRes();};
+ window.qProvPick=v=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const nm=String(v||'').split(' · ')[0].trim().toLowerCase();const c=(contacts||[]).find(x=>x&&x.name&&x.name.trim().toLowerCase()===nm);
+  if(c){q.prov=q.prov||{};if(!q.prov.email&&c.email)q.prov.email=c.email;if(!q.prov.tel&&c.phone)q.prov.tel=c.phone;save();drawProv();}};
+ window.qProvDel=async()=>{const q=Q.quotes.find(x=>x.id===cur);if(!q||!confirm('Zrušit provizi u této nabídky?'))return;delete q.prov;await save();drawProv();};
+ function provDoc(q){const c=provCalc(q)||{amt:0,pct:0,fix:0,zaklad:0,base:'obrat'},p=q.prov||{};const pr=(projects||[]).find(x=>x.id===q.projectId);
+  const stavba=q.title||(pr&&pr.stavba)||'';
+  const vyp=c.fix?`Provize je sjednána pevnou částkou.`:(c.base==='zisk'?`Provize ${f2(c.pct)} % ze zisku Soky-bet s.r.o. z této zakázky.`:`Základ (cena dodávky bez DPH): ${kc(c.zaklad)}\nSazba provize: ${f2(c.pct)} %`);
+  const blocks=[{h:'Projekt / stavba',t:(stavba||'—')+(q.customer?'\nInvestor / odběratel: '+q.customer:'')},
+   {h:'Výpočet provize',t:vyp+`\n\nPROVIZE CELKEM: ${kc(c.amt)} (bez DPH)`},
+   {h:'Podmínky výplaty',t:`Provize je splatná ${p.due||'po úhradě faktury zákazníkem'}, na základě faktury (daňového dokladu) vystavené projektantem na Soky-bet s.r.o. Pokud zákazník dodávku nezaplatí nebo ji zruší, nárok na provizi nevzniká. Konečná výše se řídí skutečně fakturovanou a uhrazenou dodávkou.`}];
+  if(p.note)blocks.push({h:'Poznámka',t:p.note});
+  return Object.assign({},q,{no:q.no+'-P',_title:'PROVIZNÍ LIST',_ord:'supp',_hdr:['K nabídce č. '+q.no],customer:p.name||'Projektant',_pi:[p.ico?'IČO: '+p.ico:'',p.email||'',p.tel||''].filter(Boolean).join('\n'),title:'',note:'',lines:[],_txt:blocks,_recv:'Projektant (jméno, podpis, datum)'});}
+ function provCheck(){syncNote();const q=Q.quotes.find(x=>x.id===cur);if(!q)return null;const c=provCalc(q);if(!q.prov||!q.prov.name||!c||!c.amt){alert('Vyplň jméno projektanta a sazbu % nebo pevnou částku.');return null;}return q;}
+ window.qProvPreview=()=>{const q=provCheck();if(!q)return;const d=provDoc(q);let pv=document.getElementById('q-pv');if(pv)pv.remove();
+  pv=document.createElement('div');pv.id='q-pv';pv.style.cssText='position:fixed;inset:0;z-index:9500;background:#475569;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)';
+  pv.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px;background:#0f172a"><b style="color:#fff;flex:1;min-width:140px">👁 Provizní list '+E(d.no)+'</b><button class="btn btn-sm btn-primary" onclick="qProvPdf()">📄 PDF</button><button class="btn btn-sm" onclick="qProvPrint()">🖨 Tisk</button><button class="btn btn-sm btn-teal" onclick="qProvSend()">📤 Poslat</button><button class="btn btn-sm" onclick="document.getElementById(\'q-pv\').remove()">✕ Zavřít</button></div><div style="flex:1;overflow:auto;padding:14px;display:flex;justify-content:center"><iframe id="q-pv-fr" style="width:100%;max-width:820px;height:100%;min-height:1000px;border:0;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.4)"></iframe></div>';
+  document.body.appendChild(pv);document.getElementById('q-pv-fr').srcdoc=buildHtml(d);};
+ window.qProvPrint=()=>{const q=provCheck();if(!q)return;const html=buildHtml(provDoc(q));const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
+  fr.contentDocument.open();fr.contentDocument.write(html);fr.contentDocument.close();
+  setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();}}setTimeout(()=>fr.remove(),60000);},400);};
+ function provFile(q){const d=provDoc(q);return{blob:pdfBlob(d),name:('Provize_'+q.no+'.pdf').replace(/[^A-Za-z0-9._-]/g,'_')};}
+ window.qProvPdf=()=>{const q=provCheck();if(!q)return;const f=provFile(q);const u=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);if(typeof showToast==='function')showToast('PDF staženo: '+f.name);};
+ window.qProvSend=async()=>{const q=provCheck();if(!q)return;const p=q.prov,c=provCalc(q),co_=co();
+  const sub=`Provize – ${q.title||q.customer||''} (nabídka ${q.no})`;
+  const body=`Dobrý den,\n\nv příloze zasílám provizní list k zakázce ${q.title||''}${q.customer?' ('+q.customer+')':''}.\nProvize: ${kc(c.amt)} bez DPH, splatná ${p.due||'po úhradě faktury zákazníkem'}.\n\nS pozdravem\n${co_.sign||co_.name}${co_.tel?'\n'+co_.tel:''}`;
+  const f=provFile(q);const files=[new File([f.blob],f.name,{type:'application/pdf'})];
+  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:sub,text:body});q.prov.sentAt=todayISO();save();return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  qProvPdf();if(p.email&&confirm('PDF se stáhlo. Otevřít e-mail projektantovi (PDF přiložíš ze Souborů)?'))location.href='mailto:'+encodeURIComponent(p.email)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);};
  /* --- našeptávač kontaktů --- */
  const nz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  window.qCS=el=>{const v=nz(el.value.trim());const dl=document.getElementById(el.getAttribute('list'));if(!dl||v.length<2)return;
