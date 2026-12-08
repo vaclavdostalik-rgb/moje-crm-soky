@@ -817,7 +817,7 @@
 
     <div class="filters">
       <div class="search-wrap">
-        <input type="search" id="searchInput" placeholder="🔍 Hledat firmu, stavbu, výrobce, nabídku, obchodníka, poznámku..." oninput="resetPageAndRender()">
+        <input type="search" id="searchInput" placeholder="🔍 Hledat firmu, stavbu, materiál, nabídku, poznámku..." oninput="resetPageAndRender()">
       </div>
       <div class="combo-wrap" id="comboWrap-mfg">
         <input type="text" id="filterMfg" placeholder="Všichni výrobci..." autocomplete="off"
@@ -827,13 +827,13 @@
         <button type="button" class="combo-clear" id="comboClear-mfg" onclick="clearCombo('mfg')">✕</button>
         <div class="combo-menu" id="comboMenu-mfg"></div>
       </div>
-      <div class="combo-wrap" id="comboWrap-rep">
-        <input type="text" id="filterProdejce" placeholder="Všichni obchodníci..." autocomplete="off"
-          onfocus="openCombo('rep')" onclick="openCombo('rep')" oninput="onComboInput('rep')"
-          onkeydown="onComboKeydown(event, 'rep')">
+      <div class="combo-wrap" id="comboWrap-mat">
+        <input type="text" id="filterMat" placeholder="🧪 Všechny materiály..." autocomplete="off"
+          onfocus="openCombo('mat')" onclick="openCombo('mat')" oninput="onComboInput('mat')"
+          onkeydown="onComboKeydown(event, 'mat')">
         <span class="combo-arrow">▾</span>
-        <button type="button" class="combo-clear" id="comboClear-rep" onclick="clearCombo('rep')">✕</button>
-        <div class="combo-menu" id="comboMenu-rep"></div>
+        <button type="button" class="combo-clear" id="comboClear-mat" onclick="clearCombo('mat')">✕</button>
+        <div class="combo-menu" id="comboMenu-mat"></div>
       </div>
       <div class="combo-wrap" id="comboWrap-firm">
         <input type="text" id="filterFirma" placeholder="Všechny stavební firmy..." autocomplete="off"
@@ -2973,7 +2973,10 @@ async function autoMatchAllReps(notify) {
 }
 
 /* ================= FILTERS & CHIPS ================= */
-let comboOptionsCache = { mfg: [], rep: [], firm: [] };
+let comboOptionsCache = { mfg: [], rep: [], firm: [], mat: [] };
+let selectedMat = '';
+const MATERIAL_OPTS = [['HA','Healing Agent'],['MR3','MR3'],['ER7','ER7']];
+function matLabel(v) { const m = MATERIAL_OPTS.find(x => x[0] === v); return m ? m[1] : (v || ''); }
 
 function populateFilterDropdowns() {
   const fill = (id, vals, label, currentVal) => {
@@ -2999,6 +3002,8 @@ function populateFilterDropdowns() {
     return { val: v, label: lbl, search: norm(`${v} ${c ? c.name : ''}`), cnt: repCounts.get(v) || 0 };
   });
   comboOptionsCache.firm = firmVals.map(v => ({ val: v, label: v, search: norm(v), cnt: firmCounts.get(v) || 0 }));
+  comboOptionsCache.mat = MATERIAL_OPTS.map(([v, l]) => ({ val: v, label: l, search: norm(`${v} ${l}`), cnt: projects.filter(p => (p.produkty || []).includes(v)).length }));
+  syncComboInputUI('mat', matLabel(selectedMat));
 
   syncComboInputUI('mfg', selectedMfg);
   syncComboInputUI('rep', selectedRep);
@@ -3008,6 +3013,7 @@ function populateFilterDropdowns() {
 }
 
 function getComboInputId(kind) {
+  if (kind === 'mat') return 'filterMat';
   return kind === 'mfg' ? 'filterMfg' : (kind === 'rep' ? 'filterProdejce' : 'filterFirma');
 }
 
@@ -3022,14 +3028,14 @@ function syncComboInputUI(kind, val) {
 }
 
 function closeAllCombos() {
-  ['mfg', 'rep', 'firm'].forEach(k => {
+  ['mfg', 'rep', 'firm', 'mat'].forEach(k => {
     const m = document.getElementById('comboMenu-' + k);
     if (m) m.classList.remove('open');
   });
 }
 
 function openCombo(kind) {
-  ['mfg', 'rep', 'firm'].forEach(k => {
+  ['mfg', 'rep', 'firm', 'mat'].forEach(k => {
     const m = document.getElementById('comboMenu-' + k);
     if (m) m.classList.toggle('open', k === kind);
   });
@@ -3041,11 +3047,12 @@ function renderComboMenu(kind) {
   const inp = document.getElementById(getComboInputId(kind));
   if (!menu || !inp) return;
   const q = norm(inp.value);
-  const currentVal = kind === 'mfg' ? selectedMfg : (kind === 'rep' ? selectedRep : selectedFirm);
-  const allLabel = kind === 'mfg' ? 'Všichni výrobci' : (kind === 'rep' ? 'Všichni obchodníci' : 'Všechny stavební firmy');
+  const currentVal = kind === 'mat' ? selectedMat : (kind === 'mfg' ? selectedMfg : (kind === 'rep' ? selectedRep : selectedFirm));
+  const allLabel = kind === 'mat' ? 'Všechny materiály' : (kind === 'mfg' ? 'Všichni výrobci' : (kind === 'rep' ? 'Všichni obchodníci' : 'Všechny stavební firmy'));
 
   const opts = comboOptionsCache[kind] || [];
-  const filtered = q ? opts.filter(o => o.search.includes(q)) : opts;
+  const qq = (kind === 'mat' && currentVal && q === norm(matLabel(currentVal))) ? '' : q;
+  const filtered = qq ? opts.filter(o => o.search.includes(qq)) : opts;
   const shown = filtered.slice(0, 80);
 
   let html = `<div class="combo-item ${!currentVal ? 'selected' : ''}" onclick="chooseComboItem('${kind}', '')">
@@ -3078,13 +3085,15 @@ function onComboInput(kind) {
 
   // If cleared, reset exact selection too
   if (!raw) {
-    if (kind === 'mfg') selectedMfg = '';
+    if (kind === 'mat') selectedMat = '';
+    else if (kind === 'mfg') selectedMfg = '';
     else if (kind === 'rep') selectedRep = '';
     else selectedFirm = '';
   } else {
     // Check for exact match
-    const exact = (comboOptionsCache[kind] || []).find(o => norm(o.val) === norm(raw));
-    if (kind === 'mfg') selectedMfg = exact ? exact.val : '';
+    const exact = (comboOptionsCache[kind] || []).find(o => norm(o.val) === norm(raw) || norm(o.label) === norm(raw));
+    if (kind === 'mat') selectedMat = exact ? exact.val : '';
+    else if (kind === 'mfg') selectedMfg = exact ? exact.val : '';
     else if (kind === 'rep') selectedRep = exact ? exact.val : '';
     else selectedFirm = exact ? exact.val : '';
   }
@@ -3106,11 +3115,12 @@ function onComboKeydown(ev, kind) {
 }
 
 function chooseComboItem(kind, val) {
-  if (kind === 'mfg') selectedMfg = val;
+  if (kind === 'mat') selectedMat = val;
+  else if (kind === 'mfg') selectedMfg = val;
   else if (kind === 'rep') selectedRep = val;
   else selectedFirm = val;
   const inp = document.getElementById(getComboInputId(kind));
-  if (inp) inp.value = val || '';
+  if (inp) inp.value = kind === 'mat' ? matLabel(val) : (val || '');
   const wrap = document.getElementById('comboWrap-' + kind);
   const clr = document.getElementById('comboClear-' + kind);
   if (wrap) wrap.classList.toggle('has-val', Boolean(val));
@@ -3348,9 +3358,9 @@ function syncAmtAndSortPills() {
 }
 
 function clearAllFilters() {
-  currentStatus = 'Vše'; onlyMyCrmOffers = false; onlyRealizatori = false; onlyTenders = false; onlySeg = ''; minAmountThreshold = 0; sleepingDaysFilter = 0; selectedMfg = ''; selectedRep = ''; selectedFirm = '';
+  currentStatus = 'Vše'; onlyMyCrmOffers = false; onlyRealizatori = false; onlyTenders = false; onlySeg = ''; minAmountThreshold = 0; sleepingDaysFilter = 0; selectedMfg = ''; selectedRep = ''; selectedFirm = ''; selectedMat = '';
   document.getElementById('searchInput').value = '';
-  ['mfg', 'rep', 'firm'].forEach(k => {
+  ['mfg', 'rep', 'firm', 'mat'].forEach(k => {
     const inp = document.getElementById(getComboInputId(k));
     if (inp) inp.value = '';
     const wrap = document.getElementById('comboWrap-' + k);
@@ -3374,6 +3384,7 @@ function getFilteredProjects() {
   const mfgQ = norm(document.getElementById('filterMfg')?.value || '');
   const repQ = norm(document.getElementById('filterProdejce')?.value || '');
   const firmQ = norm(document.getElementById('filterFirma')?.value || '');
+  const matQ = norm(document.getElementById('filterMat')?.value || '');
   const sort = document.getElementById('sortSelect').value;
 
   const mtgDateMap = sleepingDaysFilter > 0 ? buildLatestMeetingDateMap() : null;
@@ -3414,13 +3425,18 @@ function getFilteredProjects() {
       const c = getContactForRep(p.prodejce);
       if (!norm(`${p.prodejce} ${c ? c.name : ''}`).includes(repQ)) return false;
     }
+    if (selectedMat) {
+      if (!(p.produkty || []).includes(selectedMat)) return false;
+    } else if (matQ) {
+      if (!(p.produkty || []).some(k => norm(`${k} ${matLabel(k)}`).includes(matQ))) return false;
+    }
     if (selectedFirm) {
       if (p.zakaznik !== selectedFirm) return false;
     } else if (firmQ) {
       if (!norm(p.zakaznik).includes(firmQ)) return false;
     }
     if (q) {
-      const hay = norm(`${p.zakaznik} ${p.stavba} ${p.gd} ${(p.vyrobci||[]).join(' ')} ${p.nabidka} ${p.poznamka} ${p.prodejce} ${p.kod} ${p.duvod} ${p.stredisko}`);
+      const hay = norm(`${p.zakaznik} ${p.stavba} ${p.gd} ${(p.vyrobci||[]).join(' ')} ${p.nabidka} ${p.poznamka} ${p.prodejce} ${p.kod} ${p.duvod} ${p.stredisko} ${(p.produkty||[]).map(matLabel).join(' ')}`);
       if (!hay.includes(q)) return false;
     }
     return true;
