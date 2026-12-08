@@ -2550,6 +2550,9 @@ function getZadavatel(p) {
   if (p.tenderId) return 'verejny';
   const txt = `${p.zakaznik || ''} ${p.investor || ''}`;
   if (ZAD_VEREJNY_RE.test(txt)) return 'verejny';
+  // realizátor staví pro veřejného zadavatele: "… (zadavatel KSÚS Karlovarského kraje)" / "Investor: Město …"
+  const m = `${p.stavba || ''}\n${p.poznamka || ''}`.match(/(?:zadavatel|investor|objednatel)[\s:–-]+([^)\n;]+)/i);
+  if (m && (ZAD_VEREJNY_RE.test(m[1]) || /(?<!\p{L})(ksús|sús|ksus)(?!\p{L})/iu.test(m[1]))) return 'verejny';
   return p.zakaznik ? 'soukromy' : '';
 }
 function toggleZadFilter(z) { onlyZad = onlyZad === z ? '' : z; resetPageAndRender(); }
@@ -2790,11 +2793,53 @@ function zdAnalyzujRadky(rows, soubor) {
 }
 function zdOdkazy(p) {
   const L = [];
-  const add = (nazev, url) => { if (url && /^https?:\/\//.test(url) && !L.some(x => x.url === url)) L.push({ nazev: nazev || url, url }); };
-  add('🏛 Profil zadavatele / stránka zakázky', p.profilUrl);
-  (Array.isArray(p.dokumentace) ? p.dokumentace : []).forEach(d => d && add(d.nazev, d.url));
+  const add = (nazev, url, kind) => { if (url && /^https?:\/\//.test(url) && !L.some(x => x.url === url)) L.push({ nazev: nazev || url, url, kind: kind || '' }); };
+  const dom = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+  add('🏛 Profil zadavatele / stránka zakázky', p.profilUrl, 'zd');
+  (Array.isArray(p.dokumentace) ? p.dokumentace : []).forEach(d => d && add(d.ruc ? '✍️ ' + (d.nazev || dom(d.url)) : d.nazev, d.url, d.ruc ? 'ruc' : 'zd'));
+  (p._tdLinks || []).forEach(d => add(d.nazev, d.url, 'zd'));
+  // odkazy z poznámky ("Zdroj: https://…") – odkud radar projekt stáhl
+  const urls = String(p.poznamka || '').match(/https?:\/\/[^\s<>"')]+/g) || [];
+  urls.forEach(u => add('📰 Zdroj projektu – ' + dom(u), u.replace(/[.,;]+$/, ''), 'zdroj'));
+  if (p.web && !/google\.com\/search/.test(p.web)) add('🌐 Web – ' + dom(p.web), p.web, 'web');
   return L;
 }
+function zdHledani(p) {
+  const st = String(p.stavba || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  const zad = String(p.zakaznik || '').trim();
+  const q = st || zad;
+  if (!q) return [];
+  const g = x => 'https://www.google.com/search?q=' + encodeURIComponent(x);
+  return [
+    { nazev: '🔎 Google: zadávací dokumentace', url: g(`"${st || zad}" zadávací dokumentace OR "soupis prací" OR "výkaz výměr"`) },
+    { nazev: '🔎 Portály zakázek (NEN, Tender arena, E-ZAK…)', url: g(`${q} site:nen.nipez.cz OR site:tenderarena.cz OR site:ezak.cz OR site:e-zakazky.cz OR site:zakazky.cz OR site:profilzadavatele.cz`) },
+    { nazev: '🔎 Hlídač státu – veřejné zakázky', url: 'https://www.hlidacstatu.cz/verejnezakazky/hledat?Q=' + encodeURIComponent(q) },
+    { nazev: '🔎 Google: stavba + investor', url: g(`${st} ${zad}`.trim()) }
+  ];
+}
+async function zdPridatOdkaz() {
+  if (!editingProjectId) { showToast('Nejdříve ulož nový projekt.'); return; }
+  const p = projects.find(x => x.id === editingProjectId);
+  if (!p) return;
+  let url = (prompt('Vlož odkaz, kde je zadávací dokumentace (profil zadavatele, NEN, Tender arena…):', '') || '').trim();
+  if (!url) return;
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  const nazev = (prompt('Název odkazu (nepovinné):', 'Zadávací dokumentace') || '').trim();
+  if (!Array.isArray(p.dokumentace)) p.dokumentace = [];
+  if (!p.dokumentace.some(d => d.url === url)) p.dokumentace.push({ nazev: nazev || 'Zadávací dokumentace', url, ruc: 1 });
+  await persistProjects();
+  renderZdBox(p.id);
+  showToast('🔗 Odkaz uložen k projektu');
+}
+async function zdSmazatOdkaz(url) {
+  const p = projects.find(x => x.id === editingProjectId);
+  if (!p || !Array.isArray(p.dokumentace)) return;
+  if (!confirm('Odebrat tento odkaz z projektu?')) return;
+  p.dokumentace = p.dokumentace.filter(d => d.url !== url);
+  await persistProjects();
+  renderZdBox(p.id);
+}
+window.zdPridatOdkaz = zdPridatOdkaz; window.zdSmazatOdkaz = zdSmazatOdkaz;
 function renderZdBox(projId) {
   const el = document.getElementById('projZdBody');
   if (!el) return;
@@ -2805,7 +2850,16 @@ function renderZdBox(projId) {
   const nZd = attachments.filter(a => a.projectId === projId && attHasType(a, 'Zadávací dokumentace')).length;
   let h = '';
   if (p.coCenit) h += `<div style="background:#fff; border:1px solid #c7d2fe; border-radius:9px; padding:9px 11px; white-space:pre-wrap; font-size:14px; margin-bottom:8px;"><b>📡 Co cenit (z radaru):</b>\n${esc(p.coCenit)}</div>`;
-  if (odkazy.length) h += `<div style="display:flex; flex-direction:column; gap:5px; margin-bottom:8px;">${odkazy.map(d => `<button type="button" class="btn btn-sm" style="text-align:left; justify-content:flex-start;" onclick="tdSafari('${esc(d.url)}')">🔗 ${esc(d.nazev)}</button>`).join('')}</div>`;
+  const jsU = u => esc(u).replace(/'/g, "\\'");
+  const linkBtn = (d, bg) => `<div style="display:flex; gap:6px; align-items:stretch;"><button type="button" class="btn btn-sm" style="flex:1; text-align:left; justify-content:flex-start; min-height:40px; font-size:14px; ${bg || ''}" onclick="tdSafari('${jsU(d.url)}')">🔗 ${esc(d.nazev)}</button>${d.kind === 'ruc' ? `<button type="button" class="btn btn-sm" title="Odebrat odkaz" onclick="zdSmazatOdkaz('${jsU(d.url)}')">✕</button>` : ''}</div>`;
+  const zdL = odkazy.filter(d => d.kind === 'zd' || d.kind === 'ruc'), srcL = odkazy.filter(d => d.kind === 'zdroj' || d.kind === 'web');
+  h += `<div style="font-weight:700; margin:2px 0 5px; color:#3730a3;">📑 Odkazy na dokumentaci</div>`;
+  h += zdL.length ? `<div style="display:flex; flex-direction:column; gap:5px; margin-bottom:6px;">${zdL.map(d => linkBtn(d, 'background:#eef2ff; border-color:#a5b4fc; font-weight:700;')).join('')}</div>` : `<div class="meta-line" style="margin-bottom:6px;">Zatím žádný přímý odkaz na dokumentaci.</div>`;
+  h += `<button type="button" class="btn btn-sm btn-primary" style="margin-bottom:8px;" onclick="zdPridatOdkaz()">+ Vložit odkaz na dokumentaci</button>`;
+  if (p.tenderId) h += ` <button type="button" class="btn btn-sm" style="margin-bottom:8px; background:#fef3c7; border-color:#fcd34d; color:#92400e;" onclick="switchTab('tendry'); tdOpen('${jsU(p.tenderId)}')">🏛 Otevřít tendr v CRM</button>`;
+  if (srcL.length) h += `<div style="font-weight:700; margin:4px 0 5px; color:#3730a3;">📰 Odkud projekt pochází</div><div style="display:flex; flex-direction:column; gap:5px; margin-bottom:8px;">${srcL.map(d => linkBtn(d)).join('')}</div>`;
+  const hl = zdHledani(p);
+  if (hl.length) h += `<div style="font-weight:700; margin:4px 0 5px; color:#3730a3;">🔎 Dohledat dokumentaci (otevře hledání v Safari)</div><div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">${hl.map(d => `<button type="button" class="btn btn-sm" style="min-height:38px;" onclick="tdSafari('${jsU(d.url)}')">${esc(d.nazev)}</button>`).join('')}</div>`;
   if (pol.length) {
     const sum = {};
     pol.forEach(x => { if (x.mnozstvi != null && x.mj) { const k = x.prod + ' · ' + x.mj; sum[k] = (sum[k] || 0) + x.mnozstvi; } });
@@ -2817,9 +2871,21 @@ function renderZdBox(projId) {
     </table></div>
     <button type="button" class="btn btn-sm" style="margin-top:6px;" onclick="zdVymazat()">🗑 Vymazat výtah</button>`;
   }
-  if (!h) h = `<div class="meta-line">Zatím žádná dokumentace. Radar ji doplní u vypsaných zakázek, nebo ji nahraj sám tlačítkem 📥.</div>`;
+  if (!pol.length && !p.coCenit) h += `<div class="meta-line">Soubory: radar je doplní u vypsaných zakázek, nebo je nahraj sám tlačítkem 📥.</div>`;
   if (nZd) h += `<div class="meta-line" style="margin-top:6px;">📎 Soubory zadávací dokumentace: ${nZd} (najdeš je dole v Nabídky & Přílohy)</div>`;
   el.innerHTML = h;
+  if (p.tenderId && !p._tdLinksLoaded && window.tdGetLoaded) {
+    Object.defineProperty(p, '_tdLinksLoaded', { value: true, enumerable: false, configurable: true, writable: true });
+    window.tdGetLoaded(p.tenderId).then(t => {
+      if (!t) return;
+      const Ls = [];
+      if (t.url) Ls.push({ nazev: '🏛 Stránka zakázky', url: t.url });
+      if (t.profilUrl) Ls.push({ nazev: '🏛 Profil zadavatele', url: t.profilUrl });
+      (t.docLinks || []).forEach(d => d && d.h && Ls.push({ nazev: '📄 ' + (d.t || 'Dokument'), url: d.h }));
+      Object.defineProperty(p, '_tdLinks', { value: Ls, enumerable: false, configurable: true, writable: true });
+      if (editingProjectId === p.id) renderZdBox(p.id);
+    }).catch(() => {});
+  }
 }
 window.renderZdBox = renderZdBox;
 async function zdNahrat(ev) {
@@ -12474,6 +12540,7 @@ window.radarFile=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;const 
 window.tdFile=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;const tx=await f.text();inp.value='';importRaw(tx);};
 window.tdPaste=async()=>{let raw='';try{raw=await navigator.clipboard.readText();}catch(e){}
  if(!raw)raw=prompt('Vlož sem obsah schránky (podrž prst → Vložit):','')||'';if(raw)importRaw(raw);};
+window.tdGetLoaded=async id=>{try{await load();}catch(e){}return T.find(x=>x.id===id)||null;};
 window.tdSafari=u=>{if(!u)return;const ios=/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document;if(ios&&/^https?:\/\//.test(u)){location.href='x-safari-'+u;}else window.open(u,'_blank');};
 function goTab(){if(typeof switchTab==='function')switchTab('tendry');}
 
