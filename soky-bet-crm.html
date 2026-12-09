@@ -11294,7 +11294,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   .qtot{text-align:right;font-size:15px;line-height:1.7}.qtot b{font-size:19px}
   @media(max-width:800px){#q-ov .qbody{flex-direction:column}#q-side{width:auto;max-height:28%;border-right:0;border-bottom:1px solid #e2e8f0}}`;document.head.appendChild(s);}
   ov=document.createElement('div');ov.id='q-ov';
-  ov.innerHTML='<div class="qtop"><h2>💼 Nabídky Soky-bet s.r.o.</h2><button class="btn" onclick="closeQuotes()">← Zpět do CRM</button></div><div class="qbody"><div id="q-side"></div><div id="q-main"></div></div>';
+  ov.innerHTML='<div class="qtop"><h2>💼 Nabídky Soky-bet s.r.o.</h2><button class="btn" onclick="openKonkurence()">⚖️ Srovnat s konkurencí</button><button class="btn" onclick="closeQuotes()">← Zpět do CRM</button></div><div class="qbody"><div id="q-side"></div><div id="q-main"></div></div>';
   document.body.appendChild(ov);
  }
  function drawSide(){
@@ -12211,6 +12211,96 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  setTimeout(()=>{load().then(()=>{const bd=document.getElementById('badge-orders');if(bd)bd.textContent=ords().filter(o=>!['Dokončeno','Zrušená','Přijato na sklad'].includes(o.status)).length;});},1500);
  window.openQuotes=async()=>{resetCur();await load();build();ov.style.display='flex';if(!cur&&Q.quotes.length)cur=Q.quotes[Q.quotes.length-1].id;draw();};
  window.closeQuotes=()=>{if(ov)ov.style.display='none';};
+ /* ================= ⚖️ SROVNÁNÍ S KONKURENCÍ ================= */
+ const KK_KAT={
+  HA:{t:'Přísada do betonu (nový beton)',u:'m³',uL:'Kč / m³ betonu',su:[['pc','% hm. cementu'],['kgm3','kg/m³']]},
+  ER7:{t:'Ošetření ploch a trhlin (stávající beton)',u:'m²',uL:'Kč / m²',su:[['lm2','l/m²'],['kgm2','kg/m²']]},
+  MR3:{t:'Sanační malta',u:'m²·mm',uL:'Kč / m² při 1 mm',su:[['kgm2mm','kg/m²/mm']]}
+ };
+ /* Výchozí data z průzkumu 9. 12. 2026 – ceny bez DPH v Kč; přepočet 1 € = 25 Kč; zahraniční ceny orientační */
+ const KK_SEED=[
+  {id:'kk-xyadm',kat:'HA',nazev:'Xypex Admix C-1000',vyrobce:'Xypex',typ:'krystalická přísada',bal:'vědro 20 kg',mn:'20',j:'kg',cena:'',sp:'2',su:'pc',trh:'neuvedeno',norma:'—',pozn:'Dávka 2–3 % hm. cementu (varianta NF 1–1,5 %). Cena v ČR není veřejná – poptat u distributora.',zdroj:'bimobject.com – technická specifikace Xypex; cdn.xypex.com TL Admix C-1000 NF'},
+  {id:'kk-penadm',kat:'HA',nazev:'Penetron Admix',vyrobce:'Penetron',typ:'krystalická přísada',bal:'pytel 18 kg',mn:'18',j:'kg',cena:'',sp:'1',su:'pc',trh:'0,5 (dle prodejce)',norma:'EN 934 (dle prodejce)',pozn:'Dávka 0,8–1 % hm. cementu (cca 3 kg/m³ při 300 kg cementu). Cena v ČR není veřejná; ukrajinský e-shop: 3,75 kg za 1 182 UAH.',zdroj:'penetron-egy.com; build.rozetka.com.ua'},
+  {id:'kk-xyconc',kat:'ER7',nazev:'Xypex Concentrate (2 vrstvy)',vyrobce:'Xypex',typ:'krystalický cementový nátěr',bal:'25 kg',mn:'25',j:'kg',cena:'4029',sp:'1.45',su:'kgm2',trh:'neuvedeno',norma:'—',pozn:'0,65–0,8 kg/m² na vrstvu, počítáno 2 vrstvy. Cena: od 195 € s DPH (Litva, kainos.lt) → orientačně 4 029 Kč bez DPH. Svislé i vodorovné plochy.',zdroj:'xypex.com; kainos.lt'},
+  {id:'kk-sg705',kat:'ER7',nazev:'Sikagard-705 L',vyrobce:'Sika',typ:'silanová hydrofobní impregnace',bal:'18 kg',mn:'18',j:'kg',cena:'33697.8',sp:'0.375',su:'kgm2',trh:'neuzavírá (jen odpuzuje vodu)',norma:'EN 1504-2',pozn:'Spotřeba 300–450 g/m². Cena dle katalogu Sika/PCI CZ 06/2026 (bez DPH) – působí vysoko, ověřit v ceníku sika.cz.',zdroj:'Katalog Sika PCI CZ 06/2026; produktový list Sika CZ'},
+  {id:'kk-krystal',kat:'ER7',nazev:'Debbex Krystalizol',vyrobce:'Den Braven',typ:'krystalická cementová hydroizolace',bal:'5 kg',mn:'5',j:'kg',cena:'1138',sp:'',su:'kgm2',trh:'neuvedeno',norma:'—',pozn:'Hornbach 1 377 Kč s DPH → 1 138 Kč bez DPH. Spotřebu doplň z technického listu.',zdroj:'hornbach.cz'},
+  {id:'kk-mg430',kat:'MR3',nazev:'Mapei Mapegrout 430',vyrobce:'Mapei',typ:'R3, vlákna, tixotropní',bal:'pytel 25 kg',mn:'25',j:'kg',cena:'251',sp:'1.7',su:'kgm2mm',trh:'—',norma:'EN 1504-3 R3',pozn:'17 kg/m² na 1 cm, vrstva 5–35 mm. Cena: verze 430 Zero 11,95 € s DPH (Kypr, maloobchod) → orientačně 251 Kč bez DPH; cena v ČR bude vyšší – ověřit.',zdroj:'mapei.com; homemarket.com.cy'},
+  {id:'kk-mt412',kat:'MR3',nazev:'Sika MonoTop-412 N',vyrobce:'Sika',typ:'R4, vlákna, síranovzdorná',bal:'pytel 25 kg',mn:'25',j:'kg',cena:'',sp:'1.9',su:'kgm2mm',trh:'—',norma:'EN 1504-3 R4',pozn:'~19 kg/m² na 1 cm, vrstva 6–50 mm. Cena v ČR veřejně nenalezena – poptat.',zdroj:'produktový list Sika'},
+  {id:'kk-hasoft',kat:'MR3',nazev:'HASOFT Spravbeton',vyrobce:'Hasoft',typ:'opravná malta',bal:'pytel 25 kg',mn:'25',j:'kg',cena:'619',sp:'',su:'kgm2mm',trh:'—',norma:'neověřeno',pozn:'Hornbach 749 Kč s DPH → 619 Kč bez DPH. Třídu a spotřebu doplň z TL.',zdroj:'hornbach.cz'},
+  {id:'kk-pcirep',kat:'MR3',nazev:'PCI Repament Fein',vyrobce:'PCI (Sika)',typ:'opravná malta',bal:'pytel 25 kg',mn:'25',j:'kg',cena:'515',sp:'',su:'kgm2mm',trh:'—',norma:'neověřeno',pozn:'Kaufland.cz (bauschnell) 622,80 Kč → 515 Kč bez DPH. Třídu a spotřebu doplň z TL.',zdroj:'kaufland.cz'}
+ ];
+ let kkov=null,kkEd='';
+ function kkData(){Q.settings=Q.settings||{};if(!Array.isArray(Q.settings.konk))Q.settings.konk=JSON.parse(JSON.stringify(KK_SEED));return Q.settings.konk;}
+ function kkScen(){Q.settings=Q.settings||{};Q.settings.kkScen=Object.assign({m3:'100',cem:'350',m2:'500',ob:'1',m2s:'100',mm:'20',mrsp:'1.5'},Q.settings.kkScen||{});return Q.settings.kkScen;}
+ function kkOurs(){const C=cat(),sc=kkScen();return [
+  {id:'our-HA',my:1,kat:'HA',nazev:'Healing Agent (HA)',vyrobce:'Soky-bet',typ:'bakteriální samohojení',bal:'pytel 25 kg',mn:'25',j:'kg',cena:String(n(C.HA.price)*25),nakup:String(n(C.HA.cost)*25),sp:String((Q.settings&&Q.settings.dose)||6),su:'kgm3',trh:'1',norma:'—',pozn:'Ceny z Katalogu produktů (Kč/kg × 25).'},
+  {id:'our-ER7',my:1,kat:'ER7',nazev:'ER7 (sada 75 l)',vyrobce:'Soky-bet',typ:'bakteriální roztok, jen vodorovné plochy',bal:'sada 75 l',mn:'75',j:'l',cena:String(n(C.ER7.price)),nakup:String(n(C.ER7.cost)),sp:'0.6',su:'lm2',trh:'0,3 (1×) · 0,45 (2×) · 0,6 (3×)',norma:'EN 1504-2 třída II (průnik)',pozn:'0,45–0,75 l/m² na ošetření, počítáno 0,6 × počet ošetření.'},
+  {id:'our-MR3',my:1,kat:'MR3',nazev:'MR3 (pytel 15 kg)',vyrobce:'Soky-bet',typ:'R3, PVA vlákna, samohojení',bal:'pytel 15 kg',mn:'15',j:'kg',cena:String(n(C.MR3.price)),nakup:String(n(C.MR3.cost)),sp:String(sc.mrsp),su:'kgm2mm',trh:'mikrotrhliny v maltě',norma:'EN 1504-3 R3, CE',pozn:'Spotřeba není v TL – odhad, konkurence R3/R4 má 1,7–1,9 kg/m²/mm.'}
+ ];}
+ function kkDose(r,sc){const sp=n(r.sp);if(!sp)return 0;if(r.kat==='HA')return r.su==='pc'?n(sc.cem)*sp/100:sp;if(r.kat==='ER7')return sp*(r.my?Math.max(1,Math.round(n(sc.ob)||1)):1);return sp;}
+ function kkQty(kat,sc){return kat==='HA'?n(sc.m3):kat==='ER7'?n(sc.m2):n(sc.m2s)*n(sc.mm);}
+ function kkCalc(kat){const sc=kkScen(),rows=kkOurs().filter(r=>r.kat===kat).concat(kkData().filter(r=>r.kat===kat));
+  rows.forEach(r=>{r._pu=n(r.mn)?n(r.cena)/n(r.mn):0;r._dose=kkDose(r,sc);r._unit=(r._pu&&r._dose)?r._pu*r._dose:null;r._tot=r._unit!=null?r._unit*kkQty(kat,sc):null;});
+  const our=rows.find(r=>r.my);const priced=rows.filter(r=>r._unit!=null).sort((a,b)=>a._unit-b._unit);const rest=rows.filter(r=>r._unit==null);
+  return {rows:priced.concat(rest),priced,our,sc};}
+ const kkF=(x,d)=>x==null||!isFinite(x)?'—':(Math.round(x*Math.pow(10,d||0))/Math.pow(10,d||0)).toLocaleString('cs-CZ',{maximumFractionDigits:d||0});
+ function kkSummary(kat,R){const our=R.our;if(!our||our._unit==null)return `<div class="kk-sum warn">Doplň naši prodejní cenu v Katalogu produktů (nabídky → 📚 Katalog produktů).</div>`;
+  const comp=R.priced.filter(r=>!r.my);const rank=R.priced.indexOf(our)+1;const kl=KK_KAT[kat].uL;
+  let h=`<b>Pořadí podle nákladu: ${rank}. z ${R.priced.length}</b> (konkurenti s cenou: ${comp.length}). Náš náklad: <b>${kkF(our._unit,1)} ${kl}</b>`;
+  if(comp.length){const best=comp[0],d=(our._unit-best._unit)/best._unit*100;
+   h+=` · nejlevnější konkurent ${E(best.nazev)}: ${kkF(best._unit,1)} ${kl} → jsme <b style="color:${d<=0?'#15803d':'#b91c1c'}">${d<=0?'levnější o '+kkF(-d,0)+' %':'dražší o '+kkF(d,0)+' %'}</b>.`;
+   if(d>0){const maxP=best._unit/our._dose*n(our.mn),buy=n(our.nakup),mg=maxP?(maxP-buy)/maxP*100:0;h+=`<br>Abychom byli nejlevnější: prodejní cena max. <b>${kkF(maxP,0)} Kč / ${E(our.bal)}</b>${buy?` (marže by byla ${kkF(mg,0)} %)`:''}.`;}
+   else{const buy=n(our.nakup),p=n(our.cena);if(buy&&p)h+=`<br>Naše marže při současné ceně: <b>${kkF((p-buy)/p*100,0)} %</b>; prostor zdražit až na ${kkF(best._unit/our._dose*n(our.mn),0)} Kč / ${E(our.bal)} a pořád být nejlevnější.`;}}
+  const unp=R.rows.filter(r=>!r.my&&r._unit==null).length;if(unp)h+=`<br><span style="color:#64748b">${unp} konkurent(ů) bez ceny nebo spotřeby – u nich je ve sloupci „Cena pro shodu“ uvedeno, kolik by museli stát, aby vyšli stejně jako my.</span>`;
+  return `<div class="kk-sum">${h}</div>`;}
+ function kkTable(kat){const R=kkCalc(kat),K=KK_KAT[kat],sc=R.sc,our=R.our;
+  const suLab=v=>(K.su.find(x=>x[0]===v)||K.su[0])[1];
+  const inp=(id,k,v,w)=>`<input value="${E(v||'')}" inputmode="decimal" style="width:${w||80}px" onchange="kkSet('${id}','${k}',this.value)">`;
+  const rowsH=R.rows.map((r,i)=>{const rank=r._unit!=null?R.priced.indexOf(r)+1:'';
+   const diff=(our&&our._unit!=null&&r._unit!=null&&!r.my)?(r._unit-our._unit)/our._unit*100:null;
+   const be=(!r.my&&our&&our._unit!=null&&r._dose)?our._unit/r._dose*n(r.mn):null;
+   const ed=kkEd===r.id&&!r.my;
+   return `<tr class="${r.my?'kk-my':''}"><td>${rank}</td>
+    <td><b>${E(r.nazev)}</b><div class="kk-s">${E(r.vyrobce)} · ${E(r.typ)}</div></td>
+    <td>${E(r.bal)}</td>
+    <td class="r">${r.my?kkF(n(r.cena),0):inp(r.id,'cena',r.cena,90)}</td>
+    <td class="r">${r._pu?kkF(r._pu,1):'—'}</td>
+    <td class="r">${r.my?(kat==='MR3'?inp('scen','mrsp',sc.mrsp,60):kkF(n(r.sp),2)):inp(r.id,'sp',r.sp,60)} <span class="kk-s">${suLab(r.su)}${r.my&&kat==='ER7'?' × '+Math.max(1,Math.round(n(sc.ob)||1))+' ošetř.':''}</span></td>
+    <td class="r"><b>${r._unit!=null?kkF(r._unit,1):'—'}</b></td>
+    <td class="r">${r._tot!=null?kkF(r._tot,0)+' Kč':'—'}</td>
+    <td class="r">${r.my?'<b>my</b>':diff==null?'—':`<span style="color:${diff>=0?'#15803d':'#b91c1c'}">${diff>=0?'dražší o ':'levnější o '}${kkF(Math.abs(diff),0)} %</span>`}</td>
+    <td class="r">${be!=null?kkF(be,0)+' Kč':'—'}</td>
+    <td>${E(r.trh)}</td><td>${E(r.norma)}</td>
+    <td class="kk-s">${E(r.pozn||'')}${r.zdroj?`<br><i>Zdroj: ${E(r.zdroj)}</i>`:''}</td>
+    <td style="white-space:nowrap">${r.my?'':`<button class="btn btn-sm" onclick="kkEdit('${r.id}')">✏️</button> <button class="btn btn-sm" onclick="kkDel('${r.id}')">🗑</button>`}</td></tr>
+    ${ed?`<tr><td></td><td colspan="13"><div class="kk-ed">${[['nazev','Název'],['vyrobce','Výrobce'],['typ','Typ / třída'],['bal','Balení (popis)'],['mn','Množství v balení'],['j','Jednotka (kg / l)'],['cena','Cena za balení Kč bez DPH'],['sp','Spotřeba / dávka'],['trh','Max. trhlina mm'],['norma','Normy / CE'],['pozn','Poznámka'],['zdroj','Zdroj']].map(([k,l])=>`<label>${l}<input value="${E(r[k]||'')}" onchange="kkSet('${r.id}','${k}',this.value)"></label>`).join('')}<label>Jednotka spotřeby<select onchange="kkSet('${r.id}','su',this.value)">${K.su.map(o=>`<option value="${o[0]}"${r.su===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label></div></td></tr>`:''}`;}).join('');
+  const scH=kat==='HA'?`Objem betonu ${inp('scen','m3',sc.m3,70)} m³ · cement ${inp('scen','cem',sc.cem,60)} kg/m³ (pro dávky v % cementu)`:
+   kat==='ER7'?`Plocha ${inp('scen','m2',sc.m2,70)} m² · počet ošetření ER7 ${inp('scen','ob',sc.ob,40)} <span class="kk-s">(1× do 0,3 mm, 2× do 0,45 mm, 3× do 0,6 mm)</span>`:
+   `Plocha ${inp('scen','m2s',sc.m2s,70)} m² × tloušťka ${inp('scen','mm',sc.mm,50)} mm`;
+  return `<div class="qbox"><h3 style="margin-top:0">${E(K.t)} <span class="kk-s">– srovnání v ${E(K.uL)}</span></h3>
+   <div class="kk-scen">Modelová zakázka: ${scH}</div>${kkSummary(kat,R)}
+   <div style="overflow-x:auto"><table class="kk-t"><thead><tr><th>#</th><th>Produkt</th><th>Balení</th><th class="r">Cena bal.<br>Kč bez DPH</th><th class="r">Kč / kg (l)</th><th class="r">Spotřeba / dávka</th><th class="r">${E(K.uL)}</th><th class="r">Zakázka celkem</th><th class="r">Proti nám</th><th class="r">Cena pro shodu<br>(za balení)</th><th>Max. trhlina mm</th><th>Normy</th><th>Poznámka / zdroj</th><th></th></tr></thead><tbody>${rowsH}</tbody></table></div>
+   <button class="btn btn-sm" style="margin-top:8px" onclick="kkAdd('${kat}')">+ Přidat konkurenta</button></div>`;}
+ function kkDraw(){if(!kkov)return;const m=kkov.querySelector('#kk-main');
+  m.innerHTML=`<div class="kk-sum" style="background:#eff6ff;border-color:#bfdbfe">Srovnání podle <b>nákladu na stejný výsledek</b> (m³ betonu, m² plochy, m² × mm malty), ne podle ceny za kg. Naše ceny se berou z Katalogu produktů v Nabídkách. Ceny konkurence jsou bez DPH; zahraniční ceny jsou orientační (1 € = 25 Kč). Pole ceny a spotřeby můžeš přímo přepsat – vše se hned přepočítá a uloží jen v tomto iPadu.</div>`+['HA','ER7','MR3'].map(kkTable).join('')+
+   `<div class="kk-s" style="margin:6px 0 30px">Srovnává cenu materiálu, ne účinnost: krystalické přísady a nátěry hojí podle výrobců trhliny zhruba do 0,4–0,5 mm, silanová impregnace trhliny neuzavírá. <button class="btn btn-sm" onclick="kkReset()">↺ Obnovit data z průzkumu 9. 12. 2026</button></div>`;}
+ window.kkSet=async(id,k,v)=>{if(id==='scen'){kkScen()[k]=v;}else{const r=kkData().find(x=>x.id===id);if(!r)return;r[k]=v;}await save();kkDraw();};
+ window.kkEdit=id=>{kkEd=kkEd===id?'':id;kkDraw();};
+ window.kkDel=async id=>{if(!confirm('Smazat tohoto konkurenta ze srovnání?'))return;Q.settings.konk=kkData().filter(x=>x.id!==id);await save();kkDraw();};
+ window.kkAdd=async kat=>{const r={id:uid('KK'),kat,nazev:'Nový konkurent',vyrobce:'',typ:'',bal:'',mn:'25',j:kat==='ER7'?'l':'kg',cena:'',sp:'',su:KK_KAT[kat].su[0][0],trh:'',norma:'',pozn:'',zdroj:''};kkData().push(r);kkEd=r.id;await save();kkDraw();};
+ window.kkReset=async()=>{if(!confirm('Vrátit data konkurence na stav z průzkumu 9. 12. 2026? Tvoje úpravy konkurentů se přepíšou.'))return;Q.settings.konk=JSON.parse(JSON.stringify(KK_SEED));await save();kkDraw();};
+ window.openKonkurence=async()=>{await load();if(!kkov){
+   if(!document.getElementById('kk-css')){const st=document.createElement('style');st.id='kk-css';st.textContent=`#kk-ov{position:fixed;inset:0;z-index:9100;background:#f8fafc;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
+    #kk-ov .qtop{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#1e3a8a;color:#fff}#kk-ov .qtop h2{margin:0;font-size:20px;flex:1}
+    #kk-main{flex:1;overflow:auto;padding:16px}#kk-ov .qbox{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:14px}
+    .kk-t{border-collapse:collapse;width:100%;min-width:1250px;font-size:13px}.kk-t th{background:#f1f5f9;color:#475569;font-size:11px;text-transform:uppercase;text-align:left;padding:6px;vertical-align:bottom}
+    .kk-t td{border-bottom:1px solid #e2e8f0;padding:6px;vertical-align:top}.kk-t .r{text-align:right}.kk-t input,.kk-t select{min-height:34px;font-size:14px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box}
+    .kk-my td{background:#ecfdf5}.kk-s{font-size:11.5px;color:#64748b}.kk-sum{background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:10px;margin:8px 0;font-size:14px;line-height:1.55}.kk-sum.warn{background:#fef2f2;border-color:#fecaca}
+    .kk-scen{font-size:14px;margin-bottom:4px}.kk-scen input{min-height:34px;font-size:14px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px}
+    .kk-ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;background:#f8fafc;padding:8px;border-radius:8px}.kk-ed label{font-size:11px;font-weight:700;color:#64748b;display:flex;flex-direction:column;gap:2px}.kk-ed input,.kk-ed select{width:100%}`;document.head.appendChild(st);}
+   kkov=document.createElement('div');kkov.id='kk-ov';kkov.innerHTML='<div class="qtop"><h2>⚖️ Srovnání s konkurencí</h2><button class="btn" onclick="closeKonkurence()">← Zpět</button></div><div id="kk-main"></div>';document.body.appendChild(kkov);}
+  kkov.style.display='flex';kkDraw();};
+ window.closeKonkurence=()=>{if(kkov)kkov.style.display='none';};
  function addBtn(){
   const tr=document.getElementById('trBtnHeader')||document.querySelector('header button[onclick*="openMailList"]');
   if(tr&&!document.getElementById('qBtnHeader')){const b=document.createElement('button');b.id='qBtnHeader';b.className='btn btn-teal';b.textContent='💼 Nabídky';b.onclick=()=>openQuotes();tr.insertAdjacentElement('afterend',b);}
@@ -12218,6 +12308,8 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   if(qb&&!document.getElementById('oBtnHeader')){const b=document.createElement('button');b.id='oBtnHeader';b.className='btn btn-teal';b.textContent='📦 Objednávky';b.onclick=()=>{closeQuotes();if(typeof switchTab==='function')switchTab('orders');window.scrollTo(0,0);};qb.insertAdjacentElement('afterend',b);}
   const ob=document.getElementById('oBtnHeader');
   if(ob&&!document.getElementById('pcBtnHeader')){const b=document.createElement('button');b.id='pcBtnHeader';b.className='btn btn-teal';b.textContent='📚 Ceník';b.onclick=()=>openPriceList();ob.insertAdjacentElement('afterend',b);}
+  const pcb=document.getElementById('pcBtnHeader');
+  if(pcb&&!document.getElementById('kkBtnHeader')){const b=document.createElement('button');b.id='kkBtnHeader';b.className='btn btn-teal';b.textContent='⚖️ Srovnat s konkurencí';b.onclick=()=>openKonkurence();pcb.insertAdjacentElement('afterend',b);}
  }
  addBtn();new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true});
 })();
