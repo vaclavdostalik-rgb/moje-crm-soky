@@ -11256,7 +11256,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  function cat(){const c=(Q.settings&&Q.settings.catalog)||{},o={};Object.keys(CAT0).forEach(k=>{o[k]=Object.assign({},CAT0[k],c[k]||{});});return o;}
  window.qCat=(t,f,v)=>{const prev=String((cat()[t]||{})[f]??'');Q.settings=Q.settings||{};Q.settings.catalog=Q.settings.catalog||{};Q.settings.catalog[t]=Object.assign({},Q.settings.catalog[t]||{},{[f]:v});
   if(f==='price'||f==='cost'){
-   const same=x=>{const sx=String(x??'').trim();return sx===''||sx===prev;};
+   const same=x=>{const sx=String(x??'').trim();return !n(sx)||sx===prev;};
    try{prods().filter(p=>p.type===t&&String(p.code||'').toUpperCase()===t+'-01').forEach(p=>{if(same(p[f]))p[f]=v;});}catch(e){}
    const q=Q.quotes.find(x=>x.id===cur);if(q){let ch=false;(q.lines||[]).forEach(l=>{if(l.type===t&&same(l[f])){l[f]=v;ch=true;}});if(ch){try{drawLines();}catch(e){}}}
    const st=window._qcS&&window._qcS[t];if(st){const k=f==='price'?'pr':'co';if(same(st[k])){st[k]=v;const el=document.getElementById('qc-'+k);if(el&&document.getElementById('qc-p')&&document.getElementById('qc-p').value===t){el.value=v;try{qcRes();}catch(e){}}}}
@@ -11340,7 +11340,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  }
  function drawLines(focusLast){
   const q=Q.quotes.find(x=>x.id===cur);const tb=document.getElementById('q-lines');if(!q||!tb)return;
-  {const C=cat();let ch=false;(q.lines||[]).forEach(l=>{const c=C[l.type];if(!c)return;if(String(l.price??'').trim()===''&&c.price){l.price=c.price;ch=true;}if(String(l.cost??'').trim()===''&&c.cost){l.cost=c.cost;ch=true;}});if(ch)save();}
+  {const C=cat();let ch=false;(q.lines||[]).forEach(l=>{const c=C[l.type];if(!c)return;if(!n(l.price)&&n(c.price)){l.price=c.price;ch=true;}if(!n(l.cost)&&n(c.cost)){l.cost=c.cost;ch=true;}});if(ch)save();}
   const fld=(lab,inner)=>`<div><label style="font-size:10.5px;font-weight:700;color:#64748b;display:block;margin-bottom:2px">${lab}</label>${inner}</div>`;
   tb.innerHTML=prodList()+q.lines.map((l,i)=>`<div class="qline" style="border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-bottom:10px;background:#f8fafc">
    <div style="display:grid;grid-template-columns:minmax(120px,190px) 1fr auto;gap:8px;align-items:end;margin-bottom:8px">
@@ -11372,7 +11372,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  /* ===== Kalkulátor materiálu – spotřeby z technických listů výrobce (HA 20190117/20200116, ER7 20221129, MR3 20200409/20200313) ===== */
  const QC_DEF={
   HA:{m:'prev',a:'',b:'6',cem:'',clk:'95',pct:'2',r:'0',bag:'1',pr:'',co:''},
-  ER7:{m:'crack',a:'',b:'0.3',w:'0.3',t:'1',r:'10',pr:'',co:''},
+  ER7:{m:'crack',a:'',b:'0.3',w:'0.3',t:'1',r:'10',pk:'auto',pr:'',co:'',ps:'',cs:''},
   MR3:{a:'',c:'',b:'1.5',r:'10',pr:'',co:''}
  };
  const QC_INFO={
@@ -11380,7 +11380,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   ER7:'<b>Technický list ER7:</b> sada 75 l = 100–167 m² plochy nebo 250–300 bm trhlin na 1 ošetření · jen vodorovné plochy, statické trhliny, bez aktivního průsaku · 1 ošetření do 0,3 mm, 2× do 0,45 mm, 3× do 0,6 mm, interval 6 týdnů · trhliny 0,25–0,3 l/bm, plocha 0,45–0,75 l/m² · poměr A:B = 2:1 · sada velká 75 l (13,9 kg prášků), malá 7,5 l (1,4 kg) · aplikace 10–40 °C · zpracovatelnost 3 h · trvanlivost 18 měsíců · reakce cca 6 týdnů/ošetření při 20 °C, udržovat vlhko.',
   MR3:'<b>Technický list MR3:</b> EN 1504-3 třída R3, CE, PVA vlákna · max. 40 mm v jedné vrstvě (ručně cca do 30 mm) · voda 3,8–4,2 l na pytel 15 kg, míchat vždy celý pytel · zpracovatelnost min. 30 min při 20 °C · ošetřování 24–48 h · <b>spotřeba na m²/mm v TL není</b> – 1,5 kg/m²/mm je odhad Soky-bet z objemové hmotnosti (1 867 kg/m³), ověřit u výrobce nebo zkušebním polem.'
  };
- function qcState(v){window._qcS=window._qcS||{};if(!window._qcS[v]){const st=Object.assign({},QC_DEF[v]);if(v==='HA'&&Q.settings&&Q.settings.dose)st.b=String(Q.settings.dose);window._qcS[v]=st;}const st=window._qcS[v],c=cat()[v]||{};if(String(st.pr??'').trim()===''&&c.price)st.pr=c.price;if(String(st.co??'').trim()===''&&c.cost)st.co=c.cost;return st;}
+ function qcState(v){window._qcS=window._qcS||{};if(!window._qcS[v]){const st=Object.assign({},QC_DEF[v]);if(v==='HA'&&Q.settings&&Q.settings.dose)st.b=String(Q.settings.dose);window._qcS[v]=st;}const st=window._qcS[v],c=cat()[v]||{};if(!n(st.pr)&&n(c.price))st.pr=c.price;if(!n(st.co)&&n(c.cost))st.co=c.cost;return st;}
  const qcFld=(lab,k,st,ph)=>`<div><label>${lab}</label><input id="qc-${k}" inputmode="decimal" value="${E(st[k]||'')}" placeholder="${ph||''}" oninput="qcSet('${k}',this.value)"></div>`;
  const qcSel=(lab,k,st,opts)=>`<div><label>${lab}</label><select onchange="qcSet('${k}',this.value)">${opts.map(o=>`<option value="${o[0]}"${st[k]===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div>`;
  const qcNum=x=>(Math.round(x*100)/100).toLocaleString('cs-CZ',{maximumFractionDigits:2});
@@ -11406,7 +11406,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    h+=qcFld(st.m==='crack'?'SPOTŘEBA l/bm (0,25–0,3)':'SPOTŘEBA l/m² (0,45–0,75)','b',st);
    h+=qcFld('MAX. ŠÍŘKA TRHLIN mm','w',st);h+=qcFld('POČET OŠETŘENÍ','t',st);
    h+=qcFld('REZERVA %','r',st);
-   h+=qcFld('PRODEJNÍ CENA Kč/sada 75 l','pr',st);h+=qcFld('NÁKUPNÍ CENA Kč/sada 75 l (interní)','co',st);
+   h+=qcSel('BALENÍ','pk',st,[['auto','Automaticky (velké + malé)'],['big','Jen velké sady 75 l'],['small','Jen malé sady 7,5 l']]);h+=qcFld('PRODEJNÍ CENA Kč/sada 75 l','pr',st);h+=qcFld('NÁKUPNÍ CENA Kč/sada 75 l (interní)','co',st);h+=qcFld('PRODEJ Kč/malá sada 7,5 l','ps',st,'prázdné = 1/10 velké');h+=qcFld('NÁKUP Kč/malá sada (interní)','cs',st,'prázdné = 1/10 velké');
   }
   if(v==='MR3'){
    h+=qcFld('PLOCHA m²','a',st);h+=qcFld('TLOUŠŤKA mm','c',st);
@@ -11433,14 +11433,16 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    if(w>0&&t<(w<=0.3?1:w<=0.45?2:3))warn.push('na tuto šířku trhlin TL vyžaduje víc ošetření');
    if(st.m==='crack'&&(b<0.25||b>0.3))warn.push('spotřeba mimo 0,25–0,3 l/bm');
    if(st.m==='area'&&(b<0.45||b>0.75))warn.push('spotřeba mimo 0,45–0,75 l/m²');
-   const L=a*b*t*r;let big=Math.floor(L/75),rest=L-big*75,small=0;
-   if(rest>1e-9){if(rest>37.5)big++;else small=Math.ceil(rest/7.5-1e-9);}
+   const L=a*b*t*r;let big=0,small=0;
+   if(st.pk==='big')big=Math.ceil(L/75-1e-9);else if(st.pk==='small')small=Math.ceil(L/7.5-1e-9);
+   else{big=Math.floor(L/75);const rest=L-big*75;if(rest>1e-9){if(rest>37.5)big++;else small=Math.ceil(rest/7.5-1e-9);}}
+   const ps=n(st.ps)||Math.round(pr/10*100)/100,cs=n(st.cs)||Math.round(co/10*100)/100;
    const jed=st.m==='crack'?'bm':'m²';
    const det=`${qcNum(a)} ${jed} × ${qcNum(b)} l/${jed} × ${t}× ošetření`+(n(st.r)?` + ${qcNum(n(st.r))} %`:'')+` = ${qcNum(L)} l`;
    if(big)lines.push({desc:`ER7 – sada 75 l (A 50 l + B 25 l) (${det})`,qty:String(big),unit:'sada',price:pr?String(pr):'',cost:co?String(co):''});
-   if(small)lines.push({desc:`ER7 – sada 7,5 l (A 5 l + B 2,5 l)`+(big?'':` (${det})`),qty:String(small),unit:'sada',price:pr?String(Math.round(pr/10*100)/100):'',cost:co?String(Math.round(co/10*100)/100):''});
+   if(small)lines.push({desc:`ER7 – sada 7,5 l (A 5 l + B 2,5 l)`+(big?'':` (${det})`),qty:String(small),unit:'sada',price:ps?String(ps):'',cost:cs?String(cs):''});
    const vol=big*75+small*7.5;
-   txt=`ER7: potřeba <b>${qcNum(L)} l</b> (A ${qcNum(L*2/3)} l + B ${qcNum(L/3)} l) → ${big?big+' × sada 75 l':''}${big&&small?' + ':''}${small?small+' × sada 7,5 l':''} = ${qcNum(vol)} l, ${qcNum(big*13.9+small*1.4)} kg`+(pr?` → ${kc(big*pr+small*pr/10)}`:'')+`<br><span style="font-weight:400">Plocha na 1 sadu 75 l: ${st.m==='crack'?qcNum(75/b/t)+' bm trhlin':qcNum(75/b/t)+' m²'} při ${t}× ošetření · malá sada 7,5 l naceněna poměrně (1/10 velké) · Doba: ${t}× ošetření ≈ ${t*6} týdnů reakce při 20 °C</span>`;
+   txt=`ER7: potřeba <b>${qcNum(L)} l</b> (A ${qcNum(L*2/3)} l + B ${qcNum(L/3)} l) → ${big?big+' × sada 75 l':''}${big&&small?' + ':''}${small?small+' × sada 7,5 l':''} = ${qcNum(vol)} l, ${qcNum(big*13.9+small*1.4)} kg`+((pr||ps)?` → ${kc(big*pr+small*ps)}`:'')+`<br><span style="font-weight:400">Plocha na 1 sadu 75 l: ${st.m==='crack'?qcNum(75/b/t)+' bm trhlin':qcNum(75/b/t)+' m²'} při ${t}× ošetření${small&&!n(st.ps)?' · malá sada naceněna poměrně (1/10 velké) – doplň její cenu':''} · Doba: ${t}× ošetření ≈ ${t*6} týdnů reakce při 20 °C</span>`;
   }
   if(v==='MR3'){
    const c=n(st.c),b=n(st.b);if(!a||!c||!b)return null;
