@@ -11252,7 +11252,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  window.getQuotesData=()=>Q;window.crmOrderTot=o=>oTot(o);
  window.setQuotesData=async d=>{if(d&&Array.isArray(d.quotes)){Q={quotes:d.quotes,settings:d.settings||{dose:6},orders:d.orders||[],stock:d.stock||{moves:[],min:{}},products:d.products||null};loaded=true;await save();}};
  const TYPES={HA:'Healing Agent',ER7:'ER7',MR3:'MR3',LAB:'Práce',TRN:'Doprava',CUS:'UNIE karta',OTH:'Jiné'};
- const CAT0={HA:{desc:'Healing Agent – přísada do betonu',unit:'kg',price:'',cost:''},MR3:{desc:'MR3 malta 15 KG',unit:'ks',price:'',cost:''},ER7:{desc:'Sprej na trhliny do 0,8mm',unit:'ks',price:'',cost:''},LAB:{desc:'Aplikace / práce',unit:'m²',price:'',cost:''},TRN:{desc:'Doprava',unit:'ks',price:'',cost:''},CUS:{desc:'',unit:'ks',price:'',cost:''},OTH:{desc:'',unit:'ks',price:'',cost:''}};
+ const CAT0={HA:{desc:'Healing Agent – přísada do betonu',unit:'kg',price:'',cost:''},MR3:{desc:'MR3 malta 15 KG',unit:'ks',price:'',cost:''},ER7:{desc:'ER7 – tekutý opravný systém, sada 75 l',unit:'sada',price:'',cost:''},LAB:{desc:'Aplikace / práce',unit:'m²',price:'',cost:''},TRN:{desc:'Doprava',unit:'ks',price:'',cost:''},CUS:{desc:'',unit:'ks',price:'',cost:''},OTH:{desc:'',unit:'ks',price:'',cost:''}};
  function cat(){const c=(Q.settings&&Q.settings.catalog)||{},o={};Object.keys(CAT0).forEach(k=>{o[k]=Object.assign({},CAT0[k],c[k]||{});});return o;}
  window.qCat=(t,f,v)=>{Q.settings=Q.settings||{};Q.settings.catalog=Q.settings.catalog||{};Q.settings.catalog[t]=Object.assign({},Q.settings.catalog[t]||{},{[f]:v});save();};
  window.qType=async(i,v)=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const l=q.lines[i],C=cat(),o=C[l.type]||{},w=C[v];
@@ -11316,15 +11316,11 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    <div><label>DPH %</label><input inputmode="decimal" value="${E(q.vat)}" oninput="qSet('vat',this.value)"></div>
    <div><label>SLEVA %</label><input inputmode="decimal" value="${E(q.discount)}" oninput="qSet('discount',this.value)"></div>
   </div></div>
-  <div class="qbox"><h3>🧮 Kalkulátor materiálu</h3><div class="qg">
-   <div><label>PRODUKT</label><select id="qc-p" onchange="qCalcUi()"><option value="HA">Healing Agent (do betonu)</option><option value="ER7">ER7 (nástřik)</option><option value="MR3">MR3 (sanační malta)</option></select></div>
-   <div><label id="qc-al">OBJEM BETONU m³</label><input id="qc-a" inputmode="decimal" oninput="qCalcUi()"></div>
-   <div><label id="qc-bl">DÁVKA kg/m³</label><input id="qc-b" inputmode="decimal" value="${E(Q.settings.dose||6)}" oninput="qCalcUi()"></div>
-   <div id="qc-cw" style="display:none"><label>TLOUŠŤKA VRSTVY mm</label><input id="qc-c" inputmode="decimal" oninput="qCalcUi()"></div>
-   <div><label id="qc-pl">PRODEJNÍ CENA Kč/kg</label><input id="qc-pr" inputmode="decimal" oninput="qCalcUi()"></div>
-   <div><label>NÁKUPNÍ CENA Kč/kg (interní)</label><input id="qc-co" inputmode="decimal"></div>
-  </div><div id="qc-res" style="margin:10px 0;font-weight:700"></div><button class="btn btn-primary" onclick="qCalcAdd()">+ Přidat do nabídky</button>
-  <div style="font-size:12px;color:#64748b;margin-top:6px">Spotřeby ER7 a MR3 si doplň z technických listů. Healing Agent předvyplněn 6 kg/m³ (rozmezí 5–7,5), změň podle zadání.</div></div>
+  <div class="qbox"><h3>🧮 Kalkulátor materiálu (dle technických listů)</h3><div class="qg">
+   <div><label>PRODUKT</label><select id="qc-p" onchange="qCalcUi()"><option value="HA">Healing Agent (do betonu)</option><option value="ER7">ER7 (vodorovné plochy)</option><option value="MR3">MR3 (sanační malta)</option></select></div>
+  </div><div class="qg" id="qc-f" style="margin-top:8px"></div>
+  <div id="qc-res" style="margin:10px 0;font-weight:700;line-height:1.5"></div><button class="btn btn-primary" onclick="qCalcAdd()">+ Přidat do nabídky</button>
+  <div id="qc-info" style="font-size:12px;color:#64748b;margin-top:8px;line-height:1.5"></div></div>
   <details class="qbox"><summary style="font-weight:800;font-size:15px;cursor:pointer">📚 Katalog produktů (předvyplnění řádků) – klepni pro úpravu</summary><div style="font-size:12px;color:#64748b;margin:6px 0 10px">Když u řádku vybereš produkt, název, jednotka a ceny se samy předvyplní z katalogu a můžeš je přepsat. <b>UNIE karta</b> je univerzální řádek pro cokoli mimo portfolio.</div>${Object.keys(TYPES).map(k=>{const c=cat()[k];return `<div style="display:grid;grid-template-columns:130px 1fr 70px 90px 90px;gap:6px;margin-bottom:6px;align-items:center"><b style="font-size:13px">${TYPES[k]}</b><input value="${E(c.desc)}" placeholder="název" oninput="qCat('${k}','desc',this.value)" style="min-height:38px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px"><input value="${E(c.unit)}" placeholder="jedn." oninput="qCat('${k}','unit',this.value)" style="min-height:38px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px"><input value="${E(c.price)}" placeholder="prodej" inputmode="decimal" oninput="qCat('${k}','price',this.value)" style="min-height:38px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px"><input value="${E(c.cost)}" placeholder="nákup" inputmode="decimal" oninput="qCat('${k}','cost',this.value)" style="min-height:38px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px"></div>`;}).join('')}</details>
   <div class="qbox"><h3>📋 Položky</h3><div id="q-lines"></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-primary" onclick="qAddLine('CUS')">+ Přidat další produkt (UNIE karta)</button><button class="btn btn-sm" onclick="qAddLine('LAB')">+ Práce</button><button class="btn btn-sm" onclick="qAddLine('TRN')">+ Doprava</button><button class="btn btn-sm" onclick="qAddLine('OTH')">+ Jiná položka</button></div></div>
@@ -11365,23 +11361,97 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   try{provRes();}catch(e){}
   drawSide();
  }
- window.qCalcUi=()=>{
-  const p=document.getElementById('qc-p');if(!p)return;const v=p.value;
-  const al=document.getElementById('qc-al'),bl=document.getElementById('qc-bl'),pl=document.getElementById('qc-pl'),cw=document.getElementById('qc-cw'),b=document.getElementById('qc-b');
-  if(v==='HA'){al.textContent='OBJEM BETONU m³';bl.textContent='DÁVKA kg/m³';pl.textContent='PRODEJNÍ CENA Kč/kg';cw.style.display='none';}
-  if(v==='ER7'){al.textContent='PLOCHA m²';bl.textContent='SPOTŘEBA kg (nebo l) na m²';pl.textContent='PRODEJNÍ CENA Kč/kg (l)';cw.style.display='none';}
-  if(v==='MR3'){al.textContent='PLOCHA m²';bl.textContent='SPOTŘEBA kg na m² na 1 mm';pl.textContent='PRODEJNÍ CENA Kč/kg';cw.style.display='';}
-  if(window._qcLast!==v){window._qcLast=v;b.value=v==='HA'?(Q.settings.dose||6):'';}
-  const qty=calcQty();document.getElementById('qc-res').textContent=qty?`Množství: ${f2(qty)} kg → ${kc(qty*n(document.getElementById('qc-pr').value))}`:'';
+ /* ===== Kalkulátor materiálu – spotřeby z technických listů výrobce (HA 20190117/20200116, ER7 20221129, MR3 20200409/20200313) ===== */
+ const QC_DEF={
+  HA:{m:'prev',a:'',b:'6',cem:'',clk:'95',pct:'2',r:'0',bag:'1',pr:'',co:''},
+  ER7:{m:'crack',a:'',b:'0.3',w:'0.3',t:'1',r:'10',pr:'',co:''},
+  MR3:{a:'',c:'',b:'1.5',r:'10',pr:'',co:''}
  };
- function calcQty(){const v=document.getElementById('qc-p').value,a=n(document.getElementById('qc-a').value),b=n(document.getElementById('qc-b').value),c=n(document.getElementById('qc-c').value);return v==='MR3'?a*b*c:a*b;}
+ const QC_INFO={
+  HA:'<b>Technický list HA:</b> hojí trhliny do 1 mm · preventivní dávka 5–7,5 kg/m³ (TL 4–7,5) nebo 1–4 % hmotnosti slínku portlandského cementu · směsné cementy min. 50 % slínku, pod 50 % nižší dávka a zkoušky · pytel 25 kg (2,5 kg na objednávku) · trvanlivost 1 rok, sklad v suchu pod 40 °C · míchání cca 3 min; do autodomíchávače 3 min v betonárně + 3 min na stavbě · nové receptury: konzistence a pevnost po 3, 7, 28 dnech.',
+  ER7:'<b>Technický list ER7:</b> jen vodorovné plochy, statické trhliny, bez aktivního průsaku · 1 ošetření do 0,3 mm, 2× do 0,45 mm, 3× do 0,6 mm, interval 6 týdnů · trhliny 0,25–0,3 l/bm, plocha 0,45–0,75 l/m² · poměr A:B = 2:1 · sada velká 75 l (13,9 kg prášků), malá 7,5 l (1,4 kg) · aplikace 10–40 °C · zpracovatelnost 3 h · trvanlivost 18 měsíců · reakce cca 6 týdnů/ošetření při 20 °C, udržovat vlhko.',
+  MR3:'<b>Technický list MR3:</b> EN 1504-3 třída R3, CE, PVA vlákna · max. 40 mm v jedné vrstvě (ručně cca do 30 mm) · voda 3,8–4,2 l na pytel 15 kg, míchat vždy celý pytel · zpracovatelnost min. 30 min při 20 °C · ošetřování 24–48 h · <b>spotřeba na m²/mm v TL není</b> – 1,5 kg/m²/mm je odhad Soky-bet z objemové hmotnosti (1 867 kg/m³), ověřit u výrobce nebo zkušebním polem.'
+ };
+ function qcState(v){window._qcS=window._qcS||{};if(!window._qcS[v]){const st=Object.assign({},QC_DEF[v]);const c=cat()[v]||{};if(v==='HA'&&Q.settings&&Q.settings.dose)st.b=String(Q.settings.dose);if(v!=='ER7'){if(c.price)st.pr=c.price;if(c.cost)st.co=c.cost;}window._qcS[v]=st;}return window._qcS[v];}
+ const qcFld=(lab,k,st,ph)=>`<div><label>${lab}</label><input id="qc-${k}" inputmode="decimal" value="${E(st[k]||'')}" placeholder="${ph||''}" oninput="qcSet('${k}',this.value)"></div>`;
+ const qcSel=(lab,k,st,opts)=>`<div><label>${lab}</label><select onchange="qcSet('${k}',this.value)">${opts.map(o=>`<option value="${o[0]}"${st[k]===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div>`;
+ const qcNum=x=>(Math.round(x*100)/100).toLocaleString('cs-CZ',{maximumFractionDigits:2});
+ window.qcSet=(k,val)=>{const p=document.getElementById('qc-p');if(!p)return;const v=p.value,st=qcState(v);st[k]=val;
+  if(v==='ER7'&&k==='m'){st.b=val==='crack'?'0.3':'0.6';qCalcUi();return;}
+  if(v==='HA'&&k==='m'){qCalcUi();return;}
+  if(v==='ER7'&&k==='w'){const w=n(val);if(w>0){st.t=String(w<=0.3?1:w<=0.45?2:3);const t=document.getElementById('qc-t');if(t)t.value=st.t;}}
+  qcRes();};
+ window.qCalcUi=()=>{
+  const p=document.getElementById('qc-p');if(!p)return;const v=p.value,st=qcState(v),f=document.getElementById('qc-f');if(!f)return;let h='';
+  if(v==='HA'){
+   h+=qcSel('ZPŮSOB DÁVKOVÁNÍ','m',st,[['prev','Preventivně kg/m³'],['clk','% ze slínku']]);
+   h+=qcFld('OBJEM BETONU m³','a',st);
+   if(st.m==='clk'){h+=qcFld('CEMENT kg/m³','cem',st,'např. 350');h+=qcFld('PODÍL SLÍNKU %','clk',st,'CEM I 95');h+=qcFld('DÁVKA % ze slínku (1–4)','pct',st);}
+   else h+=qcFld('DÁVKA kg/m³ (5–7,5)','b',st);
+   h+=qcFld('REZERVA %','r',st);
+   h+=qcSel('ZAOKROUHLIT','bag',st,[['1','na celé pytle 25 kg'],['0','nezaokrouhlovat']]);
+   h+=qcFld('PRODEJNÍ CENA Kč/kg','pr',st);h+=qcFld('NÁKUPNÍ CENA Kč/kg (interní)','co',st);
+  }
+  if(v==='ER7'){
+   h+=qcSel('OŠETŘENÍ','m',st,[['crack','Trhliny (metoda 1)'],['area','Plocha (metoda 2)']]);
+   h+=qcFld(st.m==='crack'?'DÉLKA TRHLIN bm':'PLOCHA m²','a',st);
+   h+=qcFld(st.m==='crack'?'SPOTŘEBA l/bm (0,25–0,3)':'SPOTŘEBA l/m² (0,45–0,75)','b',st);
+   h+=qcFld('MAX. ŠÍŘKA TRHLIN mm','w',st);h+=qcFld('POČET OŠETŘENÍ','t',st);
+   h+=qcFld('REZERVA %','r',st);
+   h+=qcFld('PRODEJNÍ CENA Kč/l','pr',st);h+=qcFld('NÁKUPNÍ CENA Kč/l (interní)','co',st);
+  }
+  if(v==='MR3'){
+   h+=qcFld('PLOCHA m²','a',st);h+=qcFld('TLOUŠŤKA mm','c',st);
+   h+=qcFld('SPOTŘEBA kg/m²/mm (odhad 1,5)','b',st);h+=qcFld('REZERVA %','r',st);
+   h+=qcFld('PRODEJNÍ CENA Kč/pytel 15 kg','pr',st);h+=qcFld('NÁKUPNÍ CENA Kč/pytel (interní)','co',st);
+  }
+  f.innerHTML=h;document.getElementById('qc-info').innerHTML=QC_INFO[v];qcRes();
+ };
+ function qcCalc(v,st){
+  const a=n(st.a),r=1+n(st.r)/100,pr=n(st.pr),co=n(st.co),cd=cat()[v].desc,warn=[];let lines=[],txt='';
+  if(v==='HA'){
+   const per=st.m==='clk'?n(st.cem)*n(st.clk)/100*n(st.pct)/100:n(st.b);
+   if(!a||!per)return null;
+   if(st.m==='clk'){if(n(st.pct)<1||n(st.pct)>4)warn.push('dávka mimo 1–4 % ze slínku');if(n(st.clk)&&n(st.clk)<50)warn.push('cement pod 50 % slínku – nižší dávka, zkoušky, konzultace s výrobcem');}
+   else if(per<4||per>7.5)warn.push('dávka mimo preventivní rozmezí TL (4–7,5 kg/m³) – ověřit průkazní zkouškou');
+   let kg=a*per*r;const bags=Math.ceil(kg/25-1e-9);if(st.bag==='1')kg=bags*25;
+   const det=`${qcNum(a)} m³ × ${qcNum(per)} kg/m³`+(n(st.r)?` + ${qcNum(n(st.r))} %`:'')+(st.bag==='1'?`, ${bags} × pytel 25 kg`:'');
+   lines.push({desc:`${cd} (${det})`,qty:String(Math.round(kg*100)/100),unit:'kg',price:st.pr,cost:st.co});
+   txt=`HA: <b>${qcNum(kg)} kg</b> = ${bags} × pytel 25 kg (${qcNum(per)} kg/m³)`+(pr?` → ${kc(kg*pr)}`:'');
+  }
+  if(v==='ER7'){
+   const b=n(st.b),t=Math.max(1,Math.round(n(st.t)||1)),w=n(st.w);if(!a||!b)return null;
+   if(w>0.6)warn.push('trhliny nad 0,6 mm ER7 podle TL neutěsní – jiné řešení (injektáž, sanace)');
+   if(w>0&&t<(w<=0.3?1:w<=0.45?2:3))warn.push('na tuto šířku trhlin TL vyžaduje víc ošetření');
+   if(st.m==='crack'&&(b<0.25||b>0.3))warn.push('spotřeba mimo 0,25–0,3 l/bm');
+   if(st.m==='area'&&(b<0.45||b>0.75))warn.push('spotřeba mimo 0,45–0,75 l/m²');
+   const L=a*b*t*r;let big=Math.floor(L/75),rest=L-big*75,small=0;
+   if(rest>1e-9){if(rest>37.5)big++;else small=Math.ceil(rest/7.5-1e-9);}
+   const jed=st.m==='crack'?'bm':'m²';
+   const det=`${qcNum(a)} ${jed} × ${qcNum(b)} l/${jed} × ${t}× ošetření`+(n(st.r)?` + ${qcNum(n(st.r))} %`:'')+` = ${qcNum(L)} l`;
+   if(big)lines.push({desc:`ER7 – sada 75 l (A 50 l + B 25 l) (${det})`,qty:String(big),unit:'sada',price:pr?String(pr*75):'',cost:co?String(co*75):''});
+   if(small)lines.push({desc:`ER7 – sada 7,5 l (A 5 l + B 2,5 l)`+(big?'':` (${det})`),qty:String(small),unit:'sada',price:pr?String(pr*7.5):'',cost:co?String(co*7.5):''});
+   const vol=big*75+small*7.5;
+   txt=`ER7: potřeba <b>${qcNum(L)} l</b> (A ${qcNum(L*2/3)} l + B ${qcNum(L/3)} l) → ${big?big+' × sada 75 l':''}${big&&small?' + ':''}${small?small+' × sada 7,5 l':''} = ${qcNum(vol)} l, ${qcNum(big*13.9+small*1.4)} kg`+(pr?` → ${kc(vol*pr)}`:'')+`<br><span style="font-weight:400">Doba: ${t}× ošetření ≈ ${t*6} týdnů reakce při 20 °C</span>`;
+  }
+  if(v==='MR3'){
+   const c=n(st.c),b=n(st.b);if(!a||!c||!b)return null;
+   if(c>40)warn.push('max. 40 mm v jedné vrstvě – nanášet ve více vrstvách');else if(c>30)warn.push('ručně po vrstvách cca do 30 mm');
+   const kg=a*c*b*r,bags=Math.ceil(kg/15-1e-9);
+   const det=`${qcNum(a)} m² × ${qcNum(c)} mm × ${qcNum(b)} kg/m²/mm`+(n(st.r)?` + ${qcNum(n(st.r))} %`:'')+` = ${qcNum(kg)} kg`;
+   lines.push({desc:`${cd} (${det})`,qty:String(bags),unit:'ks',price:st.pr,cost:st.co});
+   txt=`MR3: <b>${qcNum(kg)} kg</b> → <b>${bags} × pytel 15 kg</b> · záměsová voda cca ${qcNum(bags*3.8)}–${qcNum(bags*4.2)} l`+(pr?` → ${kc(bags*pr)}`:'');
+  }
+  return {lines,txt,warn};
+ }
+ function qcRes(){const p=document.getElementById('qc-p'),el=document.getElementById('qc-res');if(!p||!el)return;const v=p.value,res=qcCalc(v,qcState(v));
+  el.innerHTML=res?res.txt+(res.warn.length?`<div style="color:#b91c1c;font-weight:600;margin-top:4px">⚠ ${res.warn.map(E).join('<br>⚠ ')}</div>`:''):'<span style="font-weight:400;color:#64748b">Zadej množství – přepočet proběhne automaticky.</span>';}
  window.qCalcAdd=async()=>{
-  const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const v=document.getElementById('qc-p').value,qty=calcQty();
-  if(!qty)return alert('Doplň množství a dávku/spotřebu.');
-  const a=document.getElementById('qc-a').value,b=document.getElementById('qc-b').value,c=document.getElementById('qc-c').value;
-  const cd=cat()[v].desc;const desc=v==='HA'?`${cd} (${a} m³ × ${b} kg/m³)`:v==='ER7'?`${cd} (${a} m² × ${b} /m²)`:`${cd} (${a} m² × ${c} mm × ${b} kg/m²/mm)`;
-  q.lines.push({type:v,desc,qty:String(Math.round(qty*100)/100),unit:'kg',price:document.getElementById('qc-pr').value,cost:document.getElementById('qc-co').value,disc:''});
-  if(v==='HA'&&n(b))Q.settings.dose=n(b);
+  const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const v=document.getElementById('qc-p').value,st=qcState(v),res=qcCalc(v,st);
+  if(!res||!res.lines.length)return alert('Doplň množství a spotřebu/dávku.');
+  if(res.warn.length&&!confirm('Upozornění:\n• '+res.warn.join('\n• ')+'\n\nPřesto přidat do nabídky?'))return;
+  res.lines.forEach(l=>q.lines.push({type:v,desc:l.desc,qty:l.qty,unit:l.unit,price:l.price,cost:l.cost,disc:''}));
+  if(v==='HA'&&st.m==='prev'&&n(st.b))Q.settings.dose=n(st.b);
   await save();drawLines();
  };
  window.qAddLine=async t=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const c=cat()[t];q.lines.push({type:t,desc:c.desc,qty:'1',unit:c.unit,price:c.price,cost:c.cost,disc:''});await save();drawLines(true);};
