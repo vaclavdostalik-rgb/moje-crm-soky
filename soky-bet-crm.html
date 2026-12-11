@@ -511,7 +511,7 @@
     <div>
       <h1>
         Soky-bet s.r.o. – CRM
-        <span class="save-badge" id="saveBadge">🔒 Uloženo v iPadu</span>
+        <span class="save-badge" id="saveBadge">🔒 Uloženo v zařízení</span>
       </h1>
       <small id="headerSub">0 projektů • 0 schůzek • 0 kontaktů</small>
     </div>
@@ -2480,7 +2480,7 @@ async function dbSet(key, value) {
     });
     const isFile = location.protocol === 'file:';
     setSaveBadge(
-      isFile ? '⚠️ Dočasná paměť (file://)' : '🔒 Uloženo v iPadu (' + new Date().toLocaleTimeString('cs-CZ', {hour:'2-digit', minute:'2-digit'}) + ')',
+      isFile ? '⚠️ Dočasná paměť (file://)' : '🔒 Uloženo v zařízení (' + new Date().toLocaleTimeString('cs-CZ', {hour:'2-digit', minute:'2-digit'}) + ')',
       isFile ? 'danger' : ''
     );
   } catch (e) {
@@ -10501,13 +10501,37 @@ function openBackupModal() {
 }
 function closeBackupModal() { document.getElementById('backupModal').classList.remove('open'); }
 
-function downloadJsonBackup() {
-  const payload = { version: 9, exportedAt: new Date().toISOString(), projects, meetings, porady, attachments, entityNotes, contacts, manufacturers, repContactMap, customerMeta, todos, quotes: (window.getQuotesData ? window.getQuotesData() : null), tenders: (window.getTendersData ? window.getTendersData() : null) };
+/* Úplná záloha: celá databáze včetně obsahu přiložených souborů a ručních poznámek */
+const bufToB64 = b => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => ko(r.error); r.readAsDataURL(new Blob([b])); });
+const b64ToBuf = t => { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+async function dumpFullDb() {
+  const db = await openDB();
+  const keys = await new Promise((ok, ko) => { const q = db.transaction(STORE_NAME).objectStore(STORE_NAME).getAllKeys(); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); });
+  const kv = {};
+  for (const k of keys) {
+    const v = await dbGetFrom(db, k);
+    kv[k] = (v && v.buffer instanceof ArrayBuffer) ? { __b64: await bufToB64(v.buffer), type: v.type, name: v.name } : v;
+  }
+  return kv;
+}
+async function restoreFullDb(kv) {
+  const db = await openDB();
+  await new Promise((ok, ko) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite'), st = tx.objectStore(STORE_NAME);
+    for (const k of Object.keys(kv)) { const v = kv[k]; st.put(v && typeof v.__b64 === 'string' ? { buffer: b64ToBuf(v.__b64), type: v.type, name: v.name } : v, k); }
+    tx.oncomplete = () => ok(); tx.onerror = () => ko(tx.error); tx.onabort = () => ko(tx.error);
+  });
+}
+
+async function downloadJsonBackup() {
+  let fullDb;
+  try { fullDb = await dumpFullDb(); } catch (e) { alert('Zálohu se nepodařilo vytvořit: ' + (e && e.message || e)); return; }
+  const payload = { version: 9, exportedAt: new Date().toISOString(), projects, meetings, porady, attachments, entityNotes, contacts, manufacturers, repContactMap, customerMeta, todos, dbName: DB_NAME, fullDb, quotes: (window.getQuotesData ? window.getQuotesData() : null), tenders: (window.getTendersData ? window.getTendersData() : null) };
   const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url;
-  a.download = `CRM-zaloha-${todayISO()}.json`; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  a.download = `Soky-bet-CRM-zaloha-${todayISO()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
   localStorage.setItem('soky_crm_last_backup', todayISO());
   showToast('Kompletní záloha (.json) stažena.');
 }
@@ -10519,6 +10543,15 @@ function handleJsonRestore(ev) {
   reader.onload = async () => {
     try {
       const data = JSON.parse(String(reader.result || '{}'));
+      // Dvě různé firmy: záloha jednoho CRM nesmí do druhého
+      const foreign = data.dbName ? data.dbName !== DB_NAME : !('quotes' in data) && !confirm('U této starší zálohy nejde poznat, ze kterého CRM je. Je opravdu ze Soky-bet CRM?');
+      if (foreign) { alert('Tahle záloha patří do jiného CRM (jiné firmy). Nic se nenahrálo.'); ev.target.value = ''; return; }
+      if (data.fullDb && typeof data.fullDb === 'object') {
+        if (!confirm('Obnovit úplnou zálohu? Současná data v tomto CRM se přepíšou daty ze zálohy.')) { ev.target.value = ''; return; }
+        await restoreFullDb(data.fullDb);
+        location.reload();
+        return;
+      }
       if (Array.isArray(data.projects)) projects = data.projects;
       if (Array.isArray(data.meetings)) meetings = data.meetings;
       if (Array.isArray(data.attachments)) attachments = data.attachments;
