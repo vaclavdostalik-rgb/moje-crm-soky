@@ -2735,12 +2735,18 @@ async function backfillProjectContacts(firmOnly) {
 }
 
 async function persistProjects() { await dbSet('projects', projects); }
+/* Text o celém programu / rozpočtu (kraje, města, víc staveb dohromady) – to není cena jedné stavby. Radar takové značí „částka 0“. */
+const JE_PROGRAM = /částka\s*0(?![\d,.])|celkov[ýé]\s+program|rozpočet\s+(?:kraje|města|obce|hl)|participativní\s+rozpočet|(?:plán|zásobník)\w*\s+investic|program\s+obnovy|(?:^|\s)\d+\s+(?:mostů|staveb|vodojemů)/i;
+/* Částka, před kterou stojí tohle, je dotace, příspěvek, rozpočet nebo jen projektová dokumentace – ne cena stavby. */
+const NENI_CENA = /(?:dotac|přispěj|příspěv|rozpočet|rozpočt|vyčlenil|projektov\S+\s+dokumentac)[^.;]{0,45}$/i;
 /* Vytáhne částku z volného textu (např. „7 mil. Kč“, „14,3 mil. Kč“, „1,483 mld. Kč“, „19 700 000 Kč“). Vrací Kč nebo 0. */
 function castkaZTextu(text) {
   const t = String(text || '').replace(/\u00a0/g, ' ');
+  if (JE_PROGRAM.test(t)) return 0;
   const re = /(\d{1,3}(?:[ .]\d{3})+(?:,\d+)?|\d+(?:[,.]\d+)?)\s*(mld\.?|miliard[a-zěýy]*|mil\.?|milion[a-zůy]*|tis\.?|tisíc[a-z]*)?\s*(?:Kč|korun)/gi;
   let m;
   while ((m = re.exec(t))) {
+    if (NENI_CENA.test(t.slice(Math.max(0, m.index - 80), m.index))) continue;
     let raw = m[1], unit = (m[2] || '').toLowerCase();
     let n = /^\d{1,3}(?:[ .]\d{3})+/.test(raw) ? parseFloat(raw.replace(/[ .]/g, '').replace(',', '.')) : parseFloat(raw.replace(',', '.'));
     if (!isFinite(n)) continue;
@@ -2755,6 +2761,7 @@ window.castkaZTextu = castkaZTextu;
 /* Projekt bez jakékoli částky → zkusí ji najít v textu poznámky (uloží jako hodnotu stavby, odhad z textu). */
 function doplnHodnotuZTextu(p, text) {
   if (!p || Number(p.castka) || Number(p.hodnotaStavby) || Number(p.hodnotaZakazky)) return false;
+  if (JE_PROGRAM.test(p.stavba || '')) return false;
   const v = castkaZTextu(text != null ? text : p.poznamka);
   if (!v) return false;
   p.hodnotaStavby = v; p.hvTxt = 1; return true;
@@ -12717,8 +12724,8 @@ async function importFirms(list){if(!window.crmReady){try{await window.crmInitDo
   if(ex){if(!ex.segment&&seg)ex.segment=seg;if(f.reference&&!(ex.poznamka||'').includes(f.reference))ex.poznamka=((ex.poznamka||'')+'\n'+f.reference).trim();
    if(sk&&!(Number(ex.skore)>=sk))ex.skore=sk;if(prod.length&&!(ex.produkty||[]).length)ex.produkty=prod;if(!ex.email&&f.email)ex.email=f.email;if(!ex.telefon&&f.telefon)ex.telefon=f.telefon;if(!ex.web&&f.web)ex.web=f.web;if(!Number(ex.hodnotaStavby)&&Number(f.castka))ex.hodnotaStavby=Number(f.castka);doplnHodnotuZTextu(ex,f.reference);if(f.profilUrl&&!ex.profilUrl)ex.profilUrl=f.profilUrl;if(f.coCenit)ex.coCenit=String(f.coCenit);if(Array.isArray(f.dokumentace)){const D=Array.isArray(ex.dokumentace)?ex.dokumentace:[];f.dokumentace.forEach(d=>{if(d&&d.url&&!D.some(x=>x.url===d.url))D.push({nazev:String(d.nazev||''),url:String(d.url)});});ex.dokumentace=D.slice(0,60);}continue;}
   const pid='AKV-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  projects.unshift({id:pid,zakaznik:f.firma,stavba:f.stavba||'',gd:'',nabidka:pid,status:'Aktivní',castka:0,hodnotaStavby:Number(f.castka)||castkaZTextu(f.reference)||0,hvTxt:(!Number(f.castka)&&castkaZTextu(f.reference))?1:undefined,hvMig:1,ht:0,datum:todayISO(),platnost:'',stredisko:'',reditel:'',poridil:'DOSTALIK',prodejce:'',kod:f.ico?('IČO '+f.ico):'',kampan:'Akvizice',duvod:'',
-   poznamka:radarNote,email:f.email||'',telefon:f.telefon||'',termin:f.termin||'',vyrobci:[],createdInCRM:true,segment:seg,web:f.web||'',produkty:prod,skore:sk||undefined,radar:sk?todayISO():undefined,typStavby:f.typStavby||'',profilUrl:f.profilUrl||'',coCenit:f.coCenit?String(f.coCenit):'',dokumentace:Array.isArray(f.dokumentace)?f.dokumentace.filter(d=>d&&d.url).slice(0,60).map(d=>({nazev:String(d.nazev||''),url:String(d.url)})):[]});n++;}
+  projects.unshift({id:pid,zakaznik:f.firma,stavba:f.stavba||'',gd:'',nabidka:pid,status:'Aktivní',castka:0,hodnotaStavby:Number(f.castka)||0,hvMig:1,hvProgChk:1,ht:0,datum:todayISO(),platnost:'',stredisko:'',reditel:'',poridil:'DOSTALIK',prodejce:'',kod:f.ico?('IČO '+f.ico):'',kampan:'Akvizice',duvod:'',
+   poznamka:radarNote,email:f.email||'',telefon:f.telefon||'',termin:f.termin||'',vyrobci:[],createdInCRM:true,segment:seg,web:f.web||'',produkty:prod,skore:sk||undefined,radar:sk?todayISO():undefined,typStavby:f.typStavby||'',profilUrl:f.profilUrl||'',coCenit:f.coCenit?String(f.coCenit):'',dokumentace:Array.isArray(f.dokumentace)?f.dokumentace.filter(d=>d&&d.url).slice(0,60).map(d=>({nazev:String(d.nazev||''),url:String(d.url)})):[]});doplnHodnotuZTextu(projects[0],f.reference);n++;}
  if(n||list.length){await persistProjects();try{populateFilterDropdowns();renderAll();}catch(e){}}return n;}
 async function importRaw(raw){await load();const o=toObj(raw);if(!o)return showToast('Ve schránce nic není.');
  if(Array.isArray(o))return importBatch(o);
@@ -12743,7 +12750,7 @@ async function radarApply(o,silent){
  if(!silent||nf||nt)showToast('📡 Radar '+(o.datum||'')+': nových projektů '+nf+(nt?', tendrů '+nt:'')+(nf||nt?'':' (vše už v CRM)'));
 }
 async function radarFetch(silent){
- const tok=rGet('soky_radar_token');if(!tok){if(!silent)radarMenu();return;}
+ const tok=rGet('soky_radar_token');if(!tok){if(!silent)radarSetToken();return;}
  try{const r=await fetch(RADAR_URL+'?t='+Date.now(),{headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github.raw+json'},cache:'no-store'});
   if(r.status===401||r.status===403){if(!silent)alert('GitHub klíč nefunguje (vypršel nebo je špatně). Vlož nový přes 📡 Radar → Nastavit klíč.');return;}
   if(!r.ok){if(!silent)showToast('📡 Radar: soubor zatím není ('+r.status+').');return;}
@@ -12768,10 +12775,10 @@ window.radarMenu=()=>{let m=document.getElementById('radar-menu');if(m){m.remove
    <button type="button" class="btn btn-sm" onclick="document.getElementById('radar-menu').remove()">Zavřít</button>
   </div></div>`;
  document.body.appendChild(m);};
-window.radarSetToken=()=>{const v=(prompt('Vlož GitHub klíč (začíná github_pat_…). Zůstane uložený jen v tomto iPadu. Prázdné = smazat klíč.',rGet('soky_radar_token'))||'').trim();
+window.radarSetToken=()=>{const v=(prompt((rGet('soky_radar_token')?'':'Radar v tomto zařízení ještě nemá klíč, proto nestahuje zakázky.\n\n')+'Vlož GitHub klíč (začíná github_pat_…). Zůstane uložený jen v tomto zařízení. Prázdné = smazat klíč.',rGet('soky_radar_token'))||'').trim();
  if(v&&!/^(github_pat_|ghp_)/.test(v)){alert('Tohle nevypadá jako GitHub klíč (má začínat github_pat_).');return;}
  rSet('soky_radar_token',v);const m=document.getElementById('radar-menu');if(m)m.remove();
- if(v){showToast('🔑 Klíč uložen, stahuji radar…');radarFetch(false);}else showToast('Klíč smazán.');};
+ if(v){showToast('🔑 Klíč uložen, stahuji radar…');radarFetch(false);}else showToast('📡 Radar nemá klíč – zakázky se nestahují.');};
 /* automaticky při otevření CRM a při návratu do aplikace (max. 1× za 30 min) */
 let radarLastTry=0;const radarAuto=()=>{if(Date.now()-radarLastTry<30*60e3)return;radarLastTry=Date.now();radarFetch(true);};
 /* Jednorázová oprava: starší radarové projekty měly hodnotu celé stavby zapsanou jako částku nabídky.
@@ -12780,6 +12787,8 @@ async function radarMigrateHodnota(){if(!window.crmReady)return;let ch=0;let QQ=
  for(const p of projects){if(!p||p.hvMig||!p.radar)continue;p.hvMig=1;ch++;
   const hasQ=QQ&&QQ.quotes?QQ.quotes.some(q=>q.projectId===p.id):false;
   if(!Number(p.hodnotaStavby)&&Number(p.castka)>0&&p.nabidka===p.id&&!hasQ){p.hodnotaStavby=Number(p.castka);p.castka=0;}}
+ /* Jednorázová oprava: odhady z textu, které byly celým rozpočtem města/kraje, dotací apod. → smazat. Částky zadané radarem nebo ručně se nemění. */
+ for(const p of projects){if(!p||p.hvProgChk)continue;p.hvProgChk=1;ch++;if(!p.hvTxt)continue;p.hodnotaStavby=0;delete p.hvTxt;doplnHodnotuZTextu(p);}
  for(const p of projects){if(!p||p.hvTxtChk)continue;p.hvTxtChk=1;ch++;doplnHodnotuZTextu(p);}
  if(ch){await persistProjects();try{renderAll();}catch(e){}}}
 (async()=>{try{await window.crmInitDone;}catch(e){}try{await radarMigrateHodnota();}catch(e){console.error(e);}setTimeout(radarAuto,1500);})();
