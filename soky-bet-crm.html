@@ -11310,7 +11310,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    const st=window._qcS&&window._qcS[t];if(st){const k=f==='price'?'pr':'co';if(same(st[k])){st[k]=v;const el=document.getElementById('qc-'+k);if(el&&document.getElementById('qc-p')&&document.getElementById('qc-p').value===t){el.value=v;try{qcRes();}catch(e){}}}}
   }
   save();};
- window.qType=async(i,v)=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const l=q.lines[i],C=cat(),o=C[l.type]||{},w=C[v];
+ window.qType=async(i,v)=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const l=q.lines[i],C=cat(),o=C[l.type]||{},w=LC_DEF[v]?Object.assign({},C[v],(x=>({price:String(x.price||''),cost:String(x.cost||'')}))(base(v))):C[v];if(v!==l.type){const sm=l.mixOf||(l.calc&&l.calc.cp==='small');if(sm){l.desc='';l.price='';l.cost='';}if(l.calc&&n(l.calc.a))l.qty='';delete l.calc;delete l.mixOf;delete l.mid;l.note='';l.code='';}
   if(!l.desc||l.desc===o.desc)l.desc=w.desc;if(!l.unit||l.unit===o.unit)l.unit=w.unit;
   if(!n(l.price)||String(l.price)===String(o.price))l.price=w.price;if(!n(l.cost)||String(l.cost)===String(o.cost))l.cost=w.cost;
   l.type=v;await save();drawLines();};
@@ -11371,9 +11371,10 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    <div><label>DPH %</label><input inputmode="decimal" value="${E(q.vat)}" oninput="qSet('vat',this.value)"></div>
    <div><label>SLEVA %</label><input inputmode="decimal" value="${E(q.discount)}" oninput="qSet('discount',this.value)"></div>
   </div></div>
+  <details class="qbox"><summary style="font-weight:800;font-size:15px;cursor:pointer">📐 Spotřeby materiálů – klepni pro úpravu</summary>${spotHtml()}</details>
   <details class="qbox"><summary style="font-weight:800;font-size:15px;cursor:pointer">📚 Katalog produktů (předvyplnění řádků) – klepni pro úpravu</summary><div style="font-size:12px;color:#64748b;margin:6px 0 10px">Když u řádku vybereš produkt, název, jednotka a ceny se samy předvyplní z katalogu a můžeš je přepsat. <b>UNIE karta</b> je univerzální řádek pro cokoli mimo portfolio.</div>${Object.keys(TYPES).map(k=>{const c=cat()[k];return `<div style="display:grid;grid-template-columns:130px 1fr 70px 90px 90px;gap:6px;margin-bottom:6px;align-items:center"><b style="font-size:13px">${TYPES[k]}</b><input value="${E(c.desc)}" placeholder="název" oninput="qCat('${k}','desc',this.value)" style="min-height:38px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px"><input value="${E(c.unit)}" placeholder="jedn." oninput="qCat('${k}','unit',this.value)" style="min-height:38px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px"><input value="${E(c.price)}" placeholder="prodej" inputmode="decimal" oninput="qCat('${k}','price',this.value)" style="min-height:38px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px"><input value="${E(c.cost)}" placeholder="nákup" inputmode="decimal" oninput="qCat('${k}','cost',this.value)" style="min-height:38px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px"></div>`;}).join('')}</details>
   <div class="qbox"><h3>📋 Položky</h3><div id="q-lines"></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-primary" onclick="qAddLine('CUS')">+ Přidat další produkt (UNIE karta)</button><button class="btn btn-sm" onclick="qAddLine('LAB')">+ Práce</button><button class="btn btn-sm" onclick="qAddLine('TRN')">+ Doprava</button><button class="btn btn-sm" onclick="qAddLine('OTH')">+ Jiná položka</button></div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-primary" onclick="qAddLine('HA')">+ HA (do betonu)</button><button class="btn btn-primary" onclick="qAddLine('ER7')">+ ER7 (trhliny / plocha)</button><button class="btn btn-primary" onclick="qAddLine('MR3')">+ MR3 (malta)</button><button class="btn" onclick="qAddLine('CUS')">+ Jiný produkt (UNIE karta)</button><button class="btn btn-sm" onclick="qAddLine('LAB')">+ Práce</button><button class="btn btn-sm" onclick="qAddLine('TRN')">+ Doprava</button><button class="btn btn-sm" onclick="qAddLine('OTH')">+ Jiná položka</button></div></div>
   <div class="qbox"><div class="qtot" id="q-tot"></div></div>
   <div class="qbox" style="border:2px solid #c4b5fd;background:#faf5ff"><h3>🤝 Provize pro projektanta <span style="font-size:12px;font-weight:600;color:#7c3aed">(interní – zákazník ji nevidí)</span></h3><div id="q-prov"></div></div>
   <div class="qbox"><h3>📝 Poznámka v nabídce</h3><div class="qg" style="grid-template-columns:1fr"><textarea id="q-note" rows="3" oninput="qSet('note',this.value)" onchange="qSet('note',this.value)" onblur="qSet('note',this.value)" placeholder="Platební podmínky, termín dodání, podmínky aplikace…">${E(q.note)}</textarea></div></div>
@@ -11381,15 +11382,30 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:30px"><button class="btn btn-primary" onclick="qPreview()">👁 Náhled nabídky</button><button class="btn btn-primary" onclick="qPdf()">📄 Stáhnout PDF</button><button class="btn btn-primary" onclick="qPrint()">🖨 Tisk</button><button class="btn btn-teal" onclick="qXlsx(false)">📊 Excel</button><button class="btn" onclick="qXlsx(true)">📊 Excel interní</button><button class="btn btn-primary" onclick="qSendDlg()">📤 Odeslat (e-mail / WhatsApp)</button><button class="btn btn-teal" onclick="qToProject()">➡️ Přenést částku do projektu</button><button class="btn btn-primary" onclick="qToOrder()">📦 ${'Prodejní objednávka'}</button><button class="btn" onclick="qDup()">⧉ Duplikovat</button><button class="btn" style="color:#b91c1c" onclick="qDel()">🗑 Smazat</button></div>`;
   drawLines();qCalcUi();drawProv();
  }
- const LC_DEF={HA:{a:'',b:'',r:'0'},ER7:{m:'crack',a:'',b:'',w:'',t:'1',r:'10',pk:'big'},MR3:{a:'',c:'',b:'1.5',r:'10'}};
+ /* ===== SPOTŘEBY MATERIÁLŮ – jedna tabulka, ze které počítá každá nová položka v nabídce ===== */
+ const SP_DEF={HA:'6',ERt:'0.3',ERp:'0.6',MR:'1.5',rHA:'0',rER:'10',rMR:'10',mp:'',mc:''};
+ const sp=k=>{const S=Q.settings||{};if(k==='HA')return String(n(S.dose)||6);const v=(S.spot||{})[k];if(v===undefined||String(v).trim()==='')return SP_DEF[k];return k[0]==='r'?String(n(v)):(n(v)?String(n(v)):SP_DEF[k]);};
+ /* základní cena: Ceník (HA-01, ER7-01, MR3-01), jinak Katalog v nabídce */
+ function base(t){const C=cat()[t]||{},p=prods().find(x=>x.type===t&&String(x.code||'').toUpperCase()===t+'-01')||{};return{price:n(p.price)||n(C.price),cost:n(p.cost)?Math.round(costCzk(p)*100)/100:n(C.cost)};}
+ const ER_S='ER7 – tekutý opravný systém, sada 7,5 l';
+ function er7p(k){const b=base('ER7');if(k!=='small')return b;return{price:n(sp('mp'))||Math.round(b.price*10)/100,cost:n(sp('mc'))||Math.round(b.cost*10)/100};}
+ const SP_ROW=[['HA','HA – přísada do betonu','kg / m³ betonu','výrobce: 4–7,5 (návod 5–7,5)','rHA'],['ERt','ER7 – trhliny','l / metr trhliny','výrobce: 0,25–0,3 na jedno ošetření','rER'],['ERp','ER7 – plocha','l / m²','výrobce: 0,45–0,75 na jedno ošetření','rER'],['MR','MR3 – sanační malta','kg / m² na 1 mm','⚠ náš odhad, výrobce neuvádí – ověřit','rMR']];
+ function spCena(k){const b=n(sp(k))*(1+n(sp(SP_ROW.find(x=>x[0]===k)[4]))/100),t=k==='HA'?'HA':k==='MR'?'MR3':'ER7',p=base(t).price;if(!p)return 'doplň prodejní cenu';
+  return k==='HA'?kc(b*p)+' / m³':k==='MR'?kc(b*10*p/15)+' / m² při 1 cm':kc(b*p/75)+(k==='ERt'?' / metr':' / m²');}
+ function spotHtml(){const I='width:100%;box-sizing:border-box;min-height:40px;font-size:15px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff',lb=t=>`<label style="font-size:10.5px;font-weight:700;color:#64748b;display:block;margin-bottom:2px">${t}</label>`;
+  const inp=(k,l,ph)=>`<div>${lb(l)}<input style="${I}" data-spi="${k}" inputmode="decimal" placeholder="${ph||''}" value="${E(k==='mp'||k==='mc'?((Q.settings.spot||{})[k]||''):String(sp(k)).replace('.',','))}" oninput="qSpot('${k}',this.value,this)"></div>`;
+  return `<div style="font-size:12.5px;color:#64748b;margin:6px 0 10px">Z těchto čísel počítá každá nová položka v nabídce. Když je změníš, už hotové nabídky zůstanou, jak jsou.</div>`+SP_ROW.map(x=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;align-items:end;padding:8px 0;border-top:1px solid #e2e8f0"><div><b>${x[1]}</b><div style="font-size:12px;color:${x[0]==='MR'?'#b45309':'#64748b'}">${x[3]}</div></div>${inp(x[0],x[2].toUpperCase().replace('KG','kg').replace(/^L /,'l ').replace('M²','m²').replace('M³','m³').replace('MM','mm'))}${inp(x[4],'REZERVA %')}<div>${lb('VYCHÁZÍ S REZERVOU, BEZ DPH')}<div data-spc="${x[0]}" style="min-height:40px;display:flex;align-items:center;font-weight:800">${spCena(x[0])}</div></div></div>`).join('')+`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;align-items:end;padding:8px 0;border-top:1px solid #e2e8f0"><div><b>ER7 – malá sada 7,5 l</b><div style="font-size:12px;color:#64748b">prázdné = desetina ceny velké sady 75 l</div></div>${inp('mp','PRODEJNÍ CENA Kč','1/10 velké')}${inp('mc','NÁKUPNÍ CENA Kč','1/10 velké')}</div>`;}
+ window.qSpot=(k,v,el)=>{Q.settings=Q.settings||{};if(k==='HA')Q.settings.dose=n(v)||6;else{Q.settings.spot=Object.assign({},Q.settings.spot||{},{[k]:v});}
+  save();document.querySelectorAll('[data-spi="'+k+'"]').forEach(e=>{if(e!==el)e.value=v;});SP_ROW.forEach(x=>document.querySelectorAll('[data-spc="'+x[0]+'"]').forEach(e=>{e.textContent=spCena(x[0]);}));};
+ const LC_DEF={HA:{a:'',b:''},ER7:{m:'crack',a:'',b:'',w:'',t:'1',pk:'auto'},MR3:{a:'',c:'',b:''}};
  const LC_TIP={
   HA:'TL: hojí trhliny do 1 mm · preventivně 5–7,5 kg/m³ (nebo 1–4 % hmotnosti slínku) · cement min. 50 % slínku · pytel 25 kg.',
   ER7:'TL: jen vodorovné plochy, statické trhliny bez průsaku · 1× do 0,3 mm, 2× do 0,45 mm, 3× do 0,6 mm (interval 6 týdnů) · trhliny 0,25–0,3 l/bm, plocha 0,45–0,75 l/m² · aplikace 10–40 °C.',
   MR3:'TL: EN 1504-3 R3, CE · max. 40 mm na vrstvu (ručně cca 30 mm) · voda 3,8–4,2 l/pytel · spotřebu kg/m²/mm TL neuvádí – 1,5 je odhad, ověřit u výrobce.'
  };
- function lcGet(l){if(!LC_DEF[l.type])return null;if(!l.calc||typeof l.calc!=='object')l.calc={};const c=l.calc,d=LC_DEF[l.type];Object.keys(d).forEach(k=>{if(c[k]===undefined)c[k]=d[k];});
-  if(l.type==='HA'&&!n(c.b))c.b=String((Q.settings&&Q.settings.dose)||6);
-  if(l.type==='ER7'&&!n(c.b))c.b=c.m==='crack'?'0.3':'0.6';return c;}
+ function lcGet(l){if(!LC_DEF[l.type]||l.mixOf)return null;if(!l.calc||typeof l.calc!=='object')l.calc={};const c=l.calc,d=LC_DEF[l.type];Object.keys(d).forEach(k=>{if(c[k]===undefined)c[k]=d[k];});
+  if(c.r===undefined)c.r=sp(l.type==='HA'?'rHA':l.type==='ER7'?'rER':'rMR');
+  if(!n(c.b))c.b=sp(l.type==='HA'?'HA':l.type==='MR3'?'MR':c.m==='crack'?'ERt':'ERp');return c;}
  function lcCompute(l){const c=lcGet(l);if(!c)return null;const a=n(c.a),r=1+n(c.r)/100,rr=n(c.r)?` + rezerva ${qcNum(n(c.r))} %`:'',warn=[];
   if(l.type==='HA'){const b=n(c.b);if(!a||!b)return null;if(b<4||b>7.5)warn.push('dávka mimo 4–7,5 kg/m³ dle TL – ověřit průkazní zkouškou');
    const kg=a*b*r,bags=Math.ceil(kg/25-1e-9);return {qty:bags*25,unit:'kg',warn,note:`Výpočet: ${qcNum(a)} m³ betonu × ${qcNum(b)} kg/m³${rr} = ${qcNum(kg)} kg → ${bags} × pytel 25 kg`,txt:`${qcNum(a)} m³ × ${qcNum(b)} kg/m³${rr} = ${qcNum(kg)} kg → <b>${bags} × pytel 25 kg = ${bags*25} kg</b>`};}
@@ -11397,33 +11413,49 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    if(w>0.6)warn.push('trhliny nad 0,6 mm ER7 podle TL neutěsní – jiné řešení (injektáž, sanace)');
    if(w>0&&t<(w<=0.3?1:w<=0.45?2:3))warn.push('na tuto šířku trhlin TL vyžaduje víc ošetření');
    if(c.m==='crack'&&(b<0.25||b>0.3))warn.push('spotřeba mimo 0,25–0,3 l/bm');if(c.m==='area'&&(b<0.45||b>0.75))warn.push('spotřeba mimo 0,45–0,75 l/m²');
-   const L=a*b*t*r,vol=c.pk==='small'?7.5:75,k=Math.ceil(L/vol-1e-9);
-   return {qty:k,unit:'sada',warn,note:`Výpočet: ${qcNum(a)} ${c.m==='crack'?'bm trhlin':'m² plochy'}${w?` (šířka trhlin do ${qcNum(w)} mm)`:''} × ${qcNum(b)} l/${jed} × ${t}× ošetření${rr} = ${qcNum(L)} l → ${k} × sada ${vol===75?'75 l':'7,5 l'}`,txt:`${qcNum(a)} ${jed} × ${qcNum(b)} l/${jed} × ${t}× ošetření${rr} = ${qcNum(L)} l (A ${qcNum(L*2/3)} l + B ${qcNum(L/3)} l) → <b>${k} × sada ${vol===75?'75 l':'7,5 l'}</b> · 1 sada vystačí na ${qcNum(vol/b/t)} ${jed} · reakce ≈ ${t*6} týdnů při 20 °C`};}
+   const L=a*b*t*r,L1=a*b*r,K=v=>Math.ceil(L1/v-1e-9),P=er7p('big').price||10,S=er7p('small').price||P/10;let big=0,small=0;
+   if(c.pk==='small')small=K(7.5);else if(c.pk==='one'){if(L1<75&&K(7.5)*S<P)small=K(7.5);else big=K(75);}else if(c.pk==='big')big=K(75);
+   else{big=Math.floor(L1/75+1e-9);const z=L1-big*75;if(z>1e-9){const q=Math.ceil(z/7.5-1e-9);if(q*S<P)small=q;else big++;}}
+   big*=t;small*=t;const naO=t>1?` (na každé ošetření ${[big?big/t+' velká':'',small?small/t+' malá':''].filter(Boolean).join(' + ')})`:'';
+   const sady=[big?`${big} × sada 75 l`:'',small?`${small} × sada 7,5 l`:''].filter(Boolean).join(' + ');
+   return {qty:big||small,unit:'sada',kind:big?'big':'small',extra:big?small:0,warn,note:`Výpočet: ${qcNum(a)} ${c.m==='crack'?'bm trhlin':'m² plochy'}${w?` (šířka trhlin do ${qcNum(w)} mm)`:''} × ${qcNum(b)} l/${jed} × ${t}× ošetření${rr} = ${qcNum(L)} l → ${sady}`,txt:`${qcNum(a)} ${jed} × ${qcNum(b)} l/${jed} × ${t}× ošetření${rr} = ${qcNum(L)} l (A ${qcNum(L*2/3)} l + B ${qcNum(L/3)} l) → <b>${sady}</b>${naO} · reakce ≈ ${t*6} týdnů při 20 °C`};}
   if(l.type==='MR3'){const cc=n(c.c),b=n(c.b);if(!a||!cc||!b)return null;
    if(cc>40)warn.push('max. 40 mm v jedné vrstvě – nanášet ve více vrstvách');else if(cc>30)warn.push('ručně po vrstvách cca do 30 mm');
    const kg=a*cc*b*r,bags=Math.ceil(kg/15-1e-9);
-   return {qty:bags,unit:'ks',warn,note:`Výpočet: ${qcNum(a)} m² × tloušťka ${qcNum(cc)} mm × ${qcNum(b)} kg/m²/mm${rr} = ${qcNum(kg)} kg → ${bags} × pytel 15 kg`,txt:`${qcNum(a)} m² × ${qcNum(cc)} mm × ${qcNum(b)} kg/m²/mm${rr} = ${qcNum(kg)} kg → <b>${bags} × pytel 15 kg</b> · voda cca ${qcNum(bags*3.8)}–${qcNum(bags*4.2)} l`};}
+   return {qty:bags,unit:'ks',warn,note:`Výpočet: ${qcNum(a)} m² × tloušťka ${qcNum(cc)} mm × ${qcNum(b)} kg/m²/mm (orientační spotřeba)${rr} = ${qcNum(kg)} kg → ${bags} × pytel 15 kg`,txt:`${qcNum(a)} m² × ${qcNum(cc)} mm × ${qcNum(b)} kg/m²/mm${rr} = ${qcNum(kg)} kg → <b>${bags} × pytel 15 kg</b> · voda cca ${qcNum(bags*3.8)}–${qcNum(bags*4.2)} l`};}
   return null;}
+ /* zapíše výpočet do řádku; u ER7 přepne cenu podle velikosti sady */
+ function lcApply(l){const c=lcGet(l),r=c&&lcCompute(l);if(!r){if(c){if(l.note)l.qty='';l.note='';}return null;}l.qty=String(r.qty);l.unit=r.unit;l.note=r.note;
+  if(r.kind&&r.kind!==(c.cp||'big')){const p=er7p(r.kind);l.desc=r.kind==='small'?ER_S:cat().ER7.desc;l.price=String(p.price||'');l.cost=String(p.cost||'');c.cp=r.kind;r.sw=1;}return r;}
+ /* ER7 „velké + malé“: malé sady mají svůj řádek, který se počítá s hlavním */
+ const mixOf=(q,l)=>l.mid?q.lines.find(x=>x.mixOf===l.mid):null;
+ function mixSync(q,upd){let ch=false;const keep=new Set();(q.lines||[]).slice().forEach(l=>{if(l.type!=='ER7'||l.mixOf||!l.calc||l.calc.pk!=='auto')return;const r=lcCompute(l);if(!r||!r.extra)return;if(!l.mid)l.mid=uid('M');keep.add(l.mid);const m=mixOf(q,l);
+   if(m){if(upd)m.qty=String(r.extra);return;}const p=er7p('small');q.lines.splice(q.lines.indexOf(l)+1,0,{type:'ER7',mixOf:l.mid,desc:ER_S,qty:String(r.extra),unit:'sada',price:String(p.price||''),cost:String(p.cost||''),disc:l.disc||''});ch=true;});
+  const k=(q.lines||[]).length;q.lines=(q.lines||[]).filter(l=>!l.mixOf||keep.has(l.mixOf));return ch||k!==q.lines.length;}
+ function lcCena(l){const q=Q.quotes.find(x=>x.id===cur),a=n(l.calc&&l.calc.a),m=q&&mixOf(q,l);if(!a)return '';if(!n(l.price))return '<div style="color:#b45309;font-weight:700;margin-top:4px">Doplň prodejní cenu, ať spočítám i částku.</div>';
+  const s=lineSum(l)+(m?lineSum(m):0),j=l.type==='HA'?'m³ betonu':l.type==='ER7'&&l.calc.m==='crack'?'metr trhliny':'m²';
+  return `<div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:#f0fdfa;font-size:15px">💰 <b>${kc(s)}</b> bez DPH · vychází <b>${kc(s/a)}</b> / ${j}</div>`;}
+ function lcRef(i){const q=Q.quotes.find(x=>x.id===cur);let l=q&&q.lines[i];if(!l)return;if(l.mixOf){i=q.lines.findIndex(x=>x.mid===l.mixOf);l=q.lines[i];}const e=document.getElementById('qlcr-'+i);if(e&&l)e.innerHTML=lcResHtml(l);}
  function lcResHtml(l){const r=lcCompute(l),tip=`<div style="color:#64748b;font-size:12px;margin-top:2px">${LC_TIP[l.type]||''}</div>`;
   if(!r)return `<span style="color:#64748b">Zadej výměru – množství v řádku se doplní samo.</span>${tip}`;
-  return r.txt+(r.warn.length?`<div style="color:#b91c1c;font-weight:600">⚠ ${r.warn.map(E).join(' · ')}</div>`:'')+tip;}
- function lcHtml(l,i){const c=lcGet(l);if(!c)return '';
+  return r.txt+lcCena(l)+(r.warn.length?`<div style="color:#b91c1c;font-weight:600">⚠ ${r.warn.map(E).join(' · ')}</div>`:'')+tip;}
+ function lcHtml(l,i){if(l.mixOf)return '<div style="margin-top:8px;font-size:13px;color:#0f766e">🧮 Počítá se samo z řádku výše (zbytek, na který by velká sada byla zbytečná).</div>';const c=lcGet(l);if(!c)return '';
   const lab=t=>`<label style="font-size:10.5px;font-weight:700;color:#64748b;display:block;margin-bottom:2px">${t}</label>`;
-  const inp=(t,k,id)=>`<div>${lab(t)}<input class="qin" ${id?`id="${id}"`:''} inputmode="decimal" value="${E(c[k]||'')}" oninput="qLc(${i},'${k}',this.value)"></div>`;
+  const inp=(t,k,id)=>`<div>${lab(t)}<input class="qin" data-lk="${i}:${k}" ${id?`id="${id}"`:''} inputmode="decimal" value="${E(c[k]||'')}" oninput="qLc(${i},'${k}',this.value)"></div>`;
   const sel=(t,k,o)=>`<div>${lab(t)}<select class="qin" onchange="qLc(${i},'${k}',this.value)">${o.map(x=>`<option value="${x[0]}"${c[k]===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></div>`;
   let h='';
   if(l.type==='HA')h=inp('OBJEM BETONU m³','a')+inp('DÁVKA kg/m³ (5–7,5)','b')+inp('REZERVA %','r');
-  if(l.type==='ER7')h=sel('OŠETŘENÍ','m',[['crack','Trhliny (bm)'],['area','Plocha (m²)']])+inp(c.m==='crack'?'DÉLKA TRHLIN bm':'PLOCHA m²','a')+inp(c.m==='crack'?'SPOTŘEBA l/bm':'SPOTŘEBA l/m²','b')+inp('ŠÍŘKA TRHLIN mm','w')+inp('POČET OŠETŘENÍ','t','qlt-'+i)+inp('REZERVA %','r')+sel('BALENÍ','pk',[['big','Sada 75 l'],['small','Sada 7,5 l']]);
+  if(l.type==='ER7')h=sel('OŠETŘENÍ','m',[['crack','Trhliny (bm)'],['area','Plocha (m²)']])+inp(c.m==='crack'?'DÉLKA TRHLIN bm':'PLOCHA m²','a')+inp(c.m==='crack'?'SPOTŘEBA l/bm':'SPOTŘEBA l/m²','b')+inp('ŠÍŘKA TRHLIN mm','w')+inp('POČET OŠETŘENÍ','t','qlt-'+i)+inp('REZERVA %','r')+sel('BALENÍ','pk',[['auto','Automaticky (nejlevněji)'],['big','Jen velké 75 l'],['small','Jen malé 7,5 l'],...(c.pk==='one'?[['one','Jeden druh sady']]:[])]);
   if(l.type==='MR3')h=inp('PLOCHA m²','a')+inp('TLOUŠŤKA mm','c')+inp('SPOTŘEBA kg/m²/mm','b')+inp('REZERVA %','r');
   return `<div style="margin-top:10px;padding:10px;border-radius:10px;background:#fff;border:1px dashed #94a3b8"><div style="font-size:12px;font-weight:800;color:#0f766e;margin-bottom:6px">🧮 PŘEPOČET MNOŽSTVÍ (dle technického listu)</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:end">${h}</div><div id="qlcr-${i}" style="margin-top:8px;font-size:13px;line-height:1.5">${lcResHtml(l)}</div></div>`;}
  window.qLc=(i,k,v)=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const l=q.lines[i];if(!l)return;const c=lcGet(l);if(!c)return;c[k]=v;
-  if(l.type==='ER7'&&k==='m')c.b=v==='crack'?'0.3':'0.6';
+  if(l.type==='ER7'&&k==='m')c.b=sp(v==='crack'?'ERt':'ERp');
   if(l.type==='ER7'&&k==='w'){const w=n(v);if(w>0){c.t=String(w<=0.3?1:w<=0.45?2:3);const te=document.getElementById('qlt-'+i);if(te)te.value=c.t;}}
-  if(l.type==='ER7'&&k==='pk'){const C=cat().ER7,f=v==='small'?10:1;l.desc=v==='small'?'ER7 – tekutý opravný systém, sada 7,5 l':C.desc;if(n(C.price))l.price=String(Math.round(n(C.price)/f*100)/100);if(n(C.cost))l.cost=String(Math.round(n(C.cost)/f*100)/100);}
-  if(l.type==='HA'&&k==='b'&&n(v)){Q.settings=Q.settings||{};Q.settings.dose=n(v);}
-  const res=lcCompute(l);if(res){l.qty=String(res.qty);l.unit=res.unit;l.note=res.note;}else l.note='';
+  const res=lcApply(l),ch=mixSync(q,true);
   save();
   if(k==='m'||k==='pk'){drawLines();return;}
+  if(ch||(res&&res.sw)){drawLines();const e=document.querySelector(`[data-lk="${i}:${k}"]`);if(e){e.value=v;e.focus();try{e.setSelectionRange(v.length,v.length);}catch(x){}}return;}
+  {const j=q.lines.indexOf(mixOf(q,l));if(j>=0){const M=q.lines[j],g=(x,f)=>{const e=document.getElementById(x+j);if(e)f(e);};g('qlq-',e=>{e.value=M.qty;});g('qls-',e=>{e.textContent=kc(lineSum(M));});g('qlp-',e=>{e.innerHTML=lpHtml(M);});}}
   const qe=document.getElementById('qlq-'+i);if(qe)qe.value=l.qty;const ue=document.getElementById('qlu-'+i);if(ue)ue.value=l.unit;
   const se=document.getElementById('qls-'+i);if(se)se.textContent=kc(lineSum(l));const pp=document.getElementById('qlp-'+i);if(pp)pp.innerHTML=lpHtml(l);
   const rr=document.getElementById('qlcr-'+i);if(rr)rr.innerHTML=lcResHtml(l);recalc();};
@@ -11431,7 +11463,8 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   const q=Q.quotes.find(x=>x.id===cur);const tb=document.getElementById('q-lines');if(!q||!tb)return;
   {const OLD='Sprej na trhliny do 0,8mm';let ch=false;try{prods().forEach(p=>{if(p.name===OLD){p.name=cat().ER7.desc;if(p.unit==='ks')p.unit='sada';ch=true;}});}catch(e){}
    (q.lines||[]).forEach(l=>{if(l.desc===OLD){l.desc=cat().ER7.desc;if(l.unit==='ks')l.unit='sada';ch=true;}if(l.calc&&LC_DEF[l.type]){const r=lcCompute(l);const nt=r&&String(n(l.qty))===String(r.qty)?r.note:(l.note||'');if(r&&nt!==l.note){l.note=nt;ch=true;}}});if(ch)save();}
-  {const C=cat();let ch=false;(q.lines||[]).forEach(l=>{const c=C[l.type];if(!c)return;if(!n(l.price)&&n(c.price)){l.price=c.price;ch=true;}if(!n(l.cost)&&n(c.cost)){l.cost=c.cost;ch=true;}});if(ch)save();}
+  if(mixSync(q,false))save();
+  {const C=cat();let ch=false;(q.lines||[]).forEach(l=>{const c=!C[l.type]?null:LC_DEF[l.type]?(x=>({price:x.price?String(x.price):'',cost:x.cost?String(x.cost):''}))(l.mixOf||(l.calc&&l.calc.cp==='small')?er7p('small'):base(l.type)):C[l.type];if(!c)return;if(!n(l.price)&&n(c.price)){l.price=c.price;ch=true;}if(!n(l.cost)&&n(c.cost)){l.cost=c.cost;ch=true;}});if(ch)save();}
   const fld=(lab,inner)=>`<div><label style="font-size:10.5px;font-weight:700;color:#64748b;display:block;margin-bottom:2px">${lab}</label>${inner}</div>`;
   tb.innerHTML=prodList()+q.lines.map((l,i)=>`<div class="qline" style="border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-bottom:10px;background:#f8fafc">
    <div style="display:grid;grid-template-columns:minmax(120px,190px) 1fr auto;gap:8px;align-items:end;margin-bottom:8px">
@@ -11555,10 +11588,10 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   if(v==='HA'&&st.m==='prev'&&n(st.b))Q.settings.dose=n(st.b);
   await save();drawLines();
  };
- window.qAddLine=async t=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const c=cat()[t];q.lines.push({type:t,desc:c.desc,qty:'1',unit:c.unit,price:c.price,cost:c.cost,disc:''});await save();drawLines(true);};
- window.qLine=(i,k,v)=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;q.lines[i][k]=v;if(['qty','price','cost','disc'].includes(k)){const s=document.getElementById('qls-'+i);if(s)s.textContent=kc(lineSum(q.lines[i]));const pp=document.getElementById('qlp-'+i);if(pp)pp.innerHTML=lpHtml(q.lines[i]);}save();recalc();};
- window.qDupLine=async i=>{const q=Q.quotes.find(x=>x.id===cur);q.lines.splice(i+1,0,JSON.parse(JSON.stringify(q.lines[i])));await save();drawLines();};
- window.qDelLine=async i=>{const q=Q.quotes.find(x=>x.id===cur);q.lines.splice(i,1);await save();drawLines();};
+ window.qAddLine=async t=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;const c=cat()[t],k=!!LC_DEF[t],b=k?base(t):c;q.lines.push({type:t,desc:c.desc,qty:k?'':'1',unit:c.unit,price:String(b.price||''),cost:String(b.cost||''),disc:''});await save();drawLines(true);if(k){const a=document.querySelector(`[data-lk="${q.lines.length-1}:a"]`);if(a)a.focus();}};
+ window.qLine=(i,k,v)=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;q.lines[i][k]=v;if(['qty','price','cost','disc'].includes(k)){const s=document.getElementById('qls-'+i);if(s)s.textContent=kc(lineSum(q.lines[i]));const pp=document.getElementById('qlp-'+i);if(pp)pp.innerHTML=lpHtml(q.lines[i]);lcRef(i);}save();recalc();};
+ window.qDupLine=async i=>{const q=Q.quotes.find(x=>x.id===cur);const c=JSON.parse(JSON.stringify(q.lines[i]));if(c.mixOf)c.calc=Object.assign({cp:'small'},LC_DEF.ER7,{pk:'small'});delete c.mixOf;delete c.mid;q.lines.splice(i+(mixOf(q,q.lines[i])?2:1),0,c);await save();drawLines();};
+ window.qDelLine=async i=>{const q=Q.quotes.find(x=>x.id===cur),d=q.lines[i];q.lines.splice(i,1);if(d&&d.mixOf){const m=q.lines.find(x=>x.mid===d.mixOf);if(m&&m.calc){m.calc.pk='big';lcApply(m);}}await save();drawLines();};
  window.qSet=(k,v)=>{const q=Q.quotes.find(x=>x.id===cur);if(!q)return;q[k]=v;save();if(['vat','discount'].includes(k))recalc();else drawSide();};
  window.qSetProject=async id=>{const q=Q.quotes.find(x=>x.id===cur);q.projectId=id;const p=(projects||[]).find(x=>x.id===id);if(p){q.customer=p.zakaznik||q.customer;if(!q.title)q.title=p.stavba||'';if(!q.email)q.email=p.email||'';if(!q.phone)q.phone=p.telefon||'';}await save();draw();};
  window.qNew=async()=>{const q={id:uid('Q'),no:nextNo(),status:'Koncept',projectId:'',customer:'',title:'',date:todayISO(),validDays:'30',vat:'21',discount:'0',note:'',lines:[]};Q.quotes.push(q);cur=q.id;await save();draw();};
@@ -11908,12 +11941,14 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  const pi='width:100%;box-sizing:border-box;min-height:40px;font-size:15px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff';
  const pf=(l,i)=>`<div><label style="font-size:10.5px;font-weight:700;color:#64748b;display:block;margin-bottom:2px">${l}</label>${i}</div>`;
  function pcDraw(){const m=document.getElementById('pc-main');if(!m)return;Q.settings=Q.settings||{};const sc=suppCur();
+  {const C=cat();let ch=false;prods().forEach(p=>{const c=C[p.type];if(!c||String(p.code||'').toUpperCase()!==p.type+'-01')return;if(!n(p.price)&&n(c.price)){p.price=c.price;ch=true;}if(!n(p.cost)&&n(c.cost)&&sc==='CZK'){p.cost=c.cost;ch=true;}});if(ch)save();}
   m.innerHTML=`<div class="qbox"><h3>⚙️ Nastavení</h3><div class="qg">${pf('DODAVATEL FAKTURUJE V',`<select style="${pi}" onchange="pcSet('suppCur',this.value)"><option ${sc==='CZK'?'selected':''}>CZK</option><option ${sc==='EUR'?'selected':''}>EUR</option></select>`)}${pf('KURZ KČ/€ (Z NASTAVENÍ CRM)',`<input style="${pi}" value="${fxr().toFixed(2).replace('.',',')}" readonly>`)}${pf('MINIMÁLNÍ MARŽE % (VŠE)',`<input style="${pi}" inputmode="decimal" value="${E(Q.settings.minMargin||'')}" placeholder="např. 20" oninput="pcSet('minMargin',this.value)">`)}</div><div style="font-size:12.5px;color:#64748b;margin-top:8px">Nákupní ceny v ceníku zadávej v měně, ve které fakturuje dodavatel (${sc}). V nabídkách se z nich počítá marže v Kč podle kurzu. Řádek pod minimální marží se označí ⚠️.</div></div>
+  <div class="qbox"><h3>📐 Spotřeby materiálů</h3>${spotHtml()}</div>
   ${prods().map(p=>{const c=costCzk(p),mg=n(p.price)?(n(p.price)-c)/n(p.price)*100:null,mn=n(p.minMargin)||minGlobal();return `<div class="qbox"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><b style="flex:1">${E(p.code)} · ${E(p.name)}</b>${mg!==null&&n(p.cost)?`<b style="color:${mg<mn?'#b45309':'#0f766e'}">marže ${f2(mg)} %${mg<mn?' ⚠️':''}</b>`:''}<button class="btn btn-sm" onclick="pcDel('${p.id}')">🗑</button></div><div class="qg">${pf('KÓD',`<input style="${pi}" value="${E(p.code)}" oninput="pcP('${p.id}','code',this.value)">`)}${pf('NÁZEV',`<input style="${pi}" value="${E(p.name)}" oninput="pcP('${p.id}','name',this.value)">`)}${pf('DRUH',`<select style="${pi}" onchange="pcP('${p.id}','type',this.value)">${Object.keys(TYPES).map(k=>`<option value="${k}" ${p.type===k?'selected':''}>${TYPES[k]}</option>`).join('')}</select>`)}${pf('JEDNOTKA',`<input style="${pi}" value="${E(p.unit)}" oninput="pcP('${p.id}','unit',this.value)">`)}${pf('PRODEJNÍ CENA Kč',`<input style="${pi}" inputmode="decimal" value="${E(p.price)}" oninput="pcP('${p.id}','price',this.value)" onchange="pcDraw()">`)}${pf('NÁKUPNÍ CENA ('+sc+')',`<input style="${pi}" inputmode="decimal" value="${E(p.cost)}" oninput="pcP('${p.id}','cost',this.value)" onchange="pcDraw()">`)}${pf('MIN. MARŽE % (JINÁ NEŽ VÝCHOZÍ)',`<input style="${pi}" inputmode="decimal" value="${E(p.minMargin||'')}" oninput="pcP('${p.id}','minMargin',this.value)">`)}</div></div>`;}).join('')}
   <button class="btn btn-primary" onclick="pcAdd()">+ Přidat produkt</button>`;}
  window.pcDraw=pcDraw;
  window.pcSet=async(k,v)=>{Q.settings=Q.settings||{};Q.settings[k]=v;await save();if(k==='suppCur')pcDraw();};
- window.pcP=(id,k,v)=>{const p=prods().find(x=>x.id===id);if(!p)return;p[k]=v;save();};
+ window.pcP=(id,k,v)=>{const p=prods().find(x=>x.id===id);if(!p)return;p[k]=v;save();SP_ROW.forEach(x=>document.querySelectorAll('[data-spc="'+x[0]+'"]').forEach(e=>{e.textContent=spCena(x[0]);}));};
  window.pcAdd=async()=>{prods().push({id:uid('PR'),code:'NOVY-'+(prods().length+1),name:'Nový produkt',type:'CUS',unit:'ks',price:'',cost:'',minMargin:''});await save();pcDraw();};
  window.pcDel=async id=>{if(!confirm('Smazat produkt z ceníku? Řádky v dokladech zůstanou.'))return;Q.products=prods().filter(p=>p.id!==id);await save();pcDraw();};
  function withCur(q,fn){const old=CURSYM;CURSYM=q._cur==='EUR'?' €':' Kč';try{return fn();}finally{CURSYM=old;}}
@@ -12393,7 +12428,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   if((m=take(o,M_RE)))x.marze=val(m);if((m=take(o,PR_RE)))x.prir=val(m);
   if((m=take(o,new RegExp('nakup\\w*\\s*(?:cen\\w*\\s*)?(?:za|po|je|:)?\\s*'+NUM+'\\s*(?:kc|korun)?'))))l.cost=String(bNum(m[1]));
   const V=seg.prod?'':type;
-  if(V==='HA'||V==='ER7'||V==='MR3')l.calc=Object.assign({},LC_DEF[V]);
+  if(V==='HA'||V==='ER7'||V==='MR3'){l.calc=Object.assign({},LC_DEF[V]);if(V==='ER7')l.calc.pk='one';if(!seg.prod){const b=base(V);if(b.price)l.price=String(b.price);if(b.cost&&!/nakup/.test(t.slice(seg.a,seg.z)))l.cost=String(b.cost);}}
   if(V==='HA'){if((m=take(o,new RegExp('(?:davk\\w*\\s*)?'+NUM+'\\s*kg\\s*(?:/|na)\\s*(?:m3|m³|kubi\\w*)')))||(m=take(o,new RegExp('davk\\w*\\s*(?:je|bude|:)?\\s*'+NUM))))l.calc.b=String(bNum(m[1]));
    const bag=qm(o,'pyt\\w*'),m3=qm(o,'m3|m³|kubi\\w*|metr\\w* krychlov\\w*'),tn=qm(o,'t|tun\\w*'),kg=qm(o,'kg|kil\\w*');
    if(m3)l.calc.a=String(m3);else if(bag)l.qty=String(bag*25);else if(kg||tn)l.qty=String(kg||tn*1000);else x.ask='kolik kg, nebo na kolik m³ betonu';}
@@ -12402,16 +12437,16 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    if(m2){l.calc.a=String(m2);if(th)l.calc.c=String(th);else x.ask='jaká tloušťka v mm';}else if(bag)l.qty=String(bag);else if(kg||tn){const k=kg||tn*1000;l.qty=String(Math.ceil(k/15-1e-9));l.note=`${qcNum(k)} kg → ${l.qty} × pytel 15 kg`;}else x.ask='kolik pytlů, nebo kolik m² a tloušťka v mm';}
   if(V==='ER7'){const w=qm(o,'mm|milimetr\\w*'),small=/\bmal\w*/.test(o.t)||/\b7[.,]5\s*l/.test(o.t),big=/\b75\s*l/.test(o.t);if(small||big)o.t=o.t.replace(/\b(?:75|7[.,]5)\s*l\b/,s=>' '.repeat(s.length));
    const sd=qm(o,'(?:mal\\w*\\s*|velk\\w*\\s*)?(?:sad\\w*|ks|kus\\w*)'),bm=qm(o,'bm|bezn\\w* metr\\w*|metr\\w* trhlin\\w*|m trhlin\\w*|m'),m2=bm?0:qm(o,'m2|m²|metr\\w* ctverec\\w*|ctverec\\w*'),L=qm(o,'l|litr\\w*');
-   if(small){l.calc.pk='small';l.desc='ER7 – tekutý opravný systém, sada 7,5 l';if(n(l.price))l.price=pr2(n(l.price)/10);if(n(l.cost))l.cost=pr2(n(l.cost)/10);}
+   if(small){const b=er7p('small');l.calc.pk=l.calc.cp='small';l.desc=ER_S;if(b.price)l.price=pr2(b.price);if(b.cost)l.cost=pr2(b.cost);}else if(big)l.calc.pk='big';
    if(w){l.calc.w=String(w);l.calc.t=String(w<=0.3?1:w<=0.45?2:3);}
-   if(bm){l.calc.m='crack';l.calc.a=String(bm);l.calc.b='0.3';}else if(m2){l.calc.m='area';l.calc.a=String(m2);l.calc.b='0.6';}else if(sd)l.qty=String(sd);else if(L)l.qty=String(Math.ceil(L/(small?7.5:75)-1e-9));else x.ask='kolik sad, nebo kolik metrů trhlin / m²';}
+   if(bm){l.calc.m='crack';l.calc.a=String(bm);l.calc.b=sp('ERt');}else if(m2){l.calc.m='area';l.calc.a=String(m2);l.calc.b=sp('ERp');}else if(sd)l.qty=String(sd);else if(L)l.qty=String(Math.ceil(L/(small?7.5:75)-1e-9));else x.ask='kolik sad, nebo kolik metrů trhlin / m²';}
   const cena=take(o,new RegExp('(?:(?:po|za|cen\\w*|prodej\\w*)\\s*(?:za|po|je|bude|:)?\\s*'+NUM+'\\s*(?:kc|korun\\w*|,-)?(?:\\s*/\\s*\\w+)?|'+NUM+'\\s*(?:kc|korun\\w*|,-))(?![a-z0-9])'));
   if(cena){l.price=String(val(cena));x.fix=1;}
   if(!['HA','MR3','ER7'].includes(V)){const u=/([\d.,]+)\s*(m2|m²|m3|m³|bm|kg|hod\w*|h|km|ks|kus\w*|sad\w*|pyt\w*|x)(?![a-z0-9])/.exec(o.t);
    if(u){l.qty=String(bNum(u[1]));const U={m2:'m²','m²':'m²',m3:'m³','m³':'m³',bm:'bm',kg:'kg',km:'km',h:'hod'}[u[2]];if(U||/^hod/.test(u[2]))l.unit=U||'hod';}
    else{const b=!cena&&new RegExp(NUM).exec(o.t);if(type==='TRN'){l.qty='1';if(b){l.price=String(bNum(b[1]));x.fix=1;}}else if(type==='LAB'){if(cena||b){l.qty='1';l.unit='ks';if(b){l.price=String(bNum(b[1]));x.fix=1;}}else x.ask='kolik m² nebo hodin';}else if(b)l.qty=String(bNum(b[1]));else x.ask='kolik kusů';}}
   bCalc(x);x.zb=o.t;return x;}
- function bCalc(x){const l=x.l;if(l.calc&&n(l.calc.a)){const r=lcCompute(l);if(r){l.qty=String(r.qty);l.unit=r.unit;l.note=r.note;x.warn=r.warn;}}}
+ function bCalc(x){const l=x.l;if(l.calc&&n(l.calc.a)){const pc=l.price,r=lcApply(l);if(r){if(x.fix)l.price=pc;x.warn=r.warn;}}}
  function bPrice(d){d.items.forEach(x=>{const l=x.l;if(x.hand)return;const own=x.marze!=null||x.prir!=null;if(x.fix&&!own)return;
    if(x.zakl==null)x.zakl=l.price;x.moc=0;const mz=x.marze!=null?x.marze:(x.prir!=null?null:d.marze),pz=x.prir!=null?x.prir:(x.marze!=null?null:d.prir),c=n(l.cost);x.bezN=0;
    if(mz==null&&pz==null){l.price=x.zakl;return;}
