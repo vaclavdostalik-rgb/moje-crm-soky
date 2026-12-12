@@ -11613,7 +11613,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${E(q.no)}</title><style>
   @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#0f172a;margin:0;padding:28px;font-size:13px;line-height:1.45}
   .hd{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #0f766e;padding-bottom:14px}
-  .brand{display:flex;gap:14px;align-items:center}.logo{width:54px;height:54px;border-radius:12px;background:#1e3a8a;color:#fff;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;flex:none}
+  .brand{display:flex;gap:14px;align-items:center}.logo{width:66px;height:66px;flex:none}.logo svg{display:block;width:66px;height:66px}
   .cn{font-size:21px;font-weight:800}.cm{font-size:11.5px;color:#475569;margin-top:3px}
   .dt{text-align:right}.dt h1{margin:0;font-size:22px;color:#0f766e;letter-spacing:.5px}.dt div{margin-top:3px}
   .two{display:flex;gap:16px;margin-top:18px}.bx{flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px}.bx .k{font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:3px}
@@ -11624,7 +11624,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   .ft{margin-top:34px;display:flex;justify-content:space-between;gap:20px;font-size:11.5px;color:#475569;border-top:1px solid #cbd5e1;padding-top:10px}
   .sg{margin-top:36px;width:240px;border-top:1px solid #0f172a;padding-top:4px;font-size:11.5px;color:#475569}
   </style></head><body>
-  <div class="hd"><div class="brand"><div class="logo">SB</div><div><div class="cn">${E(c.name)}</div><div class="cm">${meta}</div></div></div>
+  <div class="hd"><div class="brand"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" width="66" height="66" viewBox="0 0 100 100"><rect width="100" height="100" rx="13" fill="#1f2a35"/><text x="50" y="63" text-anchor="middle" fill="#ffffff" font-family="Inter,-apple-system,Helvetica,Arial,sans-serif" font-size="43" font-weight="800" letter-spacing="-1">SB</text><rect x="17" y="76" width="22" height="6" fill="#2e8b57"/><rect x="39" y="76" width="22" height="6" fill="#1f6cb5"/><rect x="61" y="76" width="22" height="6" fill="#e07b1f"/></svg></div><div><div class="cn">${E(c.name)}</div><div class="cm">${meta}</div></div></div>
   <div class="dt"><h1>${E(q._title||(q._ord?(q._ord==='supp'?'OBJEDNÁVKA ZBOŽÍ':'PRODEJNÍ OBJEDNÁVKA'):'CENOVÁ NABÍDKA'))}</h1><div><b>č. ${E(q.no)}</b></div><div>${E(q._dlbl||'Datum')}: ${E(dcz(q.date))}</div>${q._hdr?q._hdr.map(s=>`<div>${E(s)}</div>`).join(''):q._ord?(q._exp?`<div>Požadované dodání: ${E(dcz(q._exp))}</div>`:''):`<div>Platnost do: ${E(validTo(q))}</div>`}</div></div>
   <div class="two"><div class="bx"><div class="k">${q._ord==='supp'?'Odběratel':'Dodavatel'}</div><b>${E(c.name)}</b>${c.addr?'<br>'+E(c.addr).replace(/\n/g,'<br>'):''}${c.ico?'<br>IČO: '+E(c.ico):''}</div><div class="bx"><div class="k">${q._ord==='supp'?'Dodavatel':'Odběratel'}</div><b>${E(q.customer)}</b>${q._pi?'<br>'+E(q._pi).replace(/\n/g,'<br>'):''}</div></div>
   ${q.title?`<div style="margin-top:14px"><b>${q._ord?'Předmět objednávky':'Předmět nabídky'}:</b> ${E(q.title)}</div>`:''}
@@ -11722,7 +11722,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   const CZ=s=>f2(s);
   newPage();
   /* hlavička */
-  x.fillStyle='#1e3a8a';rr(M,y,84,84,16);x.fill();txt('SB',M+42,y+24,{sz:36,b:1,c:'#fff',al:'center'});
+  x.fillStyle='#1f2a35';rr(M,y,84,84,11);x.fill();txt('SB',M+42,y+20,{sz:36,b:1,c:'#fff',al:'center'});['#2e8b57','#1f6cb5','#e07b1f'].forEach((c,i)=>{x.fillStyle=c;x.fillRect(M+14+i*19,y+64,i<2?19:18,5);});
   txt(c.name,M+104,y+4,{sz:36,b:1});
   const meta=[c.addr&&c.addr.replace(/\n/g,', '),(c.ico?'IČO: '+c.ico:'')+(c.dic?'   DIČ: '+c.dic:''),[c.email,c.tel,c.web].filter(Boolean).join('  ·  ')].filter(s=>s&&s.trim());
   meta.forEach((m,i)=>txt(m,M+104,y+48+i*24,{sz:18,c:'#475569'}));
