@@ -1412,7 +1412,7 @@
     <div class="box" style="border-color:#93c5fd; background:#eff6ff;">
       <h3 style="color:var(--primary);">Napiš příkaz (co mám udělat nebo vyhledat)</h3>
       <div style="display:flex; gap:8px;">
-        <input type="text" id="ai-cmd-input" placeholder="Např. najdi GEMO a.s., spící projekty 14 dní, končící nabídky, záloha..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); runAiCommand(); }">
+        <textarea id="ai-cmd-input" rows="3" style="flex:1; resize:vertical;" placeholder="Např. udělej nabídku pro GEMO na HA na 120 m3 a 50 pytlů MR3 s marží 30 %" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); runAiCommand(); }"></textarea>
         <button type="button" class="btn btn-primary" onclick="runAiCommand()">▶ Spustit</button>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
@@ -1427,6 +1427,8 @@
       <h3>Výsledek & akce</h3>
       <div id="ai-cmd-output" style="display:flex; flex-direction:column; gap:8px; font-size:14px; line-height:1.45;">
         <div class="meta-line">Napiš příkaz výše — např.:
+          <br>• <em>„udělej nabídku pro Hustopeče na HA na 120 m³ betonu s marží 30 %“</em>
+          <br>• <em>„nabídka pro GEMO: 50 pytlů MR3, 3 sady ER7, doprava 2500, sleva 5 %“</em>
           <br>• <em>„najdi gemo“</em> nebo <em>„otevři zákazníka gemo“</em>
           <br>• <em>„najdi nabídku N3271772035“</em>
           <br>• <em>„spící projekty 14 dní“</em> nebo <em>„končící nabídky“</em>
@@ -7449,7 +7451,7 @@ function quickAiPrompt(txt) {
   runAiCommand();
 }
 
-function runAiCommand() {
+async function runAiCommand() {
   const inp = document.getElementById('ai-cmd-input');
   const out = document.getElementById('ai-cmd-output');
   if (!inp || !out) return;
@@ -7457,14 +7459,20 @@ function runAiCommand() {
   const q = norm(raw);
   if (!q) return;
 
-  if (q.includes('spic') || q.includes('spící') || q.includes('pohyb')) {
+  // 1) přidání úkolu, 2) nachystání nabídky, 3) ostatní příkazy
+  const isTask = /^(?:pridej|novy)\s+ukol/.test(q);
+  if (!isTask && window.qBot && await window.qBot(raw)) { inp.value = ''; return; }
+
+  if (isTask) { /* vyřeší se níže */ }
+  else if (/^(?:najdi|hledej|otevri)\s/.test(q)) { /* hledání níže */ }
+  else if (q.includes('spic') || q.includes('spící') || q.includes('pohyb')) {
     const days = q.includes('30') ? 30 : 14;
     closeAiModal();
     jumpToSleepingProjects(days);
     showToast(`Zobrazeny spící aktivní projekty (${days}+ dnů bez pohybu).`);
     return;
   }
-  if (q.includes('konc') || q.includes('platnost') || q.includes('nabidk')) {
+  if (!isTask && !/^(?:najdi|hledej|otevri)\s/.test(q) && (q.includes('konc') || q.includes('platnost') || q.includes('nabidk'))) {
     closeAiModal();
     jumpToExpiringAttachments();
     return;
@@ -7499,7 +7507,7 @@ function runAiCommand() {
   }
 
   // Search matching customers, projects, and reps
-  const cleaned = q.replace(/^(najdi|hledej|otevri|otevři|zakaznik|zákazník|firma|nabidka|nabídka|projekt)\s+/i, '').trim() || q;
+  const cleaned = q.replace(/^(?:(?:najdi|hledej|otevri|zakaznika?|firm[au]|nabidk[au]|projekt)\s+)+/i, '').trim() || q;
   const firms = [...new Set(projects.map(p => p.zakaznik).filter(Boolean))].filter(f => norm(f).includes(cleaned)).slice(0, 5);
   const projs = projects.filter(p => norm(`${p.zakaznik} ${p.stavba} ${p.nabidka} ${p.prodejce}`).includes(cleaned)).slice(0, 6);
 
@@ -12352,6 +12360,147 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   if(pcb&&!document.getElementById('kkBtnHeader')){const b=document.createElement('button');b.id='kkBtnHeader';b.className='btn btn-teal';b.textContent='⚖️ Srovnat s konkurencí';b.onclick=()=>openKonkurence();pcb.insertAdjacentElement('afterend',b);}
  }
  addBtn();new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true});
+ /* ===== 🤖 ASISTENT – nachystá nabídku z věty (vše se počítá v zařízení, nic se nikam neposílá) =====
+    marže = zisk / prodejní cena (stejně jako jinde v nabídkách); přirážka = zisk / nákupní cena */
+ let bD=null;
+ const bN=s=>String(s||'').normalize('NFC').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ const NUM='(\\d{1,3}(?:[ \\u00a0]\\d{3})+(?:[.,]\\d+)?|\\d+(?:[.,]\\d+)?)',bNum=s=>n(String(s).replace(/[\s ]/g,''));
+ const P_RE={HA:/\bhealing\s*agent\w*|\bha\b/,MR3:/\bmr\s?-?3\b|\bsanacni\w* malt\w*/,ER7:/\ber\s?-?7\b/,LAB:/\b(?:prac[eiu]|aplikac[eiu]|montaz\w*)\b/,TRN:/\bdoprav\w*/};
+ const B_PCT='(?:%|procent\\w*)';
+ const M_RE=new RegExp(`(?:marz\\w*\\s*(?:bude|je|na|ve vysi|tak|:)?\\s*${NUM}\\s*${B_PCT}?|${NUM}\\s*-?\\s*${B_PCT}\\s*(?:ni\\s*)?marz\\w*)`);
+ const PR_RE=new RegExp(`(?:prirazk\\w*\\s*(?:bude|je|na|:)?\\s*${NUM}\\s*${B_PCT}?|${NUM}\\s*${B_PCT}\\s*prirazk\\w*)`);
+ const S_RE=new RegExp(`(?:slev\\w*\\s*(?:bude|je|na|ve vysi|:)?\\s*${NUM}\\s*${B_PCT}?|${NUM}\\s*${B_PCT}\\s*slev\\w*)`);
+ const V_RE=new RegExp(`(?:platnost\\w*\\s*(?:na|bude|je|:)?\\s*${NUM}\\s*(dn\\w*|den|tydn\\w*|tyden|mesic\\w*)?|plati\\w*\\s*${NUM}\\s*(dn\\w*|den|tydn\\w*|tyden|mesic\\w*))`);
+ const D_RE=new RegExp(`(?:\\bdph\\s*${NUM}\\s*${B_PCT}?|${NUM}\\s*${B_PCT}\\s*dph)`);
+ const cut=(t,m)=>t.slice(0,m.index)+' '.repeat(m[0].length)+t.slice(m.index+m[0].length);
+ const val=m=>bNum(m.slice(1).find(x=>x!=null&&/\d/.test(x)));
+ const take=(o,re)=>{const m=re.exec(o.t);if(!m)return null;o.t=cut(o.t,m);return m;};
+ function bProdRe(){const r=[];Object.keys(P_RE).forEach(k=>r.push({type:k,re:P_RE[k]}));
+  prods().forEach(p=>{if(['HA','MR3','ER7'].includes(p.type)&&String(p.code||'').toUpperCase()===p.type+'-01')return;[p.code,p.name].forEach(x=>{x=bN(x).trim();if(x.length>=3)r.unshift({type:p.type||'CUS',prod:p,re:new RegExp('(?:^|[^a-z0-9])('+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![a-z0-9])')});});});return r;}
+ function bMentions(t){const out=[];bProdRe().forEach(x=>{const re=new RegExp(x.re.source,'g');let m;while((m=re.exec(t))){const s=m.index,e=s+m[0].length;if(!out.some(o=>s<o.e&&e>o.s))out.push({type:x.type,prod:x.prod||null,s,e});if(!m[0].length)re.lastIndex++;}});return out.sort((a,b)=>a.s-b.s);}
+ /* text rozdělí na úseky po produktech; pořadí „20 pytlů MR3“ i „MR3 20 pytlů“ */
+ function bSplit(t){const M=bMentions(t);if(!M.length)return[];const b=[0];
+  for(let i=1;i<M.length;i++){const gap=t.slice(M[i-1].e,M[i].s);let at=-1;const re=/(?:[;+\n]|,(?!\d)|\s(?:a|plus|dale|jeste|k tomu)\s)/g;let m;while((m=re.exec(gap))){at=m.index+m[0].length;re.lastIndex=m.index+1;}
+   const pred=new RegExp(NUM+'\\s*(?:kg|pyt\\w*|sad\\w*|ks|t|tun\\w*|m2|m3|l|x)?\\s*$').test(t.slice(b[i-1],M[i-1].s));
+   b.push(at>=0?M[i-1].e+at:(pred?M[i-1].e:M[i].s));}
+  return M.map((m,i)=>({type:m.type,prod:m.prod,a:b[i],z:i+1<M.length?b[i+1]:t.length,ms:m.s,me:m.e}));}
+ const qm=(o,u)=>{const m=take(o,new RegExp(NUM+'\\s*(?:'+u+')(?![a-z0-9])'));return m?bNum(m[1]):0;};
+ function bItem(seg,t){
+  const o={t:t.slice(seg.a,seg.ms)+' '.repeat(seg.me-seg.ms)+t.slice(seg.me,seg.z)},type=seg.type,C=cat()[type]||cat().CUS,p=seg.prod||prods().find(x=>x.type===type&&['HA','MR3','ER7'].includes(type))||null;
+  const l={type,code:p?p.code:'',desc:(p&&p.name)||C.desc,qty:'',unit:(p&&p.unit)||C.unit,price:String((p&&p.price)||C.price||''),cost:'',disc:''};
+  l.cost=p&&n(p.cost)?pr2(costCzk(p)):String(C.cost||'');
+  const x={l,ask:'',type};let m;
+  if((m=take(o,M_RE)))x.marze=val(m);if((m=take(o,PR_RE)))x.prir=val(m);
+  if((m=take(o,new RegExp('nakup\\w*\\s*(?:cen\\w*\\s*)?(?:za|po|je|:)?\\s*'+NUM+'\\s*(?:kc|korun)?'))))l.cost=String(bNum(m[1]));
+  const V=seg.prod?'':type;
+  if(V==='HA'||V==='ER7'||V==='MR3')l.calc=Object.assign({},LC_DEF[V]);
+  if(V==='HA'){if((m=take(o,new RegExp('(?:davk\\w*\\s*)?'+NUM+'\\s*kg\\s*(?:/|na)\\s*(?:m3|m³|kubi\\w*)')))||(m=take(o,new RegExp('davk\\w*\\s*(?:je|bude|:)?\\s*'+NUM))))l.calc.b=String(bNum(m[1]));
+   const bag=qm(o,'pyt\\w*'),m3=qm(o,'m3|m³|kubi\\w*|metr\\w* krychlov\\w*'),tn=qm(o,'t|tun\\w*'),kg=qm(o,'kg|kil\\w*');
+   if(m3)l.calc.a=String(m3);else if(bag)l.qty=String(bag*25);else if(kg||tn)l.qty=String(kg||tn*1000);else x.ask='kolik kg, nebo na kolik m³ betonu';}
+  if(V==='MR3'){let th=qm(o,'mm|milimetr\\w*');if(!th){const c=qm(o,'cm|centimetr\\w*');if(c)th=c*10;}
+   const bag=qm(o,'pyt\\w*|ks|kus\\w*'),m2=qm(o,'m2|m²|metr\\w* ctverec\\w*|ctverec\\w*|metr\\w*'),tn=qm(o,'t|tun\\w*'),kg=qm(o,'kg|kil\\w*');
+   if(m2){l.calc.a=String(m2);if(th)l.calc.c=String(th);else x.ask='jaká tloušťka v mm';}else if(bag)l.qty=String(bag);else if(kg||tn){const k=kg||tn*1000;l.qty=String(Math.ceil(k/15-1e-9));l.note=`${qcNum(k)} kg → ${l.qty} × pytel 15 kg`;}else x.ask='kolik pytlů, nebo kolik m² a tloušťka v mm';}
+  if(V==='ER7'){const w=qm(o,'mm|milimetr\\w*'),small=/\bmal\w*/.test(o.t)||/\b7[.,]5\s*l/.test(o.t),big=/\b75\s*l/.test(o.t);if(small||big)o.t=o.t.replace(/\b(?:75|7[.,]5)\s*l\b/,s=>' '.repeat(s.length));
+   const sd=qm(o,'(?:mal\\w*\\s*|velk\\w*\\s*)?(?:sad\\w*|ks|kus\\w*)'),bm=qm(o,'bm|bezn\\w* metr\\w*|metr\\w* trhlin\\w*|m trhlin\\w*|m'),m2=bm?0:qm(o,'m2|m²|metr\\w* ctverec\\w*|ctverec\\w*'),L=qm(o,'l|litr\\w*');
+   if(small){l.calc.pk='small';l.desc='ER7 – tekutý opravný systém, sada 7,5 l';if(n(l.price))l.price=pr2(n(l.price)/10);if(n(l.cost))l.cost=pr2(n(l.cost)/10);}
+   if(w){l.calc.w=String(w);l.calc.t=String(w<=0.3?1:w<=0.45?2:3);}
+   if(bm){l.calc.m='crack';l.calc.a=String(bm);l.calc.b='0.3';}else if(m2){l.calc.m='area';l.calc.a=String(m2);l.calc.b='0.6';}else if(sd)l.qty=String(sd);else if(L)l.qty=String(Math.ceil(L/(small?7.5:75)-1e-9));else x.ask='kolik sad, nebo kolik metrů trhlin / m²';}
+  const cena=take(o,new RegExp('(?:(?:po|za|cen\\w*|prodej\\w*)\\s*(?:za|po|je|bude|:)?\\s*'+NUM+'\\s*(?:kc|korun\\w*|,-)?(?:\\s*/\\s*\\w+)?|'+NUM+'\\s*(?:kc|korun\\w*|,-))(?![a-z0-9])'));
+  if(cena){l.price=String(val(cena));x.fix=1;}
+  if(!['HA','MR3','ER7'].includes(V)){const u=/([\d.,]+)\s*(m2|m²|m3|m³|bm|kg|hod\w*|h|km|ks|kus\w*|sad\w*|pyt\w*|x)(?![a-z0-9])/.exec(o.t);
+   if(u){l.qty=String(bNum(u[1]));const U={m2:'m²','m²':'m²',m3:'m³','m³':'m³',bm:'bm',kg:'kg',km:'km',h:'hod'}[u[2]];if(U||/^hod/.test(u[2]))l.unit=U||'hod';}
+   else{const b=!cena&&new RegExp(NUM).exec(o.t);if(type==='TRN'){l.qty='1';if(b){l.price=String(bNum(b[1]));x.fix=1;}}else if(type==='LAB'){if(cena||b){l.qty='1';l.unit='ks';if(b){l.price=String(bNum(b[1]));x.fix=1;}}else x.ask='kolik m² nebo hodin';}else if(b)l.qty=String(bNum(b[1]));else x.ask='kolik kusů';}}
+  bCalc(x);x.zb=o.t;return x;}
+ function bCalc(x){const l=x.l;if(l.calc&&n(l.calc.a)){const r=lcCompute(l);if(r){l.qty=String(r.qty);l.unit=r.unit;l.note=r.note;x.warn=r.warn;}}}
+ function bPrice(d){d.items.forEach(x=>{const l=x.l;if(x.hand)return;const own=x.marze!=null||x.prir!=null;if(x.fix&&!own)return;
+   if(x.zakl==null)x.zakl=l.price;x.moc=0;const mz=x.marze!=null?x.marze:(x.prir!=null?null:d.marze),pz=x.prir!=null?x.prir:(x.marze!=null?null:d.prir),c=n(l.cost);x.bezN=0;
+   if(mz==null&&pz==null){l.price=x.zakl;return;}
+   if(x.type==='TRN'&&!own||x.type==='LAB'&&!own&&!c)return;
+   if(!c){x.bezN=1;return;}
+   if(mz!=null){if(mz<100)l.price=pr2(c/(1-mz/100));else{x.moc=1;l.price=x.zakl;}}else l.price=pr2(c*(1+pz/100));});}
+ /* hledání zákazníka / stavby: podle začátků slov, aby sedělo i skloňování */
+ const STOP=new Set('udelej udelat vytvor vytvorit priprav pripravit nachystej nachystat nacen nacenit sestav sestavit napis prosim prosimte chci potrebuju potrebuji novou nova nabidku nabidka nabidky nabidce cenovou cenova mi me my na pro do od ze za po pri pod nad bez ve s se k ke u a i o v z to ten tu ta te toho tomu tohle tohoto firma firmu firmy firme spolecnost spolecnosti zakaznika zakaznik projekt projektu projektem stavba stavbu stavby akce akci mesto obec sro spol statni podnik organizace cast jejich tam taky take jeste plus dale chtel chtela chteji bude budou celkem cca asi zhruba kolem betonu beton betonu trhlin trhliny plochy plocha tloustka tloustce tloustky siroke sirka sirky vrstva davka material materialu kc korun dph ceny cena cenu nakup prodej takovou nejakou marzi marze slevou sleva platnost dni'.split(' '));
+ const toks=s=>bN(s).split(/[^a-z0-9]+/).filter(w=>w.length>=3&&!/^\d+$/.test(w)&&!STOP.has(w));
+ const same=(a,b)=>{if(a===b)return 1;const k=Math.min(a.length,b.length);if(k<4)return 0;let i=0;while(i<k&&a[i]===b[i])i++;return i>=4&&i>=k-2&&Math.abs(a.length-b.length)<=4?0.9:0;};
+ function bFind(words,raw){const W=[...new Set(words)],Pj=(projects||[]);const no=bN(raw);const byNo=Pj.find(p=>String(p.nabidka||'').length>=5&&no.includes(bN(p.nabidka)));if(byNo)return{sure:byNo,list:[]};
+  if(!W.length)return{list:[]};
+  const ds=Pj.map(p=>({p,f:toks(p.zakaznik),s:toks(p.stavba)}));const df=w=>ds.reduce((a,d)=>a+((d.f.some(x=>same(w,x))||d.s.some(x=>same(w,x)))?1:0),0);
+  const idf={};W.forEach(w=>{const k=df(w);idf[w]=k?Math.log(1+ds.length/k):0;});
+  const r=ds.map(d=>{let sc=0,hit=0;W.forEach(w=>{const a=Math.max(0,...d.f.map(x=>same(w,x))),b=Math.max(0,...d.s.map(x=>same(w,x)));const m=Math.max(a,b);if(m){sc+=m*idf[w];hit++;}});return{p:d.p,sc,hit};}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc);
+  if(!r.length)return{list:[]};const top=r[0].sc,near=r.filter(x=>x.sc>=top*0.8);
+  return{sure:near.length===1&&r[0].hit>=Math.min(2,W.length)&&r[0].hit>=W.length/2?r[0].p:null,list:near.slice(0,8).map(x=>x.p)};}
+ function bKontakt(words){if(!words.length)return[];return (contacts||[]).map(c=>{const t=toks((c.name||'')+' '+(c.org||''));return{c,k:words.filter(w=>t.some(x=>same(w,x))).length};}).filter(x=>x.k&&x.k>=Math.min(2,words.length)).sort((a,b)=>b.k-a.k).slice(0,4).map(x=>x.c);}
+ const bIs=s=>{const t=bN(s);return /nabidk|nacen/.test(t)&&!/^(?:najdi|hledej|otevri|ukaz|zobraz|pridej|novy ukol|koncici)/.test(t.trim())&&(/\b(?:udelej|udelat|vytvor\w*|priprav\w*|nachyst\w*|chyst\w*|nacen\w*|sestav\w*|napis\w*|chci|potrebuj\w*|nov[aou]\w*|udela\w*)\b/.test(t)||/nabidk\w*\s+(?:pro|na|k|ke)\b/.test(t)||bMentions(t).length>0);};
+ function bParse(raw){raw=raw.normalize('NFC');const d={raw,items:[],marze:null,prir:null,sleva:null,plat:null,dph:null,p:null,cust:'',title:'',list:[],kont:[]};
+  const o={t:bN(raw)};let m;
+  if((m=take(o,S_RE)))d.sleva=val(m);if((m=take(o,V_RE))){const j=m[2]||m[4]||'';d.plat=val(m)*(/^t/.test(j)?7:/^m/.test(j)?30:1);}if((m=take(o,D_RE)))d.dph=val(m);
+  const cnt=(o.t.match(/marz/g)||[]).length+(o.t.match(/prirazk/g)||[]).length;
+  if(cnt===1){if((m=take(o,M_RE)))d.marze=val(m);else if((m=take(o,PR_RE)))d.prir=val(m);}
+  const seg=bSplit(o.t);let rest=seg.length?'':o.t;seg.forEach(s=>{const x=bItem(s,o.t);d.items.push(x);rest+=' '+x.zb;});
+  d.words=toks(rest.replace(/\b\d\S*/g,' '));
+  const f=bFind(d.words,raw);d.p=f.sure||null;d.list=f.sure?[]:f.list;
+  const pm=/(?:^|\s)pro\s+(?:firmu\s+|zakaznika\s+|spolecnost\s+)?([^,;]+?)(?=\s+(?:na|s|se|ve|v|za|do|k|marz\w*|slev\w*|\d+)\s|[,;]|$)/i.exec(raw.normalize('NFC'));
+  if(pm){const g=pm[1].trim();const mm=bMentions(bN(g));d.novy=(mm.length?g.slice(0,mm[0].s):g).replace(/\s+\d[\s\S]*$/,'').replace(/[\s:.\-–]+$/,m=>/^\./.test(m)?'.':'').trim();}
+  if(!d.p&&!d.list.length)d.kont=bKontakt(d.words);
+  if(!d.p&&!d.list.length&&!d.kont.length&&d.novy)d.cust=d.novy;
+  bPrice(d);return d;}
+ /* doplňující pokyn k rozdělané nabídce: „marže 30“, „přidej dopravu 2500“, „slevu 5 %“, „bez ER7“ */
+ function bMore(raw){const d=bD,o={t:bN(raw)};let m,ch=false;
+  const del=/\b(?:bez|odeber|vyhod|smaz|zrus)\s+/.exec(o.t);if(del){const M=bMentions(o.t);M.forEach(x=>{const k=d.items.length;d.items=d.items.filter(i=>i.type!==x.type||(x.prod&&i.l.code!==x.prod.code));if(k!==d.items.length)ch=true;});if(ch){bPrice(d);return true;}}
+  if((m=take(o,S_RE))){d.sleva=val(m);ch=true;}if((m=take(o,V_RE))){const j=m[2]||m[4]||'';d.plat=val(m)*(/^t/.test(j)?7:/^m/.test(j)?30:1);ch=true;}if((m=take(o,D_RE))){d.dph=val(m);ch=true;}
+  const seg=bSplit(o.t);
+  if(!seg.length){if((m=take(o,M_RE))){d.marze=val(m);d.prir=null;ch=true;d.items.forEach(x=>{x.marze=x.prir=undefined;x.hand=0;if(n(x.l.cost))x.fix=0;});}else if((m=take(o,PR_RE))){d.prir=val(m);d.marze=null;ch=true;d.items.forEach(x=>{x.marze=x.prir=undefined;x.hand=0;if(n(x.l.cost))x.fix=0;});}}
+  seg.forEach(s=>{const nx=bItem(s,o.t),i=d.items.findIndex(y=>y.type===nx.type&&y.l.code===nx.l.code);
+   if(i<0)d.items.push(nx);else if(nx.ask&&(nx.marze!=null||nx.prir!=null||nx.fix)){const y=d.items[i];if(nx.fix){y.l.price=nx.l.price;y.fix=1;y.marze=y.prir=undefined;}else{y.marze=nx.marze;y.prir=nx.prir;y.fix=0;}y.hand=0;}
+   else if(nx.ask&&/tloustk/.test(nx.ask)===false&&n(d.items[i].l.calc&&d.items[i].l.calc.a)&&/\d/.test(s.type==='MR3'?o.t:'')){const th=/([\d.,]+)\s*(mm|cm)/.exec(o.t);if(th){d.items[i].l.calc.c=String(bNum(th[1])*(th[2]==='cm'?10:1));d.items[i].ask='';bCalc(d.items[i]);}}
+   else{nx.marze=nx.marze!=null?nx.marze:d.items[i].marze;d.items[i]=nx;}ch=true;});
+  if(!seg.length&&!ch){const th=/([\d.,]+)\s*(mm|cm)\b/.exec(o.t),y=d.items.find(i=>i.type==='MR3'&&/tloušť/.test(i.ask));if(th&&y){y.l.calc.c=String(bNum(th[1])*(th[2]==='cm'?10:1));y.ask='';bCalc(y);ch=true;}}
+  if(ch)bPrice(d);
+  else if(!d.p){const f=bFind(toks(raw),raw);if(f.sure||f.list.length){d.p=f.sure||null;d.list=f.sure?[]:f.list;d.cust='';d.kont=[];ch=true;}}
+  return ch;}
+ const bQ=()=>{const d=bD;return{lines:d.items.map(x=>x.l),discount:String(d.sleva||0),vat:String(d.dph!=null?d.dph:21)};};
+ const bMiss=x=>x.ask&&!n(x.l.qty)?x.ask:'';
+ function bDraw(msg){const el=document.getElementById('ai-cmd-output'),d=bD;if(!el||!d)return;resetCur();const q=bQ(),t=totals(q),cust=d.p?d.p.zakaznik:d.cust,tit=d.p?d.p.stavba:d.title;
+  const I='width:100%;box-sizing:border-box;min-height:40px;font-size:15px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff',lb=s=>`<label style="font-size:10.5px;font-weight:700;color:#64748b;display:block;margin-bottom:2px">${s}</label>`;
+  let h=msg?`<div style="background:#fef9c3;border-radius:10px;padding:9px 11px">${E(msg)}</div>`:'';
+  h+=`<div class="card" style="padding:12px"><div class="meta-line" style="font-weight:800">💼 NÁVRH NABÍDKY – zkontroluj a potvrď</div>`;
+  if(cust)h+=`<div style="font-size:16px;font-weight:800;margin-top:4px">${E(cust)}</div>${tit?`<div>${E(tit)}</div>`:''}<div class="meta-line">${d.p?'Projekt z CRM':'Bez projektu v CRM'} · <a href="#" onclick="qBotCust(-1);return false">změnit</a></div>`;
+  else{h+=`<div style="margin-top:6px;font-weight:700;color:#b45309">${d.list.length?'Pro koho to je? Vyber projekt:':d.kont.length?'Projekt jsem nenašel, ale mám kontakt:':'Pro koho to je? Napiš mi firmu nebo stavbu.'}</div>`;
+   h+=d.list.map((p,i)=>`<button type="button" class="btn" style="display:block;width:100%;text-align:left;white-space:normal;margin-top:6px" onclick="qBotCust(${i})"><b>${E(p.zakaznik)}</b>${p.stavba?' – '+E(p.stavba):''}</button>`).join('');
+   h+=d.kont.map((c,i)=>`<button type="button" class="btn" style="display:block;width:100%;text-align:left;margin-top:6px" onclick="qBotKont(${i})">👤 <b>${E(c.org||c.name)}</b>${c.org&&c.name?' · '+E(c.name):''}</button>`).join('');
+   if(d.novy)h+=`<button type="button" class="btn btn-sm" style="margin-top:6px" onclick="qBotNovy()">Použít „${E(d.novy)}“ bez projektu</button>`;}
+  h+='</div>';
+  if(!d.items.length)h+=`<div style="color:#b45309;font-weight:700">Co má v nabídce být? Napiš třeba „HA na 120 m³ a 50 pytlů MR3“.</div>`;
+  d.items.forEach((x,i)=>{const l=x.l,pz=lineProfit(l),ms=bMiss(x);
+   h+=`<div class="card" style="padding:10px 12px"><div style="display:flex;gap:8px"><b style="flex:1">${E(l.desc||TYPES[l.type])}</b><a href="#" style="color:#b91c1c;text-decoration:none" title="Odebrat" onclick="qBotDel(${i});return false">✕</a></div>${l.note?`<div class="meta-line">${E(l.note)}</div>`:''}
+   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px"><div>${lb('MNOŽSTVÍ ('+E(l.unit)+')')}<input style="${I}" inputmode="decimal" value="${E(l.qty)}" onchange="qBotSet(${i},'qty',this.value)"></div><div>${lb('NÁKUP Kč')}<input style="${I}" inputmode="decimal" value="${E(l.cost)}" onchange="qBotSet(${i},'cost',this.value)"></div><div>${lb('MARŽE %')}<input style="${I}" inputmode="decimal" value="${n(l.cost)&&n(l.price)?Math.round(pz.s?pz.m*10:(1-n(l.cost)/n(l.price))*1000)/10:''}" onchange="qBotSet(${i},'marze',this.value)"></div><div>${lb('PRODEJ Kč')}<input style="${I}" inputmode="decimal" value="${E(l.price)}" onchange="qBotSet(${i},'price',this.value)"></div></div>
+   <div style="display:flex;justify-content:space-between;margin-top:6px"><span class="meta-line">${n(l.cost)?'zisk '+kc(pz.p):''}</span><b>${kc(pz.s)}</b></div>
+   ${ms?`<div style="color:#b45309;font-weight:700">Chybí: ${E(ms)}?</div>`:''}${x.bezN?'<div style="color:#b45309;font-weight:700">Marži nespočítám, chybí nákupní cena.</div>':''}${x.moc?'<div style="color:#b45309;font-weight:700">Marže musí být pod 100 %. Nechal jsem původní cenu – nemyslíš přirážku?</div>':''}${!n(l.price)&&!x.bezN?'<div style="color:#b45309;font-weight:700">Chybí prodejní cena.</div>':''}${n(l.price)&&n(l.cost)&&n(l.price)<n(l.cost)?'<div style="color:#b91c1c;font-weight:700">⚠ Prodáváš pod nákupem.</div>':''}${minFor(l)&&n(l.cost)&&pz.s&&pz.m<minFor(l)?`<div style="color:#b91c1c;font-weight:700">⚠ Pod tvojí minimální marží ${f2(minFor(l))} %.</div>`:''}${(x.warn||[]).map(w=>`<div style="color:#b91c1c">⚠ ${E(w)}</div>`).join('')}</div>`;});
+  if(d.items.length){const bezc=d.items.some(x=>!n(x.l.cost)&&lineSum(x.l));
+   h+=`<div class="card" style="padding:12px;line-height:1.7">${n(q.discount)?`Sleva ${E(q.discount)} %: −${kc(t.disc)}<br>`:''}Celkem bez DPH: <b style="font-size:17px">${kc(t.base)}</b><br>S DPH ${E(q.vat)} %: <b>${kc(t.total)}</b><br><span style="color:${t.margin<0?'#b91c1c':'#0f766e'}">Tvůj zisk: <b>${kc(t.margin)}</b> · marže ${t.base?f2(t.margin/t.base*100):'0'} %${n(q.discount)?' (po slevě)':''}</span>${bezc?'<div class="meta-line">U položek bez nákupní ceny se počítá, že tě nic nestojí.</div>':''}<div class="meta-line">Platnost ${d.plat||30} dní</div></div>`;}
+  h+=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-primary" onclick="qBotGo()">✅ Vytvořit nabídku</button><button type="button" class="btn" onclick="qBotZrus()">Zahodit</button></div><div class="meta-line">Můžeš to ještě upravit větou nahoře, třeba „marže 30“, „přidej dopravu 2500“, „sleva 5 %“ nebo „bez ER7“.</div>`;
+  el.innerHTML=h;}
+ window.qBot=async raw=>{await load();if(bIs(raw)||!bD&&bMentions(bN(raw)).length){bD=bParse(raw);bDraw();return true;}
+  if(bD&&!/^(?:najdi|hledej|otevri|zaloh|spic|konc|dnes|nov[ay] (?:schuz|projekt))/.test(bN(raw).trim())&&bMore(raw)){bDraw();return true;}return false;};
+ window.qBotIs=raw=>bIs(raw);
+ window.qBotDraft=()=>bD;
+ window.qBotCust=i=>{if(!bD)return;if(i<0){bD.p=null;bD.cust='';bD.title='';if(!bD.list.length)bD.list=bFind(bD.words||[],'').list;}else{bD.p=bD.list[i];}bDraw();};
+ window.qBotKont=i=>{const c=bD&&bD.kont[i];if(!c)return;bD.cust=c.org||c.name;bD.email=c.email||'';bD.phone=c.phone||'';bDraw();};
+ window.qBotNovy=()=>{if(bD){bD.p=null;bD.cust=bD.novy;bDraw();}};
+ window.qBotDel=i=>{if(bD){bD.items.splice(i,1);bDraw();}};
+ window.qBotZrus=()=>{bD=null;const e=document.getElementById('ai-cmd-output');if(e)e.innerHTML='<div class="meta-line">Návrh zahozen.</div>';};
+ window.qBotSet=(i,k,v)=>{const x=bD&&bD.items[i];if(!x)return;v=String(n(v)||'');
+  if(k==='qty'){x.l.qty=v;x.l.note='';if(x.l.calc)x.l.calc=Object.assign({},LC_DEF[x.type]);x.warn=[];}
+  if(k==='price'){x.l.price=v;x.hand=1;x.bezN=0;}
+  if(k==='marze'){x.marze=n(v);x.prir=undefined;x.hand=0;x.fix=0;bPrice(bD);}
+  if(k==='cost'){x.l.cost=v;bPrice(bD);}bDraw();};
+ window.qBotGo=async()=>{const d=bD;if(!d)return;const cust=d.p?d.p.zakaznik:d.cust;if(!cust)return bDraw('Nejdřív vyber nebo napiš, pro koho nabídka je.');if(!d.items.length)return bDraw('V nabídce zatím nic není. Napiš, co tam má být.');
+  const miss=d.items.filter(x=>!n(x.l.qty)||!n(x.l.price));if(miss.length&&!confirm('U těchto položek chybí množství nebo cena:\n• '+miss.map(x=>x.l.desc||TYPES[x.type]).join('\n• ')+'\n\nVytvořit nabídku i tak a doplnit to v ní?'))return;
+  await load();build();const p=d.p||{},qt=bQ();
+  const q={id:uid('Q'),no:nextNo(),status:'Koncept',projectId:p.id||'',customer:cust,title:p.stavba||d.title||'',email:p.email||d.email||'',phone:p.telefon||d.phone||'',date:todayISO(),validDays:String(d.plat||30),vat:qt.vat,discount:qt.discount,note:'',lines:JSON.parse(JSON.stringify(qt.lines))};
+  Q.quotes.push(q);resetCur();cur=q.id;bD=null;await save();if(p.id){p.lastActivity=todayISO();try{await persistProjects();}catch(e){}}
+  const e=document.getElementById('ai-cmd-output');if(e)e.innerHTML=`<div class="card"><b>✅ Nabídka ${E(q.no)} je nachystaná.</b></div>`;const inp=document.getElementById('ai-cmd-input');if(inp)inp.value='';
+  closeAiModal();ov.style.display='flex';draw();if(typeof showToast==='function')showToast('✅ Nabídka '+q.no+' nachystaná jako koncept.');};
 })();
 
 /* ================= PIPELINE (fáze obchodu, další krok, kanban, skóre) ================= */
