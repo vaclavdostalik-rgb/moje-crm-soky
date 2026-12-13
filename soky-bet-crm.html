@@ -13289,14 +13289,14 @@ window.sokyDupDialog=(auto)=>{const groups=scan();let m=document.getElementById(
 <script>
 /* ===== 🔄 SYNCHRONIZACE iPad ⇄ Mac =====
    Data CRM se šifrují přímo v zařízení (AES-256-GCM, klíč z hesla, které zná jen uživatel)
-   a ukládají se do soukromého GitHub repozitáře (výchozí: soky-crm-sync, složka crm-sync/).
+   a ukládají se do soukromého GitHub repozitáře (výchozí: soky-radar, složka crm-sync/).
    Každá část dat (projekty, kontakty, každá příloha…) je samostatný zašifrovaný soubor,
    manifest říká, která verze platí. Změny z obou zařízení se slučují po záznamech. */
 (function(){
 const OWNER='vaclavdostalik-rgb',DIR='crm-sync',MAXB=35*1024*1024;
 const LSg=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
 const LSs=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}};
-const repo=()=>LSg('soky_sync_repo')||'soky-crm-sync',tok=()=>LSg('soky_sync_token'),pass=()=>LSg('soky_sync_pass');
+const repo=()=>LSg('soky_sync_repo')||'soky-radar',tok=()=>LSg('soky_sync_token')||LSg('soky_radar_token'),pass=()=>LSg('soky_sync_pass');
 const ready=()=>!!(tok()&&pass());
 const SKIP=k=>typeof k!=='string'||k.startsWith('__')||k==='dedupeBackup'||k==='fxState';
 const BLOB=k=>k.startsWith('file_')||k.startsWith('hand_');
@@ -13509,12 +13509,12 @@ window.syncMenu=()=>{let m=document.getElementById('sync-menu');if(m)m.remove();
  <details ${on?'':'open'} style="border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px">
   <summary style="font-weight:700;cursor:pointer">⚙️ ${on?'Změnit nastavení':'Nastavit (na iPadu i na Macu stejně)'}</summary>
   <ol style="font-size:13px;color:#475569;line-height:1.5;padding-left:18px;margin:8px 0">
-   <li>Na GitHubu založ <b>soukromý</b> repozitář <b>soky-crm-sync</b> (jen jednou).</li>
-   <li>GitHub → Settings → Developer settings → Fine-grained tokens → nový klíč: přístup jen k <b>soky-crm-sync</b>, oprávnění <b>Contents: Read and write</b>.</li>
-   <li>Sem vlož klíč a zvol heslo k šifrování. Na druhém zařízení zadej <b>stejný klíč a stejné heslo</b>.</li></ol>
+   <li>Použije se tvůj soukromý repozitář <b>soky-radar</b> a klíč z 📡 Radaru – nic nového zakládat nemusíš.</li>
+   <li>Zvol heslo k šifrování a na druhém zařízení zadej <b>stejné heslo</b>.</li>
+   <li>Kdyby GitHub hlásil, že klíč nemůže zapisovat: u klíče na GitHubu zapni <b>Contents: Read and write</b>.</li></ol>
   <div style="display:flex;flex-direction:column;gap:8px">
    <label style="font-size:12.5px;font-weight:700">Repozitář<input id="sy-repo" value="${E2(repo())}" style="width:100%;min-height:40px"></label>
-   <label style="font-size:12.5px;font-weight:700">GitHub klíč (github_pat_…)<input id="sy-tok" type="password" autocomplete="off" value="${E2(tok())}" style="width:100%;min-height:40px"></label>
+   <label style="font-size:12.5px;font-weight:700">GitHub klíč (prázdné = klíč z Radaru)<input id="sy-tok" type="password" autocomplete="off" value="${E2(LSg('soky_sync_token'))}" placeholder="${LSg('soky_radar_token')?'použije se klíč z Radaru ✅':'github_pat_…'}" style="width:100%;min-height:40px"></label>
    <label style="font-size:12.5px;font-weight:700">Heslo k šifrování<input id="sy-pass" type="password" autocomplete="new-password" value="${E2(pass())}" style="width:100%;min-height:40px"></label>
    <label style="font-size:12.5px;font-weight:700">Heslo znovu (při prvním nastavení)<input id="sy-pass2" type="password" autocomplete="new-password" style="width:100%;min-height:40px"></label>
    <div style="font-size:12px;color:#92400e;background:#fffbeb;border-radius:8px;padding:8px">Heslo si poznač. Když ho zapomeneš, data v úložišti už nikdo neotevře (v zařízeních ale zůstanou).</div>
@@ -13522,13 +13522,14 @@ window.syncMenu=()=>{let m=document.getElementById('sync-menu');if(m)m.remove();
  </details>
  <div style="text-align:right;margin-top:12px"><button type="button" class="btn btn-sm" onclick="${close}">Zavřít</button></div></div>`;
  document.body.appendChild(m);};
-window.syncOff=()=>{if(!confirm('Vypnout synchronizaci na tomto zařízení? Data tady zůstanou, jen se přestanou posílat.'))return;LSs('soky_sync_token','');LSs('soky_sync_pass','');KEY=null;lastErr='';const m=document.getElementById('sync-menu');if(m)m.remove();status();showToast('🔄 Synchronizace na tomto zařízení vypnuta.');};
+window.syncOff=()=>{if(!confirm('Vypnout synchronizaci na tomto zařízení? Data tady zůstanou, jen se přestanou posílat.'))return;LSs('soky_sync_pass','');KEY=null;lastErr='';const m=document.getElementById('sync-menu');if(m)m.remove();status();showToast('🔄 Synchronizace na tomto zařízení vypnuta.');};
 window.syncSave=async()=>{const v=id=>(document.getElementById(id).value||'').trim();
- const r=v('sy-repo')||'soky-crm-sync',t=v('sy-tok'),p=document.getElementById('sy-pass').value,p2=document.getElementById('sy-pass2').value;
- if(!/^(github_pat_|ghp_)/.test(t)){alert('Tohle nevypadá jako GitHub klíč (má začínat github_pat_).');return;}
+ const r=v('sy-repo')||'soky-radar',t=v('sy-tok'),p=document.getElementById('sy-pass').value,p2=document.getElementById('sy-pass2').value;
+ if(t&&!/^(github_pat_|ghp_)/.test(t)){alert('Tohle nevypadá jako GitHub klíč (má začínat github_pat_).');return;}
+ if(!t&&!LSg('soky_radar_token')){alert('Na tomto zařízení zatím není klíč ani v Radaru. Vlož ho sem, nebo nejdřív přes 📡 Radar → Nastavit klíč.');return;}
  if(p.length<8){alert('Heslo k šifrování musí mít aspoň 8 znaků.');return;}
- const old=[repo(),tok(),pass()];LSs('soky_sync_repo',r==='soky-crm-sync'?'':r);LSs('soky_sync_token',t);LSs('soky_sync_pass',p);KEY=null;
- const undo=()=>{LSs('soky_sync_repo',old[0]==='soky-crm-sync'?'':old[0]);LSs('soky_sync_token',old[1]);LSs('soky_sync_pass',old[2]);KEY=null;status();};
+ const old=[LSg('soky_sync_repo'),LSg('soky_sync_token'),pass()];LSs('soky_sync_repo',r==='soky-radar'?'':r);LSs('soky_sync_token',t);LSs('soky_sync_pass',p);KEY=null;
+ const undo=()=>{LSs('soky_sync_repo',old[0]);LSs('soky_sync_token',old[1]);LSs('soky_sync_pass',old[2]);KEY=null;status();};
  try{await checkRepo();
   if(!(await metaExists())){if(p!==p2){undo();alert('Toto je první nastavení – zadej heslo dvakrát stejně.');return;}}
   await unlock();}
