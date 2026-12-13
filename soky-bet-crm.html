@@ -10523,6 +10523,7 @@ async function dumpFullDb() {
   const keys = await new Promise((ok, ko) => { const q = db.transaction(STORE_NAME).objectStore(STORE_NAME).getAllKeys(); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); });
   const kv = {};
   for (const k of keys) {
+    if (typeof k === 'string' && k.startsWith('__sync')) continue; /* stav synchronizace do zálohy nepatří */
     const v = await dbGetFrom(db, k);
     kv[k] = (v && v.buffer instanceof ArrayBuffer) ? { __b64: await bufToB64(v.buffer), type: v.type, name: v.name } : v;
   }
@@ -12805,7 +12806,7 @@ async function syncProjects(){if(!window.crmReady){try{await window.crmInitDone;
   /* stejná stavba už je v Projektech (např. z radaru) → napojit tendr na ni, nezakládat duplicitu */
   if(!p&&t.title&&window.sokyFindDup){const d=window.sokyFindDup(firm,t.title,{noTender:true})||(t.zadavatel&&t.zadavatel!==firm?window.sokyFindDup(t.zadavatel,t.title,{noTender:true}):null);
    if(d){p=d;t.projectId=d.id;const tn=`[Tendr ${t.vz||''}] Zadavatel: ${t.zadavatel||'—'}${t.misto?'. Místo: '+t.misto:''}. ${t.url||''}`.trim();if(!(d.poznamka||'').includes('[Tendr'))d.poznamka=((d.poznamka||'')+'\n'+tn).trim();attachments.forEach(a=>{if(a.tenderId===t.id&&!a.projectId)a.projectId=d.id;});ch=true;}}
-  if(!p){const pid='TDR-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  if(!p){let pid=window.sokyStableId&&t.id?'TDR-P'+window.sokyStableId(t.id):'';if(!pid||projects.some(x=>x.id===pid))pid='TDR-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
    p={id:pid,zakaznik:firm,stavba:t.title||'',gd:'',nabidka:t.vz||pid,status:'Aktivní',castka:0,ht:0,datum:todayISO(),platnost:'',stredisko:'',reditel:'',poridil:'DOSTALIK',prodejce:'',kod:t.vz||'',kampan:'Tendr',duvod:'',
     poznamka:`[Tendr ${t.vz||''}] Zadavatel: ${t.zadavatel||'—'}${t.misto?'. Místo: '+t.misto:''}. ${t.url||''}`.trim(),email:'',telefon:'',termin:'',vyrobci:[],createdInCRM:true,tenderId:t.id};
    projects.unshift(p);t.projectId=pid;attachments.forEach(a=>{if(a.tenderId===t.id&&!a.projectId)a.projectId=pid;});ch=true;}
@@ -12895,7 +12896,8 @@ async function importBatch(list,nf,quiet){let n=0,u=0;for(const it of list){if(!
  if(Array.isArray(it.dokumentace)&&it.dokumentace.length)p.docLinks=it.dokumentace.filter(d=>d&&d.url).slice(0,60).map(d=>({t:String(d.nazev||'').slice(0,120),h:String(d.url)}));if(p.status&&!ST.includes(p.status))delete p.status;if(p.role&&!ROLE.includes(p.role))delete p.role;
  const ex=T.find(x=>(p.vz&&x.vz===p.vz)||(p.url&&x.url===p.url));
  if(ex){for(const k of Object.keys(p)){if(!ex[k]||(k==='docLinks'&&!(ex.docLinks||[]).length))ex[k]=p[k];else if(k==='lhuta')ex[k]=p[k];}ex.updatedAt=todayISO();u++;continue;}
- T.unshift(Object.assign({id:'TDR-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'Sledujeme',role:ROLE[0],vitez:'',vitezCena:'',poznamka:'',popis:'',projectId:'',docLinks:[],createdAt:todayISO()},p));n++;}
+ let tid=(window.sokyStableId&&(p.vz||p.url))?'TDR-'+window.sokyStableId(p.vz||p.url):'';if(!tid||T.some(x=>x.id===tid))tid='TDR-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ T.unshift(Object.assign({id:tid,status:'Sledujeme',role:ROLE[0],vitez:'',vitezCena:'',poznamka:'',popis:'',projectId:'',docLinks:[],createdAt:todayISO()},p));n++;}
  await save();if(quiet){try{badge();renderWeeklyMonSunOverview(todayISO());}catch(e){}return n;}goTab();renderTendry();try{renderWeeklyMonSunOverview(todayISO());}catch(e){}showToast('🏛 Vloženo tendrů: '+n+(u?', doplněno stávajících: '+u:'')+(nf?' • firem do Projektů: '+nf:''));}
 async function importFirms(list){if(!window.crmReady){try{await window.crmInitDone;}catch(e){}}if(!window.crmReady)return 0;let n=0;
  const PRS=['HA','MR3','ER7'];
@@ -12906,7 +12908,7 @@ async function importFirms(list){if(!window.crmReady){try{await window.crmInitDo
   const ex=f.stavba?((window.sokyFindDup&&window.sokyFindDup(f.firma,f.stavba))||projects.find(p=>norm(p.zakaznik)===norm(f.firma)&&norm(p.stavba)===norm(f.stavba))):projects.find(p=>norm(p.zakaznik)===norm(f.firma)&&(p.kampan==='Akvizice'||p.segment===seg));
   if(ex){if(!ex.segment&&seg)ex.segment=seg;if(f.reference&&!(ex.poznamka||'').includes(f.reference))ex.poznamka=((ex.poznamka||'')+'\n'+f.reference).trim();
    if(sk&&!(Number(ex.skore)>=sk))ex.skore=sk;if(prod.length&&!(ex.produkty||[]).length)ex.produkty=prod;if(!ex.email&&f.email)ex.email=f.email;if(!ex.telefon&&f.telefon)ex.telefon=f.telefon;if(!ex.web&&f.web)ex.web=f.web;if(!Number(ex.hodnotaStavby)&&Number(f.castka))ex.hodnotaStavby=Number(f.castka);doplnHodnotuZTextu(ex,f.reference);if(f.profilUrl&&!ex.profilUrl)ex.profilUrl=f.profilUrl;if(f.coCenit)ex.coCenit=String(f.coCenit);if(Array.isArray(f.dokumentace)){const D=Array.isArray(ex.dokumentace)?ex.dokumentace:[];f.dokumentace.forEach(d=>{if(d&&d.url&&!D.some(x=>x.url===d.url))D.push({nazev:String(d.nazev||''),url:String(d.url)});});ex.dokumentace=D.slice(0,60);}continue;}
-  const pid='AKV-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  let pid=window.sokyStableId?'AKV-'+window.sokyStableId(norm(f.firma)+'|'+norm(f.stavba||'')+'|'+seg):'';if(!pid||projects.some(p=>p.id===pid))pid='AKV-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   projects.unshift({id:pid,zakaznik:f.firma,stavba:f.stavba||'',gd:'',nabidka:pid,status:'Aktivní',castka:0,hodnotaStavby:Number(f.castka)||0,hvMig:1,hvProgChk:1,ht:0,datum:todayISO(),platnost:'',stredisko:'',reditel:'',poridil:'DOSTALIK',prodejce:'',kod:f.ico?('IČO '+f.ico):'',kampan:'Akvizice',duvod:'',
    poznamka:radarNote,email:f.email||'',telefon:f.telefon||'',termin:f.termin||'',vyrobci:[],createdInCRM:true,segment:seg,web:f.web||'',produkty:prod,skore:sk||undefined,radar:sk?todayISO():undefined,typStavby:f.typStavby||'',profilUrl:f.profilUrl||'',coCenit:f.coCenit?String(f.coCenit):'',dokumentace:Array.isArray(f.dokumentace)?f.dokumentace.filter(d=>d&&d.url).slice(0,60).map(d=>({nazev:String(d.nazev||''),url:String(d.url)})):[]});doplnHodnotuZTextu(projects[0],f.reference);n++;}
  if(n||list.length){await persistProjects();try{populateFilterDropdowns();renderAll();}catch(e){}}return n;}
@@ -13284,5 +13286,267 @@ window.sokyDupDialog=(auto)=>{const groups=scan();let m=document.getElementById(
  setTimeout(()=>{try{window.sokyDupDialog(true);}catch(e){console.error(e);}},4000);})();
 })();
 </script>
+<script>
+/* ===== 🔄 SYNCHRONIZACE iPad ⇄ Mac =====
+   Data CRM se šifrují přímo v zařízení (AES-256-GCM, klíč z hesla, které zná jen uživatel)
+   a ukládají se do soukromého GitHub repozitáře (výchozí: soky-crm-sync, složka crm-sync/).
+   Každá část dat (projekty, kontakty, každá příloha…) je samostatný zašifrovaný soubor,
+   manifest říká, která verze platí. Změny z obou zařízení se slučují po záznamech. */
+(function(){
+const OWNER='vaclavdostalik-rgb',DIR='crm-sync',MAXB=35*1024*1024;
+const LSg=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
+const LSs=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}};
+const repo=()=>LSg('soky_sync_repo')||'soky-crm-sync',tok=()=>LSg('soky_sync_token'),pass=()=>LSg('soky_sync_pass');
+const ready=()=>!!(tok()&&pass());
+const SKIP=k=>typeof k!=='string'||k.startsWith('__')||k==='dedupeBackup'||k==='fxState';
+const BLOB=k=>k.startsWith('file_')||k.startsWith('hand_');
+const te=new TextEncoder(),td=new TextDecoder();
+const devName=()=>{const ua=navigator.userAgent;return /iPad|iPhone/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':(/Macintosh/.test(ua)?'Mac':'zařízení');};
+
+/* stabilní ID pro položky z radaru – stejná firma/stavba dostane na obou zařízeních stejné ID */
+window.sokyStableId=s=>{s=String(s||'');let a=0x811c9dc5,b=0x1b873593;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,2246822507);}return (a>>>0).toString(36)+(b>>>0).toString(36);};
+
+/* ---------- pomocné funkce ---------- */
+const b64e=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
+const b64d=t=>{const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+const sha=async u=>hex(await crypto.subtle.digest('SHA-256',u));
+const stab=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
+const eq=(a,b)=>a===b||stab(a)===stab(b);
+const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const idArr=x=>Array.isArray(x)&&x.every(y=>isObj(y)&&y.id!=null&&y.id!=='')&&new Set(x.map(y=>String(y.id))).size===x.length;
+const empty=x=>x==null||x===''||(Array.isArray(x)&&!x.length)||(isObj(x)&&!Object.keys(x).length);
+const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('gzip'))).arrayBuffer());
+const ser=v=>v&&v.buffer instanceof ArrayBuffer?{__b64:b64e(new Uint8Array(v.buffer)),type:v.type,name:v.name}:v;
+const deser=v=>v&&typeof v.__b64==='string'?{buffer:b64d(v.__b64).buffer,type:v.type,name:v.name}:v;
+async function hashOf(v){if(v&&v.buffer instanceof ArrayBuffer){const h=await sha(new Uint8Array(v.buffer));return sha(te.encode(stab({f:h,t:v.type||'',n:v.name||''})));}return sha(te.encode(stab(v)));}
+
+/* ---------- šifrování ---------- */
+let KEY=null,KEYFOR='';
+async function deriveKey(p,salt,iter){const base=await crypto.subtle.importKey('raw',te.encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function enc(obj){const z=await pipe(te.encode(JSON.stringify(obj)),CompressionStream);const iv=crypto.getRandomValues(new Uint8Array(12));const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,z));const out=new Uint8Array(13+c.length);out[0]=1;out.set(iv,1);out.set(c,13);return out;}
+async function dec(u){if(u[0]!==1)throw new Error('Neznámý formát dat v synchronizaci.');const p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(1,13)},KEY,u.subarray(13)));return JSON.parse(td.decode(await pipe(p,DecompressionStream)));}
+
+/* ---------- GitHub ---------- */
+class GhErr extends Error{constructor(s,m){super(m);this.status=s;}}
+const API=p=>'https://api.github.com/repos/'+OWNER+'/'+encodeURIComponent(repo())+(p?'/contents/'+p:'');
+function gh(p,{method='GET',accept='application/vnd.github+json',body,ref}={}){
+ return fetch(API(p)+(method==='GET'?'?t='+Date.now()+(ref?'&ref='+ref:''):''),{method,cache:'no-store',headers:Object.assign({Authorization:'Bearer '+tok(),Accept:accept},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});}
+async function getRaw(p,ref){const r=await gh(p,{accept:'application/vnd.github.raw+json',ref});if(r.status===404)return null;if(!r.ok)throw new GhErr(r.status,'GET '+p);return new Uint8Array(await r.arrayBuffer());}
+async function put(p,u,msg){const r=await gh(p,{method:'PUT',body:{message:msg,content:b64e(u)}});if(r.ok)return true;throw new GhErr(r.status,'PUT '+p+' '+(await r.text().catch(()=>'')).slice(0,160));}
+/* Git Data API: všechny změny jednoho běhu = jeden commit; souběh dvou zařízení se pozná při posunu větve */
+async function api(path,{method='GET',body}={}){
+ const r=await fetch('https://api.github.com/repos/'+OWNER+'/'+encodeURIComponent(repo())+path+(method==='GET'?(path.includes('?')?'&':'?')+'t='+Date.now():''),{method,cache:'no-store',headers:Object.assign({Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json'},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
+ if(!r.ok)throw new GhErr(r.status,method+' '+path.split('?')[0]+' '+(await r.text().catch(()=>'')).slice(0,160));return r.status===204?null:r.json();}
+let BR='';async function checkRepo(){const r=await gh('');if(!r.ok)throw new GhErr(r.status,'repo');BR=(await r.json()).default_branch||'main';return true;}
+async function metaExists(){return !!(await getRaw(DIR+'/meta.json'));}
+async function unlock(){
+ const raw=await getRaw(DIR+'/meta.json');
+ if(!raw){const salt=crypto.getRandomValues(new Uint8Array(16)),iter=310000;KEY=await deriveKey(pass(),salt,iter);
+  await put(DIR+'/meta.json',te.encode(JSON.stringify({v:1,salt:b64e(salt),iter,check:b64e(await enc({ok:'SOKY'}))},null,1)),'CRM sync: nastavení šifrování');KEYFOR=pass();return;}
+ const m=JSON.parse(td.decode(raw));KEY=await deriveKey(pass(),b64d(m.salt),m.iter);
+ try{const c=await dec(b64d(m.check));if(c.ok!=='SOKY')throw 0;}catch(e){KEY=null;throw new GhErr(-1,'heslo');}
+ KEYFOR=pass();}
+
+/* ---------- lokální databáze (přímo, bez háčku na dbSet) ---------- */
+const tx=(mode,fn)=>openDB().then(db=>new Promise((ok,ko)=>{const t=db.transaction(STORE_NAME,mode);const r=fn(t.objectStore(STORE_NAME));t.oncomplete=()=>ok(r&&'result' in r?r.result:undefined);t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error);}));
+const idbGet=k=>tx('readonly',s=>s.get(k));
+const idbPut=(k,v)=>tx('readwrite',s=>{s.put(v,k);});
+async function snapLocal(base){
+ const keys=await tx('readonly',s=>s.getAllKeys());const h={},kv={},big=[];
+ for(const k of keys){if(SKIP(k))continue;
+  if(BLOB(k)){if(k.startsWith('file_')&&base&&base.h[k]){h[k]=base.h[k];continue;}
+   const v=await idbGet(k);if(v==null)continue;
+   if(v.buffer instanceof ArrayBuffer&&v.buffer.byteLength>MAXB){big.push(v.name||k);continue;}
+   h[k]=await hashOf(v);}
+  else{const v=await idbGet(k);if(v===undefined)continue;kv[k]=v;h[k]=await hashOf(v);}}
+ return {h,kv,big};}
+
+/* ---------- slučování ---------- */
+function m3(b,l,r,o){
+ if(eq(l,r))return l;if(eq(l,b))return r;if(eq(r,b))return l;
+ if(l===undefined)return r;if(r===undefined)return l; /* úprava má přednost před smazáním */
+ if(Array.isArray(l)&&Array.isArray(r)&&idArr(l)&&idArr(r)&&(b===undefined||idArr(b)))return mArr(b,l,r,o);
+ if(isObj(l)&&isObj(r)&&(b===undefined||isObj(b)))return mObj(b,l,r,o);
+ if(o.noBase){if(empty(l))return r;if(empty(r))return l;return o.preferRemote?r:l;}
+ return l;}
+function mArr(b,l,r,o){
+ const id=x=>String(x.id),B=new Map((b||[]).map(x=>[id(x),x])),L=new Map(l.map(x=>[id(x),x])),R=new Map(r.map(x=>[id(x),x])),res=[];
+ for(const x of r){const k=id(x);
+  if(L.has(k)){res.push(m3(B.get(k),L.get(k),x,o));continue;}
+  if(B.has(k)&&eq(B.get(k),x))continue; /* smazáno tady */
+  res.push(x);}
+ let prev=null;
+ for(const x of l){const k=id(x);
+  if(R.has(k)){prev=k;continue;}
+  if(B.has(k)&&eq(B.get(k),x))continue; /* smazáno na druhém zařízení */
+  const at=prev===null?0:res.findIndex(y=>id(y)===prev)+1;res.splice(at,0,x);prev=k;}
+ return res;}
+function mObj(b,l,r,o){const out={};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=m3(b?b[k]:undefined,l[k],r[k],o);if(v!==undefined)out[k]=v;}return out;}
+function idsOf(v,p,s){s=s||new Set();p=p||'';
+ if(Array.isArray(v)){for(const x of v)if(isObj(x)&&x.id!=null){const q=p+'#'+x.id;s.add(q);idsOf(x,q+'/',s);}}
+ else if(isObj(v))for(const k of Object.keys(v))if(v[k]&&typeof v[k]==='object')idsOf(v[k],p+'.'+k,s);
+ return s;}
+const lost=(a,b)=>{if(a===undefined)return 0;const A=idsOf(a),B=idsOf(b);let n=0;A.forEach(x=>{if(!B.has(x))n++;});return n||(b===undefined?1:0);};
+
+async function plan(base,loc,rem,getVal,o){
+ const bh=base?base.h:{},bkv=base?base.kv:{},remH=new Set(Object.values(rem.h));
+ const P={H:{},KV:{},upKV:{},upBlob:[],applyKV:{},getBlob:{},delBlob:[],lostL:0,lostR:0},seen=new Set();
+ for(const k of new Set([...Object.keys(loc.h),...Object.keys(rem.h),...Object.keys(bh)])){
+  const lh=loc.h[k],rh=rem.h[k],b=bh[k];
+  if(BLOB(k)){let mh;
+   if(lh===rh)mh=lh;else if(lh===b)mh=rh;else if(rh===b)mh=lh;else mh=lh!==undefined?lh:rh;
+   if(mh===undefined){if(lh!==undefined){P.lostL++;P.delBlob.push(k);}if(rh!==undefined)P.lostR++;continue;}
+   P.H[k]=mh;
+   if(mh!==lh)P.getBlob[k]=mh;else if(!remH.has(mh)&&!seen.has(mh)){seen.add(mh);P.upBlob.push(k);}
+   continue;}
+  const lv=loc.kv[k];let rv;
+  if(rh===undefined)rv=undefined;else if(rh===lh)rv=lv;else if(base&&rh===b&&k in bkv)rv=bkv[k];else rv=await getVal(rh);
+  let mv,mh;
+  if(lh===rh){mv=lv;mh=lh;}
+  else if(lh===b){mv=rv;mh=rh;}
+  else if(rh===b){mv=lv;mh=lh;}
+  else{mv=m3(base?bkv[k]:undefined,lv,rv,o);mh=mv===undefined?undefined:await hashOf(mv);}
+  P.lostL+=lost(lv,mv);P.lostR+=lost(rv,mv);
+  if(mh!==lh)P.applyKV[k]=mv;
+  if(mh===undefined)continue;
+  P.H[k]=mh;P.KV[k]=mv;
+  if(!remH.has(mh))P.upKV[mh]=mv;}
+ return P;}
+
+/* ---------- stav a ovládání ---------- */
+let busy=false,again=false,dirtyDuring=false,timer=null,lastErr='',progress='';
+function status(t){const b=document.getElementById('syncHdrBtn');if(!b)return;
+ if(!ready()){b.textContent='🔄 Sync – nastavit';b.title='Synchronizace iPad ⇄ Mac zatím není nastavená';return;}
+ const last=LSg('soky_sync_last');
+ b.textContent='🔄 Sync '+(t||(lastErr?'⚠️':(LSg('soky_sync_dirty')?'•':'✓'))+(!t&&last&&!lastErr?' '+new Date(last).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'}):''));
+ b.title=lastErr||('Naposledy synchronizováno: '+(last?new Date(last).toLocaleString('cs-CZ'):'zatím ne'));}
+const userBusy=()=>{const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return true;
+ return !!document.querySelector('[class*="modal"].open,#hand-ov,.hand-overlay');};
+function schedule(ms){clearTimeout(timer);timer=setTimeout(()=>syncNow(false),ms);}
+function errText(e){
+ if(e&&e.status===401)return 'GitHub klíč pro synchronizaci nefunguje (vypršel nebo je špatně).';
+ if(e&&e.status===403)return 'Klíč nemá oprávnění zapisovat do repozitáře „'+repo()+'“ (potřebuje Contents: Read and write).';
+ if(e&&e.status===404)return 'Repozitář „'+repo()+'“ nebyl nalezen, nebo k němu klíč nemá přístup.';
+ if(e&&e.status===-1)return 'Heslo k šifrování nesedí s heslem z prvního zařízení.';
+ if(!(window.crypto&&crypto.subtle))return 'Šifrování tu nejde – CRM musí běžet přes https (GitHub Pages).';
+ if(e instanceof TypeError)return 'Bez internetu – synchronizace proběhne, až budeš online.';
+ return 'Synchronizace selhala: '+(e&&e.message||e);}
+
+async function syncNow(manual){
+ if(!ready()){status();if(manual)window.syncMenu();return 'off';}
+ if(busy){again=true;return 'busy';}
+ if(!manual&&userBusy()){schedule(30e3);return 'later';}
+ busy=true;status('⏳');
+ try{for(let i=0;i<4;i++){dirtyDuring=false;const r=await runOnce(manual);if(r==='retry')continue;if(r==='later'){schedule(30e3);}lastErr='';status();return r;}
+  throw new Error('data se pořád mění – zkusím to za chvíli');}
+ catch(e){console.error(e);lastErr=errText(e);status();if(manual)alert('🔄 '+lastErr);else if(!(e instanceof TypeError))showToast('🔄 '+lastErr);return 'error';}
+ finally{busy=false;progress='';if(again){again=false;schedule(3e3);}}}
+window.syncNow=syncNow;
+
+async function runOnce(manual){
+ if(!KEY||KEYFOR!==pass())await unlock();
+ const base=await idbGet('__syncBase')||null;
+ const loc=await snapLocal(base);
+ if(!BR)await checkRepo();
+ const head=(await api('/git/ref/heads/'+encodeURIComponent(BR))).object.sha;
+ let rem={h:{}};const mraw=await getRaw(DIR+'/manifest.bin',head);if(mraw)rem=await dec(mraw);
+ if(eq(loc.h,rem.h)){ /* nic k přenosu */
+  if(!base||!eq(base.h,loc.h))await idbPut('__syncBase',{h:loc.h,kv:loc.kv});
+  if(!dirtyDuring)LSs('soky_sync_dirty','');LSs('soky_sync_last',new Date().toISOString());return 'ok';}
+ const cache={};const getVal=async h=>{if(h in cache)return cache[h];const raw=await getRaw(DIR+'/o/'+h+'.bin',head);if(!raw)throw new Error('v úložišti chybí část dat ('+h.slice(0,8)+')');return cache[h]=(await dec(raw)).v;};
+ let P=await plan(base,loc,rem,getVal,{noBase:!base,preferRemote:!base});
+ if(base&&P.lostL+P.lostR>10){
+  const ok=confirm('🔄 Synchronizace by mazala větší množství dat:\n'+(P.lostL?'• na druhém zařízení bylo smazáno '+P.lostL+' záznamů/souborů, které jsou ještě tady\n':'')+(P.lostR?'• tady bylo smazáno '+P.lostR+' záznamů/souborů, které jsou ještě na druhém zařízení\n':'')+'\nOK = smazat je i na druhém místě.\nZrušit = nic nemazat, data z obou zařízení jen sloučit.');
+  if(!ok)P=await plan(null,loc,rem,getVal,{noBase:true,preferRemote:false});}
+ const changesHere=Object.keys(P.applyKV).length+Object.keys(P.getBlob).length+P.delBlob.length>0;
+ if(!manual&&changesHere&&userBusy())return 'later';
+ /* 1) stáhnout přílohy z druhého zařízení (nové klíče – bezpečné zapsat hned) */
+ const gb=Object.entries(P.getBlob);let n=0;
+ for(const [k,h] of gb){status('⬇️ '+(++n)+'/'+gb.length);await idbPut(k,deser(await getVal(h)));delete cache[h];}
+ /* 2) nahrát, co v úložišti chybí (git bloby – lze souběžně) */
+ const tree=[],jobs=[];const blob=async(path,u)=>{const r=await api('/git/blobs',{method:'POST',body:{content:b64e(u),encoding:'base64'}});tree.push({path,mode:'100644',type:'blob',sha:r.sha});};
+ for(const [h,v] of Object.entries(P.upKV))jobs.push(async()=>blob(DIR+'/o/'+h+'.bin',await enc({v})));
+ for(const k of P.upBlob)jobs.push(async()=>{const v=await idbGet(k);if(v==null)return;await blob(DIR+'/o/'+P.H[k]+'.bin',await enc({v:ser(v)}));});
+ const total=jobs.length;n=0;let jobErr=null;const run=async()=>{while(jobs.length&&!jobErr){const j=jobs.shift();try{await j();}catch(e){jobErr=e;}status('⬆️ '+(++n)+'/'+total);}};
+ await Promise.all([run(),run(),run()]);if(jobErr)throw jobErr;
+ if(dirtyDuring)return 'retry';
+ /* 3) jeden commit s novým manifestem; když mezitím zapsalo druhé zařízení → znovu */
+ if(!eq(P.H,rem.h)){
+  await blob(DIR+'/manifest.bin',await enc({v:1,savedAt:new Date().toISOString(),by:devName(),h:P.H}));
+  const pc=await api('/git/commits/'+head);
+  const t=await api('/git/trees',{method:'POST',body:{base_tree:pc.tree.sha,tree}});
+  const c=await api('/git/commits',{method:'POST',body:{message:'CRM sync: '+devName()+' '+new Date().toLocaleString('cs-CZ'),tree:t.sha,parents:[head]}});
+  try{await api('/git/refs/heads/'+encodeURIComponent(BR),{method:'PATCH',body:{sha:c.sha,force:false}});}
+  catch(e){if(e.status===409||e.status===422)return 'retry';throw e;}}
+ /* 4) promítnout změny sem + uložit společný základ */
+ await tx('readwrite',s=>{for(const [k,v] of Object.entries(P.applyKV)){if(v===undefined)s.delete(k);else s.put(v,k);}for(const k of P.delBlob)s.delete(k);s.put({h:P.H,kv:P.KV},'__syncBase');});
+ if(!dirtyDuring)LSs('soky_sync_dirty','');LSs('soky_sync_last',new Date().toISOString());
+ if(loc.big.length)showToast('🔄 '+loc.big.length+' soubor(ů) nad 35 MB zůstává jen v tomto zařízení.');
+ if(changesHere){try{sessionStorage.setItem('soky_sync_msg','🔄 Načteny změny z druhého zařízení.');}catch(e){}location.reload();return 'reload';}
+ return 'ok';}
+
+/* háček: každé uložení dat → za chvíli odeslat */
+const _set=window.dbSet,_del=window.dbDelete;
+const mark=k=>{if(SKIP(k))return;LSs('soky_sync_dirty','1');if(busy)dirtyDuring=true;if(ready()){status();schedule(60e3);}};
+window.dbSet=async function(k,v){const r=await _set(k,v);mark(k);return r;};
+window.dbDelete=async function(k){const r=await _del(k);mark(k);return r;};
+
+/* ---------- nastavení ---------- */
+const E2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.syncMenu=()=>{let m=document.getElementById('sync-menu');if(m)m.remove();
+ const on=ready(),last=LSg('soky_sync_last');
+ m=document.createElement('div');m.id='sync-menu';m.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+ m.onclick=e=>{if(e.target===m)m.remove();};
+ const close="document.getElementById('sync-menu').remove()";
+ m.innerHTML=`<div style="background:#fff;border-radius:16px;padding:20px;max-width:480px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)">
+ <h3 style="margin:0 0 6px;font-size:19px">🔄 Synchronizace iPad ⇄ Mac</h3>
+ <div style="font-size:13.5px;color:#475569;margin-bottom:12px;line-height:1.5">Data se zašifrují přímo v zařízení tvým heslem a uloží do soukromého GitHub repozitáře <b>${E2(repo())}</b>. Bez hesla jsou nečitelná. Změny z obou zařízení se slučují, nic se nepřepíše.<br>
+ Toto zařízení: <b>${devName()}</b> · stav: <b>${on?'✅ zapnuto':'❌ nenastaveno'}</b>${last?' · naposledy <b>'+new Date(last).toLocaleString('cs-CZ')+'</b>':''}${lastErr?'<br><span style="color:#b91c1c">⚠️ '+E2(lastErr)+'</span>':''}</div>
+ ${on?`<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+  <button type="button" class="btn btn-primary" style="min-height:46px" onclick="${close};syncNow(true)">🔄 Synchronizovat teď</button>
+  <button type="button" class="btn" style="min-height:42px" onclick="syncOff()">⏸ Vypnout na tomto zařízení</button></div>`:''}
+ <details ${on?'':'open'} style="border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px">
+  <summary style="font-weight:700;cursor:pointer">⚙️ ${on?'Změnit nastavení':'Nastavit (na iPadu i na Macu stejně)'}</summary>
+  <ol style="font-size:13px;color:#475569;line-height:1.5;padding-left:18px;margin:8px 0">
+   <li>Na GitHubu založ <b>soukromý</b> repozitář <b>soky-crm-sync</b> (jen jednou).</li>
+   <li>GitHub → Settings → Developer settings → Fine-grained tokens → nový klíč: přístup jen k <b>soky-crm-sync</b>, oprávnění <b>Contents: Read and write</b>.</li>
+   <li>Sem vlož klíč a zvol heslo k šifrování. Na druhém zařízení zadej <b>stejný klíč a stejné heslo</b>.</li></ol>
+  <div style="display:flex;flex-direction:column;gap:8px">
+   <label style="font-size:12.5px;font-weight:700">Repozitář<input id="sy-repo" value="${E2(repo())}" style="width:100%;min-height:40px"></label>
+   <label style="font-size:12.5px;font-weight:700">GitHub klíč (github_pat_…)<input id="sy-tok" type="password" autocomplete="off" value="${E2(tok())}" style="width:100%;min-height:40px"></label>
+   <label style="font-size:12.5px;font-weight:700">Heslo k šifrování<input id="sy-pass" type="password" autocomplete="new-password" value="${E2(pass())}" style="width:100%;min-height:40px"></label>
+   <label style="font-size:12.5px;font-weight:700">Heslo znovu (při prvním nastavení)<input id="sy-pass2" type="password" autocomplete="new-password" style="width:100%;min-height:40px"></label>
+   <div style="font-size:12px;color:#92400e;background:#fffbeb;border-radius:8px;padding:8px">Heslo si poznač. Když ho zapomeneš, data v úložišti už nikdo neotevře (v zařízeních ale zůstanou).</div>
+   <button type="button" class="btn btn-primary" style="min-height:46px" onclick="syncSave()">💾 Uložit a synchronizovat</button></div>
+ </details>
+ <div style="text-align:right;margin-top:12px"><button type="button" class="btn btn-sm" onclick="${close}">Zavřít</button></div></div>`;
+ document.body.appendChild(m);};
+window.syncOff=()=>{if(!confirm('Vypnout synchronizaci na tomto zařízení? Data tady zůstanou, jen se přestanou posílat.'))return;LSs('soky_sync_token','');LSs('soky_sync_pass','');KEY=null;lastErr='';const m=document.getElementById('sync-menu');if(m)m.remove();status();showToast('🔄 Synchronizace na tomto zařízení vypnuta.');};
+window.syncSave=async()=>{const v=id=>(document.getElementById(id).value||'').trim();
+ const r=v('sy-repo')||'soky-crm-sync',t=v('sy-tok'),p=document.getElementById('sy-pass').value,p2=document.getElementById('sy-pass2').value;
+ if(!/^(github_pat_|ghp_)/.test(t)){alert('Tohle nevypadá jako GitHub klíč (má začínat github_pat_).');return;}
+ if(p.length<8){alert('Heslo k šifrování musí mít aspoň 8 znaků.');return;}
+ const old=[repo(),tok(),pass()];LSs('soky_sync_repo',r==='soky-crm-sync'?'':r);LSs('soky_sync_token',t);LSs('soky_sync_pass',p);KEY=null;
+ const undo=()=>{LSs('soky_sync_repo',old[0]==='soky-crm-sync'?'':old[0]);LSs('soky_sync_token',old[1]);LSs('soky_sync_pass',old[2]);KEY=null;status();};
+ try{await checkRepo();
+  if(!(await metaExists())){if(p!==p2){undo();alert('Toto je první nastavení – zadej heslo dvakrát stejně.');return;}}
+  await unlock();}
+ catch(e){console.error(e);undo();alert('🔄 '+errText(e));return;}
+ const m=document.getElementById('sync-menu');if(m)m.remove();lastErr='';showToast('🔄 Nastaveno – synchronizuji…');syncNow(true);};
+
+/* ---------- automatika ---------- */
+const hb=document.getElementById('radarHdrBtn');
+if(hb&&!document.getElementById('syncHdrBtn')){const b=document.createElement('button');b.type='button';b.className='btn';b.id='syncHdrBtn';b.style.cssText='background:#f0fdf4;color:#166534;border-color:#bbf7d0;';b.onclick=()=>window.syncMenu();hb.insertAdjacentElement('afterend',b);}
+status();
+try{const msg=sessionStorage.getItem('soky_sync_msg');if(msg){sessionStorage.removeItem('soky_sync_msg');setTimeout(()=>showToast(msg),900);}}catch(e){}
+(async()=>{try{await window.crmInitDone;}catch(e){}setTimeout(()=>{if(ready())syncNow(false);},2500);})();
+document.addEventListener('visibilitychange',()=>{if(!ready())return;
+ if(document.visibilityState==='hidden'){if(LSg('soky_sync_dirty'))syncNow(false);}
+ else{const last=Date.parse(LSg('soky_sync_last')||0)||0;if(Date.now()-last>2*60e3||LSg('soky_sync_dirty'))schedule(1500);}});
+window.addEventListener('online',()=>{if(ready()&&LSg('soky_sync_dirty'))schedule(2000);});
+})();
+</script>
+
 </body>
 </html>
