@@ -43,6 +43,6 @@ jobs:
             for i in $(seq 12); do
               h=$((10#$(date -u +%H%M))); if [ $h -ge 2115 ] || [ $h -lt 600 ]; then break; fi
               sleep 285
-              python3 ../denni-trh/ceny.py . && ulozit || echo 'Mezikrok se nepovedl'
+              python3 ../denni-trh/ceny.py . && { python3 ../denni-trh/strategie.py . || echo 'Strategie se nepovedla'; } && ulozit || echo 'Mezikrok se nepovedl'
             done
           fi
