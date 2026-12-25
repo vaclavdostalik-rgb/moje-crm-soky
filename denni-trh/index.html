@@ -207,7 +207,7 @@ addEventListener('storage',e=>{if(e.key==K){try{D.trades=JSON.parse(e.newValue)|
 return{db:{doc,collection},load,ticks:()=>D.ticks||[],graf:k=>get('graf/'+k+'.json'),pridej:P=>save({...D.trades,...Object.fromEntries(P.map(({id,...t})=>[id,t]))}),sett:()=>D.sett||[],ok:()=>ok,dump:()=>D.trades,restore:save};
 })();
 </script>
-<script src="sim.js?v=18"></script><script src="trade.js?v=18"></script><script src="app.js?v=18"></script>
+<script src="sim.js?v=19"></script><script src="trade.js?v=19"></script><script src="app.js?v=19"></script>
 <script>
 // když je na serveru novější verze, okno se samo načte znovu (ne uprostřed rozepsaného obchodu nebo výpočtu)
 (()=>{const mam=document.querySelector('meta[name=verze]').content;let kdy=0;
