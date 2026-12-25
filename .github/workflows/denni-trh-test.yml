@@ -4,9 +4,17 @@ permissions: {contents: read}
 jobs:
   t:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - run: python3 denni-trh/test.py
-      - uses: actions/upload-artifact@v4
-        with: {name: v, path: "vz.json\nout", retention-days: 1}
+      - uses: actions/checkout@v4
+        with: {ref: denni-trh-data, path: data}
+      - run: python3 denni-trh/ceny.py data
+      - run: time python3 denni-trh/data.py data
+      - run: |
+          python3 - <<'P'
+          import json,urllib.request
+          t=json.loads(urllib.request.urlopen(urllib.request.Request('https://www.parcelaka.cz/data/opportunities.json',headers={'User-Agent':'Mozilla/5.0 (compatible; pozemky/1.0; osobni pouziti)'})).read());t['opportunities']=t['opportunities'][::4];json.dump(t,open('data/poz.json','w'),ensure_ascii=False)
+          P
+          cd data; du -sh .; rm -rf .git; ls graf | wc -l
+          echo B64START; tar cJ ceny.json historie.json stat.json kalendar.json sazby.json poz.json graf/{nvda,cez,px,etf,btc,sgo}.json | base64 -w 200; echo B64END
