@@ -1,0 +1,328 @@
+{
+ "updated": "2026-12-25T20:40:00+01:00",
+ "items": {
+  "2026-12-30|data|USA|Zásoby ropy": {
+   "den": "2026-12-25",
+   "veta": "Minulý týden zásoby nečekaně přibyly a ropa po zprávě zlevnila.",
+   "body": [
+    "Přibylo 828 tisíc barelů, analytici přitom čekali úbytek. Celkem je v zásobách 423 milionů barelů.",
+    "Rostly i zásoby benzinu a nafty.",
+    "Brent stojí kolem 90 dolarů, asi o polovinu víc než před rokem. Cenu drží nahoře i napětí na Blízkém východě."
+   ],
+   "zdroje": [
+    {
+     "n": "BOE Report, Reuters",
+     "u": "https://boereport.com/2026/12/23/eia-says-us-crude-stocks-gasoline-and-distillate-inventories-rise/"
+    },
+    {
+     "n": "Trading Economics",
+     "u": "https://tradingeconomics.com/commodity/brent-crude-oil"
+    }
+   ]
+  },
+  "2027-01-04|data|Německo|Nálada v průmyslu (PMI)": {
+   "den": "2026-12-25",
+   "veta": "Německý průmysl v prosinci prudce zpomalil, pořád ale mírně roste.",
+   "body": [
+    "Předběžný výsledek byl 52,1 bodu. V listopadu to bylo 55,1 a čekalo se 54,8.",
+    "Tohle číslo je konečné potvrzení. Pokud se nezmění, trh to nejspíš nepohne.",
+    "Pro stavební a průmyslové firmy v Evropě je to varování, ne pohroma."
+   ],
+   "zdroje": [
+    {
+     "n": "FXStreet",
+     "u": "https://www.fxstreet.com/news/germanys-flash-manufacturing-pmi-arrives-sharply-lower-at-521-in-december-202612160832"
+    }
+   ]
+  },
+  "2027-01-04|data|Eurozóna|Nálada v průmyslu (PMI)": {
+   "den": "2026-12-25",
+   "veta": "Průmysl v eurozóně roste jen pomalu a v prosinci zklamal.",
+   "body": [
+    "Předběžně vyšlo 52,1 bodu, v listopadu to bylo 53,0.",
+    "Slábne i celá ekonomika včetně služeb: 51,3 bodu místo čekaných 52.",
+    "Jde o konečné potvrzení. Zajímavé bude, jen když se číslo výrazně změní."
+   ],
+   "zdroje": [
+    {
+     "n": "FXStreet",
+     "u": "https://www.fxstreet.com/news/euro-declines-against-canadian-dollar-after-weaker-pmi-data-from-eurozone-germany-202612160918"
+    }
+   ]
+  },
+  "2027-01-04|data|USA|Nálada v průmyslu (PMI)": {
+   "den": "2026-12-25",
+   "veta": "Americké továrny v prosinci poprvé od května 2025 vyrobily méně než měsíc předtím.",
+   "body": [
+    "Předběžný výsledek byl 52,2 bodu, čekalo se 54.",
+    "Firmám zároveň dál rostou náklady. Slabší růst a zdražování najednou se trhům nelíbí.",
+    "Teď přijde konečné číslo za prosinec."
+   ],
+   "zdroje": [
+    {
+     "n": "Manufacturing Today",
+     "u": "https://manufacturing-today.com/news/flash-pmi-points-to-a-cooler-start-to-2027-for-us-factories/"
+    },
+    {
+     "n": "S&P Global",
+     "u": "https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/12/us-flash-pmi-signals-abrupt-economic-slowdown-as-manufacturing-output-contracts"
+    }
+   ]
+  },
+  "2027-01-05|data|USA|Nálada v průmyslu (PMI)": {
+   "den": "2026-12-25",
+   "veta": "Druhý, sledovanější průzkum amerického průmyslu (ISM) byl naposledy velmi silný. Teď se ukáže, jestli to vydrželo.",
+   "body": [
+    "V listopadu vyšlo 55,4 bodu, už jedenáctý měsíc růstu v řadě.",
+    "Přibývalo zakázek i zaměstnanců, výroba ale zpomalila.",
+    "Jiný průzkum za prosinec ukázal ochlazení. Kdyby se přidal i tenhle, mohou klesnout sázky na další zvyšování úroků v USA."
+   ],
+   "zdroje": [
+    {
+     "n": "Stock Analysis",
+     "u": "https://stockanalysis.com/news/ism-manufacturing-november-2026/"
+    },
+    {
+     "n": "ISM",
+     "u": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/pmi/november"
+    }
+   ]
+  },
+  "2027-01-14|vysledky|jpm|": {
+   "den": "2026-12-25",
+   "veta": "Největší americká banka otevírá výsledkovou sezonu. Minule trh zklamala.",
+   "body": [
+    "Za třetí čtvrtletí vydělala 5,57 dolaru na akcii, čekalo se 5,93. Srazila ji hlavně ztráta 658 milionů dolarů na cenných papírech.",
+    "Meziročně to i tak bylo o 10 % víc.",
+    "Podle jejích výsledků trh často odhaduje, jak se daří lidem, firmám a ostatním bankám."
+   ],
+   "zdroje": [
+    {
+     "n": "Capital Markets Elite Group",
+     "u": "https://www.cmelitegroup.com/knowledge-hub/jpmorgan-earnings-date/"
+    },
+    {
+     "n": "JPMorgan",
+     "u": "https://www.businesswire.com/news/home/20261218567541/en/JPMorganChase-to-Host-Fourth-Quarter-and-Full-Year-2026-Earnings-Call"
+    }
+   ]
+  },
+  "2027-01-21|vysledky|tsm|": {
+   "den": "2026-12-25",
+   "veta": "Výrobce čipů jede naplno díky umělé inteligenci a svůj plán zatím plní.",
+   "body": [
+    "V listopadu měl tržby o 63,5 % vyšší než před rokem.",
+    "Za celé čtvrtletí slíbil 52,3 až 54,3 miliardy dolarů a dva ze tří měsíců tomu odpovídají.",
+    "Důležitější než samotný zisk bude výhled na rok 2027. Ovlivní i AMD, Nvidii a Apple, které si u něj nechávají čipy vyrábět."
+   ],
+   "zdroje": [
+    {
+     "n": "FourWeekMBA",
+     "u": "https://fourweekmba.com/ai-tsmc-november-revenue-up-63-5-68-of-q4-guide-booked/"
+    },
+    {
+     "n": "Trend & Ticker",
+     "u": "https://trendandticker.com/news/markets/semiconductors/2026-12-11/tsmc-tsm-november-revenue-december-room-q4-guide"
+    }
+   ]
+  },
+  "2027-01-21|vysledky|nflx|": {
+   "den": "2026-12-25",
+   "veta": "Netflix letos ztratil asi třetinu ceny a potřebuje trh znovu přesvědčit.",
+   "body": [
+    "Sám čeká zisk 0,67 dolaru na akcii a tržby 13,4 miliardy dolarů. Když to v říjnu oznámil, trh chtěl víc a akcie klesla.",
+    "Růst tržeb zpomaluje, teď na zhruba 12 % ročně.",
+    "Snížil i odhad příjmů z reklamy, na kterou hodně sází."
+   ],
+   "zdroje": [
+    {
+     "n": "Proactive",
+     "u": "https://www.proactiveinvestors.com/companies/news/1100421/netflix-forecasts-weaker-than-expected-fourth-quarter-1100421.html"
+    },
+    {
+     "n": "Zacks",
+     "u": "https://www.zacks.com/stock/news/3047098/will-netflixs-disciplined-capex-plans-keep-lifting-the-stock-in-2027"
+    },
+    {
+     "n": "AOL, Motley Fool",
+     "u": "https://www.aol.com/articles/netflix-stock-lost-third-value-090701000.html"
+    }
+   ]
+  },
+  "2027-01-26|vysledky|jnj|": {
+   "den": "2026-12-25",
+   "veta": "Firma slibuje rychlejší růst do roku 2032, zisk na příští rok ale trh zklamal.",
+   "body": [
+    "Na rok 2027 čeká 10,90 až 11,10 dolaru na akcii, analytici chtěli 11,55. Část rozdílu způsobily nákupy menších firem.",
+    "Tržby mají příští rok vyrůst o 5 až 6 %.",
+    "Výhled už je venku, takže velké překvapení je méně pravděpodobné."
+   ],
+   "zdroje": [
+    {
+     "n": "Proactive",
+     "u": "https://proactiveinvestors.com/companies/news/1103160"
+    },
+    {
+     "n": "Morningstar, Dow Jones",
+     "u": "https://www.morningstar.com/news/dow-jones/202612082353/johnson-johnson-raises-long-term-sales-growth-view"
+    }
+   ]
+  },
+  "2027-01-27|sazby|Fed|": {
+   "den": "2026-12-25",
+   "veta": "Trh čeká, že americká centrální banka úroky znovu zvedne.",
+   "body": [
+    "Teď jsou na 4 až 4,25 %. V prosinci je zvýšila letos podruhé.",
+    "Podle trhu byla 18. prosince pravděpodobnost dalšího zvýšení v lednu asi 85 %. Šéf Fedu Kevin Warsh nic neslíbil.",
+    "Protože se zvýšení čeká, akciemi by víc zahýbalo, kdyby nepřišlo, nebo kdyby Fed naznačil další."
+   ],
+   "zdroje": [
+    {
+     "n": "Admirals",
+     "u": "https://admiralmarkets.com/analytics/traders-blog/fed-rate-decision-january-2027-preview"
+    },
+    {
+     "n": "Nacionale",
+     "u": "https://www.nacionale.com/en/articles/will-fed-raise-rates-again-next-fed-meeting-january-2027-two-more-hikes"
+    }
+   ]
+  },
+  "2027-01-27|vysledky|msft|": {
+   "den": "2026-12-25",
+   "veta": "Byznys jede výborně, trh se ale bojí, kolik peněz spolkne umělá inteligence.",
+   "body": [
+    "Cloud Azure rostl v posledním čtvrtletí o 48 %, celé tržby o 19 %.",
+    "Investice se víc než zdvojnásobily na 39,4 miliardy dolarů a volných peněz firmě meziročně ubylo o 27 %.",
+    "Rozhodne, jestli Azure udrží tempo a jestli výdaje přestanou tak rychle růst."
+   ],
+   "zdroje": [
+    {
+     "n": "TIKR",
+     "u": "https://www.tikr.com/ja/blog/nadella-calls-outlook-outage-a-perfect-storm-microsofts-48-azure-growth-must-carry-january"
+    },
+    {
+     "n": "24/7 Wall St.",
+     "u": "https://247wallst.com/investing/2026/12/11/microsofts-profits-grew-32-last-quarter-but-its-stock-is-up-just-1-6-over-the-past-year/"
+    }
+   ]
+  },
+  "2027-01-29|vysledky|xom|": {
+   "den": "2026-12-25",
+   "veta": "Drahá ropa zisku pomáhá, čeká se víc než dvojnásobek proti loňsku.",
+   "body": [
+    "Příští rok chce těžit asi 5 milionů barelů denně a za 20 miliard dolarů odkoupit vlastní akcie.",
+    "Plán počítá s tím, že bude po celý rok 2027 otevřený Hormuzský průliv. To je hlavní nejistota.",
+    "Když ropa zlevní, akcie půjde nejspíš dolů s ní."
+   ],
+   "zdroje": [
+    {
+     "n": "ExxonMobil",
+     "u": "https://investor.exxonmobil.com/company-information/press-releases/detail/1218/exxonmobil-provides-2027-guidance-and-reaffirms-2030-plans"
+    },
+    {
+     "n": "Finviz",
+     "u": "https://finviz.com/news/428975/exxonmobil-targets-10-production-increase-in-2027-and-plans-20-billion-in-share-buybacks"
+    }
+   ]
+  },
+  "2027-02-02|vysledky|amd|": {
+   "den": "2026-12-25",
+   "veta": "AMD slíbilo obrovský skok tržeb. Laťka je vysoko, takže zklamat je snadné.",
+   "body": [
+    "Čeká tržby kolem 17 miliard dolarů, asi o 66 % víc než před rokem.",
+    "Minule prodeje pro datová centra skoro zdvojnásobilo a akcie po výsledcích vyskočila.",
+    "Rozhodne výhled na rok 2027 a jak rychle se rozjíždí nové čipy pro umělou inteligenci."
+   ],
+   "zdroje": [
+    {
+     "n": "Constellation Research",
+     "u": "https://www.constellationr.com/insights/news/amd-q3-shines-data-center-revenue-nearly-doubles"
+    },
+    {
+     "n": "Finviz",
+     "u": "https://finviz.com/news/415163/amd-shares-surge-nearly-8-as-q3-earnings-beat-forecasts-and-revenue-outlook-exceeds-expectations"
+    }
+   ]
+  },
+  "2027-02-03|vysledky|lly|": {
+   "den": "2026-12-25",
+   "veta": "Léky na hubnutí a cukrovku táhnou firmu nahoru a přidává se i nová tableta.",
+   "body": [
+    "Mounjaro a Zepbound vynesly za třetí čtvrtletí přes 15 miliard dolarů z celkových asi 24 miliard.",
+    "Tabletu Foundayo si už volí zhruba 4 z 10 lidí, kteří s tabletami na hubnutí začínají.",
+    "Firma stojí hlavně na dvou lécích, takže pozor na tlak na jejich ceny a na konkurenci."
+   ],
+   "zdroje": [
+    {
+     "n": "Motley Fool",
+     "u": "https://fool.com/investing/2026/12/02/eli-lilly-is-a-buy-before-2027-here-s-why"
+    }
+   ]
+  },
+  "2027-02-04|vysledky|aapl|": {
+   "den": "2026-12-25",
+   "veta": "Vánoční čtvrtletí je pro Apple nejdůležitější v roce. Prodeje jsou silné, dražší paměti ale ukusují zisk.",
+   "body": [
+    "Firma čeká růst tržeb o 7 až 10 %, trh počítal s 11,4 %.",
+    "Po varování před drahými pamětmi akcie klesla asi o 4 %, za celý rok je ale vysoko v plusu.",
+    "Sleduj prodeje iPhonu 18 a to, kolik firmě z tržeb zbude."
+   ],
+   "zdroje": [
+    {
+     "n": "FourWeekMBA",
+     "u": "https://fourweekmba.com/ai-apple-guides-holiday-sales-up-7-10-lowest-in-five-calls/"
+    },
+    {
+     "n": "Finimize",
+     "u": "https://finimize.com/content/aapl-asset-snapshot"
+    }
+   ]
+  },
+  "2027-02-04|sazby|ČNB|": {
+   "den": "2026-12-25",
+   "veta": "Většina ekonomů čeká, že česká sazba zůstane na 4 %. Zvýšení ale vyloučené není.",
+   "body": [
+    "V prosinci hlasovali pro stejnou sazbu všichni členové rady.",
+    "Guvernér Michl řekl, že před únorem jsou otevřené všechny možnosti. ČNB čeká příští rok inflaci v průměru 3,2 %.",
+    "Se snížením v první polovině roku ekonomové moc nepočítají, takže levnější hypotéky zatím nejspíš nepřijdou."
+   ],
+   "zdroje": [
+    {
+     "n": "Investiční web",
+     "u": "https://www.investicniweb.cz/aktuality/334388-cnb-zasedani-prosinec-2026"
+    },
+    {
+     "n": "FXstreet.cz",
+     "u": "https://www.fxstreet.cz/zpravodajstvi-212198.html"
+    },
+    {
+     "n": "Kurzy.cz",
+     "u": "https://zpravy.kurzy.cz/886296-cnb-si-vanocni-prekvapeni-nepripravila/"
+    }
+   ]
+  },
+  "2027-02-04|sazby|ECB|": {
+   "den": "2026-12-25",
+   "veta": "Evropská centrální banka v prosinci úroky zvedla a další krok neslíbila.",
+   "body": [
+    "Sazba je 2,75 %, letos šla nahoru potřetí. Důvodem je drahá energie.",
+    "Banka čeká příští rok inflaci 3,1 %, tedy nad svým cílem 2 %.",
+    "Některé banky čekají poslední zvýšení až v březnu, takže únor může být klidný."
+   ],
+   "zdroje": [
+    {
+     "n": "ECB",
+     "u": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html?date=20261217"
+    },
+    {
+     "n": "Babypips",
+     "u": "https://www.babypips.com/news/headline-ecb-rate-decision-december-2026-rate-hike-lagarde"
+    },
+    {
+     "n": "Admirals",
+     "u": "https://admiralmarkets.com/education/articles/fundamental-analysys/ecb-decision-17-december-2026-preview"
+    }
+   ]
+  }
+ }
+}

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="verze" content="12">
+<meta name="verze" content="13">
 <title>Denní trh</title>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Denní trh">
@@ -199,7 +199,7 @@ addEventListener('storage',e=>{if(e.key==K){try{D.trades=JSON.parse(e.newValue)|
 return{db:{doc,collection},load,ticks:()=>D.ticks||[],graf:k=>get('graf/'+k+'.json'),pridej:P=>save({...D.trades,...Object.fromEntries(P.map(({id,...t})=>[id,t]))}),sett:()=>D.sett||[],ok:()=>ok,dump:()=>D.trades,restore:save};
 })();
 </script>
-<script src="sim.js?v=12"></script><script src="trade.js?v=12"></script><script src="app.js?v=12"></script>
+<script src="sim.js?v=13"></script><script src="trade.js?v=13"></script><script src="app.js?v=13"></script>
 <script>
 // když je na serveru novější verze, okno se samo načte znovu (ne uprostřed rozepsaného obchodu nebo výpočtu)
 (()=>{const mam=document.querySelector('meta[name=verze]').content;let kdy=0;
