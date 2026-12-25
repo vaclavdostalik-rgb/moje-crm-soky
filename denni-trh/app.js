@@ -238,7 +238,7 @@ const ZG=(()=>{const NZ={btc:'Bitcoin',eth:'Ethereum',sol:'Solana',ucet:'Můj ú
  const bod=(x,v)=>{const L=B[x]??=[],t=Date.now();if(L.length&&t-L.at(-1).t<250)L.at(-1).v=v;else L.push({t,v});if(L.length>9000)L.splice(0,3000)};
  // starší ceny, aby graf nezačínal prázdný
  async function hist(x,ob){const id=x+ob;if(H[id]&&Date.now()-H[id].kdy<6e5)return;H[id]={kdy:Date.now(),L:H[id]?.L||[]};try{const u='https://api.exchange.coinbase.com/products/'+sym(x)+(ob=='m5'?'/trades?limit=1000':'/candles?granularity='+(ob=='h1'?60:300)),j=await(await fetch(u)).json();
-  H[id].L=(ob=='m5'?j.map(q=>({t:Date.parse(q.time),v:+q.price})):j.map(q=>({t:q[0]*1e3+(ob=='h1'?6e4:3e5),v:q[4]}))).filter(q=>q.v>0&&q.t<=Date.now()).sort((a,b)=>a.t-b.t)}catch{H[id].kdy=0}}
+  H[id].L=(ob=='m5'?j.map(q=>({t:Date.parse(q.time),v:+q.price})):j.map(q=>({t:q[0]*1e3+(ob=='h1'?6e4:3e5),v:q[4]}))).filter(q=>q.v>0&&q.t<=Date.now()).sort((a,b)=>a.t-b.t);if(ob=='m5'){const m=await(await fetch('https://api.exchange.coinbase.com/products/'+sym(x)+'/candles?granularity=60')).json(),od=H[id].L[0]?.t||Date.now();H[id].L=[...m.map(q=>({t:q[0]*1e3+6e4,v:q[4]})).filter(q=>q.v>0&&q.t<od).slice(0,12).sort((a,b)=>a.t-b.t),...H[id].L]}}catch{H[id].kdy=0}}
  function data(){const n=Date.now();if(kr(k)){const L=B[k]||[],od=L.length?L[0].t:n+1,h=(H[k+o]?.L||[]).filter(q=>q.t<od),t0=n-OK[o][1],V_=[...h,...L],i=V_.findIndex(q=>q.t>=t0);return i<0?[]:V_.slice(Math.max(0,i-1))}
   const T_=STORE.ticks(),G={};for(const t of T_)(G[t.d]??=[]).push({t:t.ts,v:k=='ucet'?A.value(A.account(T.filter(q=>q.ts<=t.ts)),t):t[k]});const dd=Object.keys(G).filter(d=>new Set(G[d].map(q=>Math.round(q.v*100))).size>2).at(-1);return dd?G[dd].filter(q=>q.v>0):[]}
  const fm=v=>k=='ucet'?kc(v):pr(k,v);
