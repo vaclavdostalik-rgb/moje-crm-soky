@@ -41,13 +41,14 @@ function kpis(){const a=acc(),v=A.value(a,V),g=v-A.START,d=dnesKc(a);
 function tabs(){$('tabs').innerHTML=TABS.map(([k,n])=>{const c=k=='portfolio'?Object.keys(acc().pos).length:k=='denik'?T.filter(t=>t.status=='open').length:k=='plany'?HL.filter(h=>h.hit).length:0;return `<button role="tab" id="b-${k}" aria-selected="${k==tab}" data-go="${k}">${n}${c?`<i>${c}</i>`:''}</button>`}).join('');for(const [k] of TABS)$('t-'+k).hidden=k!=tab;const b=$('b-'+tab);if(b&&tabs.p!=tab){tabs.p=tab;const t=$('tabs');t.scrollLeft=b.offsetLeft-t.offsetLeft-60}}
 const hv=k=>`<button class="hv" data-obl="${k}" aria-pressed="${OBL.includes(k)}" aria-label="${E(I[k][0])} do oblíbených">${OBL.includes(k)?'★':'☆'}</button>`;
 const jm=k=>`<div class="jm">${hv(k)}<button class="lnk" data-det="${k}"><b>${I[k][0]}</b><small>${I[k][1]}</small></button></div>`;
-const cena=k=>{const x=M?.items?.[k];return `<div class="num"><b>${x?pr(k,x.v):'—'}</b><small>${x?dt(x.date)+(x.time?' '+E(x.time):''):'bez ceny'}</small></div>`};
-const chg=k=>{const c=x_(k).chg;return c!=null?`<div class="num"><b class="${cl(c)}">${sg(+c)}</b><small>za den</small></div>`:'<div class="num"></div>'};
+const cena=k=>{const x=M?.items?.[k];return `<div class="num" data-zc="${k}">${cenaV(k,x)}</div>`};
+const cenaV=(k,x)=>`<b>${x?pr(k,x.v):'—'}</b><small>${x?kdy(x):'bez ceny'}</small>`,kdy=x=>x.ziv?'<span class="up">● živě</span>':dt(x.date)+(x.time?' '+E(x.time):'');
+const chg=k=>{const c=x_(k).chg;return c!=null?`<div class="num"><b data-zz="${k}" class="${cl(c)}">${sg(+c)}</b><small>za den</small></div>`:'<div class="num"></div>'};
 const buyB=k=>`<div class="a"><button class="btn g" data-buy="${k}" ${A.czk(k,V)&&TL?'':'disabled'}>Koupit</button></div>`;
 const row=(k,mid,btn)=>`<div class="row">${jm(k)}${cena(k)}${mid}${btn}</div>`;
 
 // ---------- Dnes ----------
-const mini=k=>{const c=x_(k).chg;return `<button class="mini" data-det="${k}"><span>${I[k][0]}</span><b class="${cl(c)}">${c==null?'—':sg(c)}</b></button>`};
+const mini=k=>{const c=x_(k).chg;return `<button class="mini" data-det="${k}"><span>${I[k][0]}</span><b data-zz="${k}" class="${cl(c)}">${c==null?'—':sg(c)}</b></button>`};
 const UD={sazby:'Úrokové sazby',vysledky:'Výsledky firmy',dividenda:'Dividenda',data:'Zpráva o ekonomice'};
 function dnes(){
  const n=T.filter(t=>t.status=='done').length,a=acc(),hit=HL.filter(h=>h.hit);
@@ -57,7 +58,7 @@ function dnes(){
  const z=Object.keys(I).filter(k=>x_(k).chg!=null&&I[k][2]!='komodita').sort((a,b)=>x_(b).chg-x_(a).chg),r=k=>`<div class="row uz">${jm(k)}${chg(k)}</div>`;
  $('nah').innerHTML=z.filter(k=>x_(k).chg>0).slice(0,6).map(r).join('')||'<p class="mut">Dnes nic neroste.</p>';$('dol').innerHTML=z.filter(k=>x_(k).chg<0).slice(-6).reverse().map(r).join('')||'<p class="mut">Dnes nic neklesá.</p>';
  const ro=z.filter(k=>x_(k).chg>0).length,kl=z.filter(k=>x_(k).chg<0).length,w=z.length||1;$('sir').innerHTML=`<div class="pruh"><i style="width:${ro/w*100}%;background:#15803d"></i><i style="width:${(w-ro-kl)/w*100}%;background:#cbd5e1"></i><i style="width:${kl/w*100}%;background:#b91c1c"></i></div><p class="sm mut">Z ${w} akcií, fondů a indexů v aplikaci ${ro} rostlo a ${kl} kleslo.</p>`;
- const l=OBL.filter(k=>I[k]);$('obl').hidden=!l.length;$('obll').innerHTML=l.map(k=>row(k,`<div class="num dv">${spark(k)}<b class="${cl(x_(k).chg)}">${x_(k).chg==null?'':sg(x_(k).chg)}</b></div>`,buyB(k))).join('');
+ const l=OBL.filter(k=>I[k]);$('obl').hidden=!l.length;$('obll').innerHTML=l.map(k=>row(k,`<div class="num dv">${spark(k)}<b data-zz="${k}" class="${cl(x_(k).chg)}">${x_(k).chg==null?'':sg(x_(k).chg)}</b></div>`,buyB(k))).join('');
  const ku=(M.items?.eurusd)?[['eurusd','Euro v dolarech','světový trh',4,' $']]:[];
  $('fx').innerHTML=[['eurczk','Euro','kurz ČNB',3,' Kč'],['usdczk','Dolar','kurz ČNB',3,' Kč'],['chfczk','Švýcarský frank','kurz ČNB',3,' Kč'],['gbpczk','Britská libra','kurz ČNB',3,' Kč'],...ku].map(kurz).join('');
  $('uro').innerHTML=[['cnb','Repo sazba ČNB','ovlivňuje hypotéky',2,' %'],['ecb','Sazba ECB','depozitní',2,' %'],['us10y','Americký dluhopis na 10 let','když roste, akcie to mívají těžší',2,' %'],['de10y','Německý dluhopis na 10 let','základ pro úroky v Evropě',2,' %'],['vix','Index strachu VIX','pod 20 klid, nad 30 nervozita',1,'']].map(kurz).join('')+(SA.hypoindex?`<div class="row uz"><div><b>Průměrná hypotéka</b><small><a href="https://www.hypoindex.cz/" target="_blank" rel="noopener">Swiss Life Hypoindex, Hypoindex.cz</a></small></div><div class="num"><b>${nf(SA.hypoindex.v,2)} %</b></div></div>`:'');
@@ -74,7 +75,7 @@ const sraz=(L,s,sm)=>s=='def'?L:L.sort((a,b)=>{const x=hod(a,s),y=hod(b,s);if(x=
 function trh(){$('flt').innerHTML=GR.map(([k,n])=>`<button aria-pressed="${k==flt}" data-f="${k}">${n}</button>`).join('');$('poh').innerHTML=[['seznam','Seznam'],['tabulka','Tabulka'],['mapa','Mapa trhu']].map(([k,n])=>`<button aria-pressed="${k==POH.v}" data-poh="${k}">${n}</button>`).join('');
  $('tsk').hidden=POH.v!='tabulka';const L=vybr(),v=POH.v;$('list').hidden=v!='seznam';$('tabw').hidden=v!='tabulka';$('mapw').hidden=v!='mapa';
  const sm=POH.d??-1;
- if(v=='seznam')$('list').innerHTML=sraz(L.slice(),'def').map(k=>row(k,`<div class="num dv">${spark(k)}<b class="${cl(x_(k).chg)}">${x_(k).chg==null?'':sg(x_(k).chg)}</b></div>`,buyB(k))).join('')||'<p class="mut">Nic takového tu není.</p>';
+ if(v=='seznam')$('list').innerHTML=sraz(L.slice(),'def').map(k=>row(k,`<div class="num dv">${spark(k)}<b data-zz="${k}" class="${cl(x_(k).chg)}">${x_(k).chg==null?'':sg(x_(k).chg)}</b></div>`,buyB(k))).join('')||'<p class="mut">Nic takového tu není.</p>';
  if(v=='tabulka'){const c=(x,d=1)=>`<td class="${cl(x)}">${x==null?'–':sg(x,d)}</td>`;$('tab').innerHTML=`<thead><tr>${SL.map(([s,n])=>`<th><button data-sr="${s}">${n}${POH.s==s?(sm<0?' ↓':' ↑'):''}</button></th>`).join('')}</tr></thead><tbody>${sraz(L.slice(),POH.s,sm).map(k=>`<tr><td><button class="lnk" data-det="${k}"><b>${I[k][0]}</b></button></td><td>${x_(k).v?pr(k,x_(k).v):'–'}</td>${PER.map(p=>c(per(k,p[0]),p[0]=='d'?2:1)).join('')}<td>${x_(k).pe>0?nf(x_(k).pe,1):x_(k).pe<0?'ztráta':'–'}</td><td>${x_(k).dy?nf(x_(k).dy,1)+' %':'–'}</td><td>${capK(k)?vel(capK(k),'Kč'):'–'}</td>${c(odM(k),0)}<td>${st(k).vol?nf(st(k).vol)+' %':'–'}</td></tr>`).join('')}</tbody>`;$('tn').textContent=`${L.length} ${nej(L.length,'položka','položky','položek')}. Klepnutím na nadpis sloupce seřadíš.`}
  if(v=='mapa')mapa(L)}
 // mapa trhu: velikost dlaždice podle velikosti firmy (odmocnina, aby byly vidět i malé), barva podle změny
@@ -151,7 +152,7 @@ function plany(){if(!$('pk'))$('pform').innerHTML=`<label>Co kupovat${vyb('pk','
  $('pl').innerHTML=PL.length?PL.map(p=>{const n=T.filter(t=>t.id.startsWith('plan-'+p.id+'-')&&t.status=='done');return `<div class="row uz"><div><b>${I[p.key][0]}: ${kc(p.amt)} měsíčně</b><small>vždy ${p.den}. den, zatím ${n.length} ${nej(n.length,'nákup','nákupy','nákupů')} za ${kc(n.reduce((s,t)=>s+t.czk,0))}</small></div><button class="btn d" data-pdel="${p.id}">Ukončit</button></div>`}).join(''):'<p class="mut">Zatím žádný plán. Pravidelný nákup odbourá přemýšlení, jestli je zrovna vhodná chvíle.</p>';
  $('hl').innerHTML=HL.length?HL.map(h=>`<div class="row"><div><b>${I[h.key][0]} ${h.smer=='pod'?'pod':'nad'} ${pr(h.key,h.cena)}</b><small>${h.hit?'splněno '+dt(h.hit):'hlídám od '+dt(h.od)}</small></div><div class="num"><b>${V[h.key]?pr(h.key,V[h.key]):'—'}</b><small>teď</small></div><div class="num">${h.hit?'<b class="up">Splněno</b>':V[h.key]?`<b>${sg((h.cena/V[h.key]-1)*100,1)}</b><small>zbývá</small>`:''}</div><div class="a"><button class="btn d" data-hdel="${h.id}">Smazat</button></div></div>`).join(''):'<p class="mut">Zatím nic nehlídáš.</p>'}
 const hmena=()=>{const k=$('hk')?.value;if(!k)return;$('hm').textContent=`(${cur[I[k][3]]}, teď ${V[k]?nf(V[k],I[k][4]):'—'})`};
-function hlidej(){let z=0;for(const h of HL){if(h.hit||!I[h.key])continue;const c=STORE.sett().find(c=>c.ts>h.ts&&c[h.key]>0&&(h.smer=='pod'?c[h.key]<=h.cena:c[h.key]>=h.cena));if(c){h.hit=c.d;z++}}if(z){ls('hlidani',HL);toast(z==1?`Hlídač: ${I[HL.find(h=>h.hit).key][0]} je na tvé ceně`:`Hlídač: ${z} splněné ceny`)}}
+function hlidej(S=STORE.sett()){let z=0;for(const h of HL){if(h.hit||!I[h.key])continue;const c=S.find(c=>c.ts>h.ts&&c[h.key]>0&&(h.smer=='pod'?c[h.key]<=h.cena:c[h.key]>=h.cena));if(c){h.hit=c.d;z++}}if(z){ls('hlidani',HL);toast(z==1?`Hlídač: ${I[HL.find(h=>h.hit).key][0]} je na tvé ceně`:`Hlídač: ${z} splněné ceny`)}}
 
 // ---------- Kalendář ----------
 const cc=s=>String(s).replace(/(\d)[.](\d)/g,'$1,$2').replace(/%/,' %').replace(/M$/,' mil.').replace(/K$/,' tis.');
@@ -183,7 +184,28 @@ function draw(){kpis();tabs();({dnes,trh,portfolio:port,strat,denik,plany,kalend
 function go(k){if(!TABS.some(t=>t[0]==k))k='dnes';if($('det').open)$('det').close();tab=k;if(location.hash!='#'+k)location.hash=k;draw()}
 
 // ---------- objednávka ----------
-function openO(side,key,keep){if(!TL||!M)return;O={side,key};const b=side=='buy';$('dt').textContent=(b?'Koupit: ':'Prodat: ')+I[key][0];$('dd').textContent=`${pr(key,V[key])} k ${dt(M.items[key].date)}${M.items[key].time?' '+E(M.items[key].time):''}. ${I[key][5]}`;
+// ---------- živé ceny krypta (veřejný proud burzy Coinbase, bez přihlášení) ----------
+const ZK={'BTC-USD':'btc','ETH-USD':'eth','SOL-USD':'sol'},ZV={},ZAK={};let zws=null,zcas=0,zport=0,zpok=0;
+function zivePouzij(){if(!M?.items)return[];const n=Date.now(),z=[];for(const k of Object.values(ZK)){const o=ZAK[k],q=ZV[k],x=M.items[k];if(!o||!x)continue;
+ if(!q||n-q.ts>45e3){if(x.ziv){x.ziv=false;z.push(k)}continue}
+ if(Math.abs(q.v/o.v-1)>.5)continue;const zav=o.v/(1+(o.chg||0)/100);
+ M.items[k]={...o,v:q.v,chg:(q.v/zav-1)*100,date:today(),time:new Date(q.ts).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'}),h:Math.max(o.h||0,q.v),l:Math.min(o.l||q.v,q.v),ziv:true};V[k]=q.v;z.push(k)}return z}
+const ddT=k=>`${pr(k,V[k])} ${M.items[k].ziv?'živě':'k '+dt(M.items[k].date)+(M.items[k].time?' '+M.items[k].time:'')}. ${I[k][5]}`;
+function ziveKresli(){const z=zivePouzij();if(!z.length)return;
+ for(const k of z){const x=x_(k);document.querySelectorAll(`[data-zc="${k}"]`).forEach(e=>e.innerHTML=cenaV(k,x));document.querySelectorAll(`[data-zz="${k}"]`).forEach(e=>{e.textContent=sg(x.chg);e.className=cl(x.chg)})}
+ kpis();if(O&&$('dlg').open&&z.includes(O.key)&&!busy){$('dd').textContent=ddT(O.key);calc()}
+ if(tab=='portfolio'&&Date.now()-zport>1e4&&!$('dlg').open&&z.some(k=>acc().pos[k])){zport=Date.now();port()}
+ ziveVyrid(z.filter(k=>M.items[k].ziv))}
+async function ziveVyrid(z){if(settling||!db||!TL||!CLL||!sync||!z.length)return;const c={d:today(),ts:Date.now()};for(const k of['eurczk','usdczk','chfczk','gbpczk','jpyczk',...z])c[k]=V[k];
+ if(!T.some(t=>t.status=='open'&&z.includes(t.key))&&!HL.some(h=>!h.hit&&z.includes(h.key)))return;settling=true;
+ try{const s=A.settle(T,[c]);for(const x of s)await db.doc('trades/'+x.id).update(x.ch);const n=s.filter(x=>x.ch.status=='done').length;if(n)toast(`Provedené čekající příkazy: ${n}`);hlidej([c])}catch{}settling=false}
+function zive(){if(document.hidden||zws)return;try{const w=zws=new WebSocket('wss://ws-feed.exchange.coinbase.com');
+ w.onopen=()=>{zpok=0;w.send(JSON.stringify({type:'subscribe',product_ids:Object.keys(ZK),channels:['ticker']}))};
+ w.onmessage=e=>{try{const m=JSON.parse(e.data),k=ZK[m.product_id],v=+m.price;if(m.type!='ticker'||!k||!(v>0))return;ZV[k]={v,ts:Date.now()};if(!zcas)zcas=setTimeout(()=>{zcas=0;ziveKresli()},1000)}catch{}};
+ w.onclose=()=>{if(zws!=w)return;zws=null;setTimeout(zive,Math.min(6e4,3e3*2**zpok++))}}catch{zws=null}}
+setInterval(()=>{const q=Math.max(0,...Object.values(ZV).map(x=>x.ts));if(zws&&q&&Date.now()-q>45e3){ziveKresli();const w=zws;zws=null;w.close();zive()}},15e3);
+
+function openO(side,key,keep){if(!TL||!M)return;O={side,key};const b=side=='buy';$('dt').textContent=(b?'Koupit: ':'Prodat: ')+I[key][0];$('dd').textContent=ddT(key);
  $('typ').innerHTML=(b?[['now','Hned za poslední cenu'],['limit','Až cena klesne na…']]:[['now','Hned za poslední cenu'],['limit','Až cena vyroste na…'],['stop','Pojistka: když cena spadne na…']]).map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
  $('qk').innerHTML=(b?[['1000','1 000'],['5000','5 000'],['10000','10 000'],['all','Vše']]:[['.25','Čtvrtina'],['.5','Půlka'],['all','Vše']]).map(x=>`<button type="button" class="btn" data-q="${x[0]}">${x[1]}</button>`).join('');
  $('nl').textContent=b?'Proč kupuješ? (do deníku)':'Proč prodáváš? (do deníku)';$('yes').className='btn '+(b?'g':'t');$('amt').value=keep?.amt??(b?'5000':'');$('note').value=keep?.note??'';$('trig').value=keep?.trig??'';$('typ').value=keep?.typ??'now';O.all=!!keep?.all;$('err').textContent='';calc();if(!$('dlg').open)$('dlg').showModal()}
@@ -237,10 +259,10 @@ let lw=0;const ro=new ResizeObserver(()=>{const w=$('kpis').clientWidth;if(w!=lw
 go(location.hash.slice(1)||'dnes');
 (async()=>{const fail=()=>{if(!M||!TL)$('sub').textContent='Data se nedaří načíst, zkus aplikaci otevřít znovu.'},tm=setTimeout(fail,20000);
  db=STORE.ok()?STORE.db:null;if(!db){clearTimeout(tm);$('sub').textContent='Prohlížeč nedovolil ukládání, vypni anonymní okno.';return}
- db.doc('market/latest').onSnapshot(s=>{if(!s.exists)return;M=s.data();V=A.flat(M);draw()},fail);
+ db.doc('market/latest').onSnapshot(s=>{if(!s.exists)return;M=s.data();for(const k of Object.values(ZK))if(M.items[k]&&!M.items[k].ziv)ZAK[k]=M.items[k];V=A.flat(M);zivePouzij();draw()},fail);
  db.collection('close').onSnapshot(s=>{CL=s.docs.map(d=>({...d.data(),d:d.id})).sort((a,b)=>a.d<b.d?-1:1);CLL=!s.metadata?.fromCache;draw();settle()},()=>{});
  db.collection('days').onSnapshot(s=>{if(s.docs.length)live=SIM.run(s.docs.map(d=>({d:d.id,...d.data()})));if(tab=='roboti')robots()},()=>{});
  db.collection('trades').onSnapshot(s=>{clearTimeout(tm);T=s.docs.map(d=>({...d.data(),id:d.id}));TL=true;draw();settle()},()=>{});
- const obn=async()=>{try{const x=await STORE.load();clearTimeout(tm);chyba='';if(x?.str)SR=x.str;if(x?.stat){ST=x.stat||ST;KA=x.kal||KA;SA=x.sazby||SA;Object.keys(GC).forEach(k=>delete GC[k])}}catch{chyba=M?'Nové ceny se nepodařilo stáhnout, vidíš ty předchozí.':'Ceny se nepodařilo stáhnout. Zkontroluj internet a načti stránku znovu.'}draw();settle()};obn();setInterval(obn,3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)obn()});
+ const obn=async()=>{try{const x=await STORE.load();clearTimeout(tm);chyba='';if(x?.str)SR=x.str;if(x?.stat){ST=x.stat||ST;KA=x.kal||KA;SA=x.sazby||SA;Object.keys(GC).forEach(k=>delete GC[k])}}catch{chyba=M?'Nové ceny se nepodařilo stáhnout, vidíš ty předchozí.':'Ceny se nepodařilo stáhnout. Zkontroluj internet a načti stránku znovu.'}draw();settle()};obn();zive();setInterval(()=>{if(!document.hidden)obn()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden){obn();zive()}});
 })();
 }

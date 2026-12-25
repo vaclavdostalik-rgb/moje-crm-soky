@@ -187,6 +187,12 @@ summ = f'Poslední změny: americký S&P 500 {cz(us)}, evropský Euro Stoxx 50 {
 stamp = NOW.isoformat(timespec='seconds')
 vals = {k: x['v'] for k, x in items.items() if k not in INFO}
 day = NOW.strftime('%Y-%m-%d')
+# dnešek zůstává celý, ze starších dnů stačí jedna cena za půl hodiny (ať soubor nenaroste)
+ridke, posl = [], None
+for t in hist['ticks']:
+    d = datetime.fromisoformat(t['t'])
+    if t['t'][:10] == day or posl is None or (d - posl).total_seconds() >= 1500: ridke.append(t); posl = d
+hist['ticks'] = ridke
 hist['ticks'] = [t for t in hist['ticks'] if t['t'][:10] >= (NOW - timedelta(days=5)).strftime('%Y-%m-%d')] + [{'t': stamp, **vals}]
 if NOW.weekday() < 5: hist['close'][day] = vals
 hist['close'] = dict(sorted(hist['close'].items())[-800:])

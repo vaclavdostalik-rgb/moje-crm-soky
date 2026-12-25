@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="verze" content="6">
+<meta name="verze" content="7">
 <title>Denní trh</title>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Denní trh">
@@ -63,7 +63,7 @@ ul.ck{list-style:none;padding:0;margin:0}ul.ck li{display:grid;grid-template-col
 </section>
 
 <section id="t-trh" hidden>
- <h2>Trh</h2><p class="mut">Skutečné tržní ceny, u každé je datum a u cen z průběhu dne i čas. V pracovní dny se obnovují zhruba každou hodinu, u některých burz mají zpoždění. Klepnutím na název otevřeš graf a podrobnosti.</p>
+ <h2>Trh</h2><p class="mut">Skutečné tržní ceny, u každé je datum a u cen z průběhu dne i čas. Bitcoin, Ethereum a Solana jsou živě. Ostatní se v pracovní dny obnovují zhruba po 5 minutách, některé burzy k tomu mají vlastní zpoždění. Klepnutím na název otevřeš graf a podrobnosti.</p>
  <div class="hr"><input id="hq" type="search" placeholder="Hledat firmu, fond, odvětví nebo zemi" aria-label="Hledat na trhu"><div class="chips seg" id="poh"></div></div>
  <div class="chips" id="flt"></div>
  <div class="fm" id="tsk" hidden><label>Odvětví<select id="fsek"></select></label><label>P/E nejvýš<input id="fpe" inputmode="decimal" placeholder="bez omezení"></label><label>Dividenda aspoň (%)<input id="fdy" inputmode="decimal" placeholder="bez omezení"></label></div>
@@ -197,7 +197,7 @@ addEventListener('storage',e=>{if(e.key==K){try{D.trades=JSON.parse(e.newValue)|
 return{db:{doc,collection},load,ticks:()=>D.ticks||[],graf:k=>get('graf/'+k+'.json'),pridej:P=>save({...D.trades,...Object.fromEntries(P.map(({id,...t})=>[id,t]))}),sett:()=>D.sett||[],ok:()=>ok,dump:()=>D.trades,restore:save};
 })();
 </script>
-<script src="sim.js?v=6"></script><script src="trade.js?v=6"></script><script src="app.js?v=6"></script>
+<script src="sim.js?v=7"></script><script src="trade.js?v=7"></script><script src="app.js?v=7"></script>
 <script>
 // když je na serveru novější verze, okno se samo načte znovu (ne uprostřed rozepsaného obchodu nebo výpočtu)
 (()=>{const mam=document.querySelector('meta[name=verze]').content;let kdy=0;

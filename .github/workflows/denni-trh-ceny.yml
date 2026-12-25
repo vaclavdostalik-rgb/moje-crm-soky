@@ -2,7 +2,7 @@
 name: Denní trh – ceny
 on:
   schedule:
-    - cron: '11,41 6-21 * * 1-5'
+    - cron: '2,17,32,47 6-21 * * 1-5'
     - cron: '26 5,11,17 * * 0,6'
   workflow_dispatch:
   push:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   ceny:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -29,8 +29,18 @@ jobs:
       - name: Uložit
         working-directory: data
         run: |
+          ulozit() {
+            git add -A
+            git commit -q --amend --reset-author -m "Ceny $(date -u +'%F %H:%M') UTC" --allow-empty
+            git push -q --force origin HEAD:denni-trh-data
+          }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q --amend --reset-author -m "Ceny $(date -u +'%F %H:%M') UTC" --allow-empty
-          git push -q --force origin HEAD:denni-trh-data
+          ulozit
+          # v pracovní dny ještě dvakrát po pěti minutách
+          if [ "$(date -u +%u)" -lt 6 ]; then
+            for i in 1 2; do
+              sleep 285
+              python3 ../denni-trh/ceny.py . && ulozit || echo 'Mezikrok se nepovedl'
+            done
+          fi
