@@ -51,7 +51,7 @@ const row=(k,mid,btn)=>`<div class="row">${jm(k)}${cena(k)}${mid}${btn}</div>`;
 // ---------- Dnes ----------
 const mini=k=>{const c=x_(k).chg;return `<button class="mini" data-det="${k}"><span>${I[k][0]}</span><b data-zz="${k}" class="${cl(c)}">${c==null?'—':sg(c)}</b></button>`};
 const UD={sazby:'Úrokové sazby',vysledky:'Výsledky firmy',dividenda:'Dividenda',data:'Zpráva o ekonomice'};
-function dnes(){
+function dnes(){ZG.start();
  const n=T.filter(t=>t.status=='done').length,a=acc(),hit=HL.filter(h=>h.hit);
  $('hello').innerHTML=(hit.length?`<h2>Hlídač cen</h2>${hit.map(h=>`<p>${E(I[h.key][0])} ${h.smer=='pod'?'klesl pod':'vyrostl nad'} ${pr(h.key,h.cena)} (${dt(h.hit)}). <button class="lnk2" data-det="${h.key}">Otevřít</button></p>`).join('')}`:'')+(n?`<h2>${n<5?'Dobrý začátek':'Obchoduješ'}: ${n} ${nej(n,'obchod','obchody','obchodů')}</h2><p style="margin:0">${Object.keys(a.pos).length?'Podívej se do deníku, jestli důvody, proč jsi kupoval, pořád platí.':'Teď nic nevlastníš, peníze čekají na účtu.'}</p>`:'<h2>Máš 100 000 virtuálních korun</h2><p>Zkus první nákup, třeba malou část do světového fondu. O nic nejde, ceny jsou ale skutečné.</p><button class="btn g" data-buy="etf">Koupit světový fond</button> <button class="btn" data-go="skola">Nejdřív si přečíst, jak na to</button>');
  if(!M)return;$('head').textContent=M.headline||'Dnešní trh';$('sum').textContent=M.summary||'';
@@ -232,12 +232,41 @@ function go(k){if(!TABS.some(t=>t[0]==k))k='dnes';if($('det').open)$('det').clos
 // ---------- objednávka ----------
 // ---------- živé ceny krypta (veřejný proud burzy Coinbase, bez přihlášení) ----------
 const ZK={'BTC-USD':'btc','ETH-USD':'eth','SOL-USD':'sol'},KR=Object.values(ZK),FK=Object.fromEntries([...US,...'crh oc jci shw hd bldr'.split(' ')].map(k=>[({visa:'V',brk:'BRK.B'})[k]||k.toUpperCase(),k])),ZIV=[...KR,...Object.values(FK)],ZV={},ZAK={};let zws=null,zcas=0,zport=0,zpok=0;
+// ---------- živý pohyblivý graf na úvodní stránce ----------
+const ZG=(()=>{const NZ={btc:'Bitcoin',eth:'Ethereum',sol:'Solana',ucet:'Můj účet',spx:'S&P 500'},OK={m5:['5 minut',3e5],h1:['Hodina',36e5],d1:['Den',864e5]},B={},H={};
+ let k='btc',o='m5',y0=null,y1=null,bv=null,bezi=false,posl=0,psano=0;const klid=matchMedia('(prefers-reduced-motion:reduce)').matches,kr=x=>KR.includes(x),sym=x=>Object.keys(ZK).find(q=>ZK[q]==x);
+ const bod=(x,v)=>{const L=B[x]??=[],t=Date.now();if(L.length&&t-L.at(-1).t<250)L.at(-1).v=v;else L.push({t,v});if(L.length>9000)L.splice(0,3000)};
+ // starší ceny, aby graf nezačínal prázdný
+ async function hist(x,ob){const id=x+ob;if(H[id]&&Date.now()-H[id].kdy<6e5)return;H[id]={kdy:Date.now(),L:H[id]?.L||[]};try{const u='https://api.exchange.coinbase.com/products/'+sym(x)+(ob=='m5'?'/trades?limit=1000':'/candles?granularity='+(ob=='h1'?60:300)),j=await(await fetch(u)).json();
+  H[id].L=(ob=='m5'?j.map(q=>({t:Date.parse(q.time),v:+q.price})):j.map(q=>({t:q[0]*1e3+(ob=='h1'?6e4:3e5),v:q[4]}))).filter(q=>q.v>0&&q.t<=Date.now()).sort((a,b)=>a.t-b.t)}catch{H[id].kdy=0}}
+ function data(){const n=Date.now();if(kr(k)){const L=B[k]||[],od=L.length?L[0].t:n+1,h=(H[k+o]?.L||[]).filter(q=>q.t<od),t0=n-OK[o][1],V_=[...h,...L],i=V_.findIndex(q=>q.t>=t0);return i<0?[]:V_.slice(Math.max(0,i-1))}
+  const T_=STORE.ticks(),G={};for(const t of T_)(G[t.d]??=[]).push({t:t.ts,v:k=='ucet'?A.value(A.account(T.filter(q=>q.ts<=t.ts)),t):t[k]});const dd=Object.keys(G).filter(d=>new Set(G[d].map(q=>Math.round(q.v*100))).size>2).at(-1);return dd?G[dd].filter(q=>q.v>0):[]}
+ const fm=v=>k=='ucet'?kc(v):pr(k,v);
+ function kresli(ts){if(!bezi)return;const c=$('zgc');if(tab!='dnes'||document.hidden||!c.clientWidth){bezi=false;return}
+  requestAnimationFrame(kresli);if(ts-posl<(klid||!kr(k)?1000:o=='m5'?40:200))return;posl=ts;
+  const W=c.clientWidth,Hh=c.clientHeight,pd=Math.min(2,devicePixelRatio||1);if(c.width!=Math.round(W*pd)||c.height!=Math.round(Hh*pd)){c.width=Math.round(W*pd);c.height=Math.round(Hh*pd)}
+  const g=c.getContext('2d');g.setTransform(pd,0,0,pd,0,0);g.clearRect(0,0,W,Hh);const D=data(),zi=kr(k);$('zgp').hidden=D.length>1;if(D.length<2){$('zgp').textContent=zi?'Připojuji se k burze…':'Dnes se tu ještě nic nepohnulo. Burzy mají zavřeno, graf ožije, jakmile otevřou.';if(ts-psano>900){psano=ts;$('zgv').textContent=zi||k=='ucet'&&!TL?'—':fm(k=='ucet'?A.value(acc(),V):V[k]||0);$('zgz').textContent=''}return}
+  const n=Date.now(),cil=D.at(-1).v;bv=bv==null||klid?cil:bv+(cil-bv)*.18;const P=D.slice();if(zi){P[P.length-1]={t:P.at(-1).t,v:P.length>1?P.at(-1).v:bv};P.push({t:n,v:bv})}
+  const t1=zi?n:P.at(-1).t,t0=zi?n-OK[o][1]:P[0].t,L=8,R=W<560?74:96,To=12,Bo=24;let lo=Infinity,hi=-Infinity;for(const q of P){lo=Math.min(lo,q.v);hi=Math.max(hi,q.v)}const m=Math.max((hi-lo)*.14,cil*.00008);lo-=m;hi+=m;
+  if(y0==null||klid){y0=lo;y1=hi}else{y0+=(lo-y0)*.1;y1+=(hi-y1)*.1}
+  const X=t=>L+(W-L-R)*(t-t0)/(t1-t0||1),Y=v=>To+(Hh-To-Bo)*(1-(v-y0)/(y1-y0||1)),zac=(P.find(q=>q.t>=t0)||P[0]).v,up=cil>=zac,ba=up?'#15803d':'#b91c1c';
+  g.font='600 12px -apple-system,"Segoe UI",sans-serif';g.lineWidth=1;g.textBaseline='middle';for(let i=0;i<4;i++){const v=y0+(y1-y0)*(i+.5)/4,y=Y(v);g.strokeStyle='#e2e8f0';g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();if(Math.abs(y-Y(zi?bv:cil))>20){g.fillStyle='#56657a';g.textAlign='left';g.fillText(nf(v,k=='ucet'?0:cil>1000?((y1-y0)<8?1:0):2),W-R+9,y)}}
+  const kr_=zi?{m5:6e4,h1:6e5,d1:144e5}[o]*(W<560?2:1):(t1-t0)/4;g.fillStyle='#56657a';g.textAlign='center';for(let t=zi?Math.ceil(t0/kr_)*kr_:t0;t<=t1;t+=kr_){const x=X(t);if(x<L+22||x>W-R-10)continue;g.fillText(new Date(t).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'}),x,Hh-9)}
+  g.save();g.beginPath();g.rect(L,0,W-L,Hh-Bo+4);g.clip();const ln=()=>{g.beginPath();P.forEach((q,i)=>i?g.lineTo(X(q.t),Y(q.v)):g.moveTo(X(q.t),Y(q.v)))};
+  g.setLineDash([3,4]);g.strokeStyle='#94a3b8';g.beginPath();g.moveTo(L,Y(zac));g.lineTo(W-R,Y(zac));g.stroke();g.setLineDash([]);
+  ln();g.lineTo(X(P.at(-1).t),Hh-Bo);g.lineTo(X(P[0].t),Hh-Bo);g.closePath();const gr=g.createLinearGradient(0,To,0,Hh-Bo);gr.addColorStop(0,ba+'33');gr.addColorStop(1,ba+'00');g.fillStyle=gr;g.fill();ln();g.strokeStyle=ba;g.lineWidth=2.4;g.lineJoin='round';g.stroke();g.restore();
+  const x=X(P.at(-1).t),y=Y(P.at(-1).v);if(zi&&!klid){const f=(ts%1400)/1400;g.globalAlpha=(1-f)*.35;g.fillStyle=ba;g.beginPath();g.arc(x,y,5+f*13,0,7);g.fill();g.globalAlpha=1}g.fillStyle=ba;g.beginPath();g.arc(x,y,5,0,7);g.fill();
+  g.beginPath();g.roundRect(W-R+4,y-11,R-6,22,6);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(nf(zi?bv:cil,k=='ucet'?0:cil>1000?(zi?1:0):2),W-R/2+1,y+.5);
+  if(ts-psano>250){psano=ts;$('zgv').textContent=fm(cil);$('zgz').textContent=(cil>=zac?'▲ ':'▼ ')+sg((cil/zac-1)*100,zi&&o=='m5'?3:2)+(zi?' za '+{m5:'5 minut',h1:'hodinu',d1:'den'}[o]:' za den '+dk(new Date(t1).toLocaleDateString('sv-SE')));$('zgz').className=cl(+(cil-zac).toFixed(4))}}
+ function tl(){$('zgk').innerHTML=Object.entries(NZ).map(([q,n])=>`<button type="button" data-zg="${q}" aria-pressed="${q==k}">${E(n)}</button>`).join('');$('zgo').innerHTML=kr(k)?Object.entries(OK).map(([q,n])=>`<button type="button" data-zgo="${q}" aria-pressed="${q==o}">${n[0]}</button>`).join(''):'';$('zgt').textContent=kr(k)?'Skutečné obchody na burze Coinbase, právě teď. Běží i o víkendu a v noci.':k=='ucet'?'Hodnota tvého virtuálního účtu během dne, nový bod zhruba každých 5 minut.':'Během dne, nový bod zhruba každých 5 minut, když má burza v USA otevřeno.'}
+ const start=()=>{if(tab!='dnes'||document.hidden)return;if(kr(k))hist(k,o);if(!bezi){bezi=true;requestAnimationFrame(kresli)}};
+ const vyber=(a,b)=>{if(a)k=a;if(b)o=b;y0=y1=bv=null;psano=0;tl();start()};return{bod,start,vyber,tl}})();
 const zStar=k=>KR.includes(k)?45e3:3e5;
 function zivePouzij(vse){if(!M?.items)return[];const n=Date.now(),z=[];for(const k of ZIV){const o=ZAK[k],q=ZV[k],x=M.items[k],kr=KR.includes(k);if(!o||!x)continue;
  if(!q||n-q.ts>zStar(k)){if(x.ziv){x.ziv=false;z.push(k)}continue}
  if(!vse&&!q.n)continue;q.n=false;if(Math.abs(q.v/o.v-1)>(kr?.5:.25))continue;const zav=!kr&&o.date!=today()?o.v:o.v/(1+(o.chg||0)/100),dn=kr||o.date==today();
  M.items[k]={...o,v:q.v,chg:(q.v/zav-1)*100,date:today(),time:new Date(q.ts).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'}),h:Math.max(dn&&o.h||0,q.v),l:Math.min(dn&&o.l||q.v,q.v),ziv:true};V[k]=q.v;z.push(k)}return z}
-const zNova=(k,v)=>{ZV[k]={v,ts:Date.now(),n:true};if(!zcas)zcas=setTimeout(()=>{zcas=0;ziveKresli()},1000)};
+const zNova=(k,v)=>{ZV[k]={v,ts:Date.now(),n:true};ZG.bod(k,v);if(!zcas)zcas=setTimeout(()=>{zcas=0;ziveKresli()},1000)};
 const ddT=k=>`${pr(k,V[k])} ${M.items[k].ziv?'živě':'k '+dt(M.items[k].date)+(M.items[k].time?' '+M.items[k].time:'')}. ${I[k][5]}`;
 function ziveKresli(){const z=zivePouzij();if(!z.length)return;
  for(const k of z){const x=x_(k);document.querySelectorAll(`[data-zc="${k}"]`).forEach(e=>e.innerHTML=cenaV(k,x));document.querySelectorAll(`[data-zz="${k}"]`).forEach(e=>{e.textContent=sg(x.chg);e.className=cl(x.chg)})}
@@ -295,7 +324,7 @@ const apbox=()=>`<div class="box ${AP.on?'tip':''}" style="margin-bottom:14px"><
 const uloz=(n,b,ty)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:ty}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.ud)udet(d.ud);else if('udz' in d)$('udd').close();else if(d.udk){$('udd').close();det(d.udk)}else if(d.go)go(d.go);else if('f' in d){flt=d.f;trh()}else if(d.buy)openO('buy',d.buy);else if(d.sell)openO('sell',d.sell);
+ if(d.zg||d.zgo)ZG.vyber(d.zg,d.zgo);else if(d.ud)udet(d.ud);else if('udz' in d)$('udd').close();else if(d.udk){$('udd').close();det(d.udk)}else if(d.go)go(d.go);else if('f' in d){flt=d.f;trh()}else if(d.buy)openO('buy',d.buy);else if(d.sell)openO('sell',d.sell);
  else if(d.obl){const k=d.obl;OBL=OBL.includes(k)?OBL.filter(x=>x!=k):[...OBL,k];ls('oblibene',OBL);document.querySelectorAll(`[data-obl="${k}"]`).forEach(x=>{const o=OBL.includes(k);x.textContent=o?'★':'☆';x.setAttribute('aria-pressed',o)});if(tab=='dnes')dnes()}
  else if(d.det)det(d.det);else if('zav' in d)$('det').close();else if(d.ro){DR=d.ro;document.querySelectorAll('#dro button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ro==DR));dgraf()}
  else if(d.poh){POH.v=d.poh;ls('pohled',POH);trh()}else if(d.mp){POH.mp=d.mp;ls('pohled',POH);trh()}else if(d.sr){POH.d=POH.s==d.sr?-(POH.d??-1):d.sr=='n'||d.sr=='pe'?1:-1;POH.s=d.sr;ls('pohled',POH);trh()}
@@ -328,6 +357,6 @@ go(location.hash.slice(1)||'dnes');
  db.collection('close').onSnapshot(s=>{CL=s.docs.map(d=>({...d.data(),d:d.id})).sort((a,b)=>a.d<b.d?-1:1);CLL=!s.metadata?.fromCache;draw();settle()},()=>{});
  db.collection('days').onSnapshot(s=>{if(s.docs.length)live=SIM.run(s.docs.map(d=>({d:d.id,...d.data()})));if(tab=='roboti')robots()},()=>{});
  db.collection('trades').onSnapshot(s=>{clearTimeout(tm);T=s.docs.map(d=>({...d.data(),id:d.id}));TL=true;const np=A.plusy(T);if(np.length)return STORE.pridej(np);draw();settle()},()=>{});
- const obn=async()=>{try{const x=await STORE.load();clearTimeout(tm);chyba='';if(x?.str)SR=x.str;if(x?.stat){ST=x.stat||ST;KA=x.kal||KA;SA=x.sazby||SA;Object.keys(GC).forEach(k=>delete GC[k])}}catch{chyba=M?'Nové ceny se nepodařilo stáhnout, vidíš ty předchozí.':'Ceny se nepodařilo stáhnout. Zkontroluj internet a načti stránku znovu.'}hzaklad();draw();settle()};obn();zive();fZive();setInterval(()=>{if(!document.hidden)obn()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden){obn();zive();fZive()}});
+ const obn=async()=>{try{const x=await STORE.load();clearTimeout(tm);chyba='';if(x?.str)SR=x.str;if(x?.stat){ST=x.stat||ST;KA=x.kal||KA;SA=x.sazby||SA;Object.keys(GC).forEach(k=>delete GC[k])}}catch{chyba=M?'Nové ceny se nepodařilo stáhnout, vidíš ty předchozí.':'Ceny se nepodařilo stáhnout. Zkontroluj internet a načti stránku znovu.'}hzaklad();draw();settle()};ZG.tl();obn();zive();fZive();setInterval(()=>{if(!document.hidden)obn()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden){obn();zive();fZive();ZG.start()}});
 })();
 }
