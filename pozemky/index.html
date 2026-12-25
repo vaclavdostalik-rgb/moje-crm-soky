@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pozemky</title>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="verze" content="6">
+<title>Pozemky</title>
 <meta name="robots" content="noindex"><meta name="apple-mobile-web-app-title" content="Pozemky"><link rel="icon" href="ikona.png"><link rel="apple-touch-icon" href="ikona.png"><link rel="manifest" href="manifest.json">
 <style>
 :root{color-scheme:light;--bg:#f0fdf4;--bd:#e2e8f0;--ink:#0f172a;--mut:#56657a;--g:#15803d;--gb:#dcfce7;--teal:#0f766e;--dn:#b91c1c;--w:#92400e;--wb:#fef3c7}
@@ -209,4 +210,10 @@ $('ruc').innerHTML=`Sreality: ${SR.map(([n,u])=>`<a href="https://www.sreality.c
 if(location.hash.startsWith('#prevzit=')){try{const j=JSON.parse(decodeURIComponent(location.hash.slice(9)));if(j.moje)M={...j.moje,...M};if(j.nast)S={...S,...j.nast};ulozM();ls('nast',S)}catch{}history.replaceState(null,'',location.pathname)}
 selekty();nastaveni();draw();stahni();sazby();zlev();setInterval(sazby,216e5);setInterval(stahni,36e5);
 }
-</script></body></html>
+</script><script>
+// když je na serveru novější verze, okno se samo načte znovu (ne uprostřed rozepsaného obchodu nebo výpočtu)
+(()=>{const mam=document.querySelector('meta[name=verze]').content;let kdy=0;
+async function over(){if(!location.protocol.startsWith('http')||Date.now()-kdy<6e4)return;kdy=Date.now();try{const t=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),n=(t.match(/name="verze" content="(\d+)"/)||[])[1];if(!n||+n<=+mam)return;if(document.querySelector('dialog[open]')||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||''))return;if(sessionStorage.getItem('verze')==n)return;sessionStorage.setItem('verze',n);location.replace(location.pathname+'?v='+n+location.hash)}catch{}}
+over();setInterval(over,3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)over()});addEventListener('focus',over)})();
+</script>
+</body></html>
