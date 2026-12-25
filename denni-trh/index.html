@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="verze" content="11">
+<meta name="verze" content="12">
 <title>Denní trh</title>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Denní trh">
@@ -161,14 +161,14 @@ select{-webkit-appearance:none;appearance:none;padding-right:32px;background:#ff
 .rz{height:10px;border-radius:99px;background:linear-gradient(90deg,#fecaca,#fef3c7,#bbf7d0);position:relative;margin:10px 6px}.rz i{position:absolute;top:-4px;width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid #fff;transform:translateX(-50%);box-shadow:0 1px 4px #0006}.rl{display:flex;justify-content:space-between;color:var(--mut)}
 .vi{margin:4px 0 8px;padding-left:20px}.vyk{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}.vyk div{background:var(--s2);border-radius:10px;padding:7px 10px}.vyk span{display:block;font-size:13px;color:var(--mut)}
 .cis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px}.cis>div{border:1px solid var(--bd);border-radius:10px;padding:10px 12px}.cis span{display:block;font-size:13px;color:var(--mut);font-weight:600}.cis b{font-size:16px;font-variant-numeric:tabular-nums}.cis small{display:block;font-size:13px;color:var(--mut);line-height:1.4;margin-top:2px}
-.ud{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--bd)}.ud .lnk{min-height:0;padding:0}.ud small{display:block;color:var(--mut);font-size:13px;line-height:1.4}.kd{font-weight:700;color:var(--g);font-variant-numeric:tabular-nums}.tg{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:0 8px;background:#e2e8f0;color:#334155}.tg.sazby{background:#ede9fe;color:#5b21b6}.tg.vysledky{background:#dbeafe;color:#1e40af}.tg.dividenda{background:var(--gb);color:#166534}
+.ud{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:8px;padding:8px 0;border:0;border-top:1px solid var(--bd);width:100%;background:none;font:inherit;color:inherit;text-align:left;align-items:center}button.ud{cursor:pointer}button.ud:hover{background:var(--s2)}.ud i{font-style:normal;font-size:22px;color:var(--mut)}.ud .kd{white-space:nowrap;align-self:start}.udc{background:var(--s2);border-radius:10px;padding:10px 12px;margin:0 0 12px}.udc div{display:flex;justify-content:space-between;gap:10px}.ud .lnk{min-height:0;padding:0}.ud small{display:block;color:var(--mut);font-size:13px;line-height:1.4}.kd{font-weight:700;color:var(--g);font-variant-numeric:tabular-nums}.tg{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:0 8px;background:#e2e8f0;color:#334155}.tg.sazby{background:#ede9fe;color:#5b21b6}.tg.vysledky{background:#dbeafe;color:#1e40af}.tg.dividenda{background:var(--gb);color:#166534}
 .res{background:var(--s2);border-radius:10px;padding:10px 12px;margin:12px 0;font-variant-numeric:tabular-nums}.res div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.res small{display:block;color:var(--mut);font-size:13px;line-height:1.35}.res b{white-space:nowrap}
 .res div>span{flex:1;min-width:0}.res div>b{flex:none}.sl{columns:2;column-gap:30px}.sl>*{break-inside:avoid}@media(max-width:700px){.sl{columns:1}}
 #dg,#kg1,#kg2,#hsvg{touch-action:pan-y}
 @media(max-width:700px){.kpis:not(#pf),.chips{display:flex;overflow-x:auto;flex-wrap:nowrap;margin-inline:-16px;padding:2px 16px;scrollbar-width:none}.kpis:not(#pf) .kpi{flex:0 0 auto;min-width:138px;padding:8px 12px}.kpis:not(#pf) b{font-size:18px}.chips button{flex:none}#det .chips{margin-inline:0;padding-inline:2px}.fm{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.row .dv{grid-column:1!important;justify-content:flex-start}}
 </style>
-<dialog id="det" aria-label="Detail"></dialog>
+<dialog id="det" aria-label="Detail"></dialog><dialog id="udd" aria-label="Událost"></dialog>
 <dialog id="dlg"><form id="frm" novalidate>
  <h2 id="dt"></h2><p class="sm mut" id="dd" style="margin:0"></p>
  <label for="typ">Kdy obchod provést</label><select id="typ"></select>
@@ -199,7 +199,7 @@ addEventListener('storage',e=>{if(e.key==K){try{D.trades=JSON.parse(e.newValue)|
 return{db:{doc,collection},load,ticks:()=>D.ticks||[],graf:k=>get('graf/'+k+'.json'),pridej:P=>save({...D.trades,...Object.fromEntries(P.map(({id,...t})=>[id,t]))}),sett:()=>D.sett||[],ok:()=>ok,dump:()=>D.trades,restore:save};
 })();
 </script>
-<script src="sim.js?v=11"></script><script src="trade.js?v=11"></script><script src="app.js?v=11"></script>
+<script src="sim.js?v=12"></script><script src="trade.js?v=12"></script><script src="app.js?v=12"></script>
 <script>
 // když je na serveru novější verze, okno se samo načte znovu (ne uprostřed rozepsaného obchodu nebo výpočtu)
 (()=>{const mam=document.querySelector('meta[name=verze]').content;let kdy=0;
