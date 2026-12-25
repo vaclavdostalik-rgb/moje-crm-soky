@@ -25,6 +25,7 @@ jobs:
       - run: python3 denni-trh/ceny.py data
       # jednou denně: grafy, výkonnost, kalendář a úrokové sazby; když selže, ceny se uloží i tak
       - run: python3 denni-trh/data.py data || echo 'Denní data se nepovedla'
+      - run: python3 denni-trh/strategie.py data || echo 'Strategie se nepovedla'
       - name: Uložit
         working-directory: data
         run: |
