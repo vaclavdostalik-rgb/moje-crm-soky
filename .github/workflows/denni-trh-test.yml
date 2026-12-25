@@ -1,0 +1,10 @@
+name: Denni trh test
+on: {push: {branches: [denni-trh-test]}}
+permissions: {contents: read}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 denni-trh/test.py
