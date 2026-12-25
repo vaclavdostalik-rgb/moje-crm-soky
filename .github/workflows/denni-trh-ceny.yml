@@ -15,7 +15,7 @@ concurrency:
 jobs:
   ceny:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -37,9 +37,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           ulozit
-          # v pracovní dny ještě dvakrát po pěti minutách
+          # GitHub plánovaná spuštění často vynechá, proto jeden běh v pracovní dny stahuje po 5 minutách asi hodinu;
+          # další běh mezitím čeká ve frontě a naváže. Končí ve 21.15 UTC, po zavření burz v USA.
           if [ "$(date -u +%u)" -lt 6 ]; then
-            for i in 1 2; do
+            for i in $(seq 12); do
+              h=$((10#$(date -u +%H%M))); if [ $h -ge 2115 ] || [ $h -lt 600 ]; then break; fi
               sleep 285
               python3 ../denni-trh/ceny.py . && ulozit || echo 'Mezikrok se nepovedl'
             done
