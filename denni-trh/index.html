@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="verze" content="7">
+<meta name="verze" content="8">
 <title>Denní trh</title>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Denní trh">
@@ -64,6 +64,7 @@ ul.ck{list-style:none;padding:0;margin:0}ul.ck li{display:grid;grid-template-col
 
 <section id="t-trh" hidden>
  <h2>Trh</h2><p class="mut">Skutečné tržní ceny, u každé je datum a u cen z průběhu dne i čas. Bitcoin, Ethereum a Solana jsou živě. Ostatní se v pracovní dny obnovují zhruba po 5 minutách, některé burzy k tomu mají vlastní zpoždění. Klepnutím na název otevřeš graf a podrobnosti.</p>
+ <details class="box" id="fh"><summary><b>Živé americké akcie</b> <span class="sm mut" id="fhs"></span></summary><p style="margin-top:10px">Založ si bezplatný účet na <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io</a>, zkopíruj odtud „API key“ a vlož ho sem. Zůstane jen v tomhle prohlížeči. Akcie z USA pak budou živě, když mají burzy otevřeno (většinou 15.30 až 22.00).</p><label for="fhk">API key z Finnhubu</label><input id="fhk" autocomplete="off" spellcheck="false"><div class="act" style="margin-top:10px"><button type="button" class="btn g" id="fhu">Zapnout</button><button type="button" class="btn" id="fhx">Vypnout</button></div></details>
  <div class="hr"><input id="hq" type="search" placeholder="Hledat firmu, fond, odvětví nebo zemi" aria-label="Hledat na trhu"><div class="chips seg" id="poh"></div></div>
  <div class="chips" id="flt"></div>
  <div class="fm" id="tsk" hidden><label>Odvětví<select id="fsek"></select></label><label>P/E nejvýš<input id="fpe" inputmode="decimal" placeholder="bez omezení"></label><label>Dividenda aspoň (%)<input id="fdy" inputmode="decimal" placeholder="bez omezení"></label></div>
@@ -113,7 +114,7 @@ ul.ck{list-style:none;padding:0;margin:0}ul.ck li{display:grid;grid-template-col
  <h2>Jak na to</h2>
  <div class="two">
  <div class="box"><h3>První obchod</h3><p>V záložce Trh vyber položku, napiš částku v korunách a potvrď. Do poznámky si napiš, proč kupuješ. Až budeš prodávat, uvidíš, jestli důvod platil.</p></div>
- <div class="box"><h3>Tři druhy příkazů</h3><p><b>Hned:</b> provede se za poslední známou cenu.</p><p><b>Limit:</b> čeká na cenu, kterou sám určíš. Koupí až levněji, nebo prodá až dráž.</p><p><b>Stop:</b> prodá, když cena spadne pod tvou hranici. Omezuje ztrátu, ale v prudkém pádu může prodat i pod ní.</p></div>
+ <div class="box"><h3>Druhy příkazů</h3><p><b>Hned:</b> provede se za poslední známou cenu.</p><p><b>Limit:</b> čeká na cenu, kterou sám určíš. Koupí až levněji, nebo prodá až dráž.</p><p><b>Stop:</b> prodá, když cena spadne pod tvou hranici. Omezuje ztrátu, ale v prudkém pádu může prodat i pod ní.</p><p><b>V plusu:</b> prodá samo, až ti po obou poplatcích zbude čistý zisk, který sis vybral. Když cena nevyroste, příkaz jen čeká a ztráta může růst. Před tou chrání stop.</p></div>
  <div class="box"><h3>Nesázej na jednu kartu</h3><p>Jedna firma může spadnout o polovinu a už se nevrátit. Fond se stovkami firem kolísá taky, ale krach jedné z nich ho nepoloží. Aplikace tě upozorní, když by jedna firma tvořila víc než čtvrtinu účtu.</p></div>
  <div class="box"><h3>Kurz koruny hraje s tebou</h3><p>Apple kupuješ v dolarech. Když akcie stojí na místě a dolar zlevní o 5 %, máš v korunách o 5 % méně. Aplikace s kurzem ČNB počítá.</p></div>
  <div class="box"><h3>Poplatky ukusují potichu</h3><p>Tady stojí každý obchod 0,2 %. Kdo by stokrát otočil celý účet tam a zpět, zaplatí jen na poplatcích zhruba třetinu peněz. Skuteční brokeři mají různé ceníky a přičítá se rozdíl mezi nákupní a prodejní cenou a převod měny.</p></div>
@@ -173,6 +174,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:32px;background:#ff
  <label for="typ">Kdy obchod provést</label><select id="typ"></select>
  <div id="tw"><label for="trig" id="tl"></label><input id="trig" inputmode="decimal" autocomplete="off"></div>
  <label for="amt">Částka v Kč</label><input id="amt" inputmode="decimal" autocomplete="off"><div class="qk" id="qk"></div>
+ <div id="pw"><label for="plus">Prodat samo, až budu v plusu</label><select id="plus"><option value="">Ne, prodám si sám</option><option value="0.5">Čistý zisk 0,5 % po poplatcích</option><option value="1">Čistý zisk 1 % po poplatcích</option><option value="2">Čistý zisk 2 % po poplatcích</option><option value="3">Čistý zisk 3 % po poplatcích</option><option value="5">Čistý zisk 5 % po poplatcích</option><option value="10">Čistý zisk 10 % po poplatcích</option></select></div>
  <label for="note" id="nl"></label><input id="note" maxlength="200" autocomplete="off">
  <div id="calc" class="sm"></div><p id="tip" class="sm" style="color:var(--w);margin:0"></p><p id="err" class="sm" role="alert" style="margin:4px 0"></p>
  <div class="act"><button type="button" class="btn" id="no">Zrušit</button><button class="btn g" id="yes"></button></div>
@@ -197,7 +199,7 @@ addEventListener('storage',e=>{if(e.key==K){try{D.trades=JSON.parse(e.newValue)|
 return{db:{doc,collection},load,ticks:()=>D.ticks||[],graf:k=>get('graf/'+k+'.json'),pridej:P=>save({...D.trades,...Object.fromEntries(P.map(({id,...t})=>[id,t]))}),sett:()=>D.sett||[],ok:()=>ok,dump:()=>D.trades,restore:save};
 })();
 </script>
-<script src="sim.js?v=7"></script><script src="trade.js?v=7"></script><script src="app.js?v=7"></script>
+<script src="sim.js?v=8"></script><script src="trade.js?v=8"></script><script src="app.js?v=8"></script>
 <script>
 // když je na serveru novější verze, okno se samo načte znovu (ne uprostřed rozepsaného obchodu nebo výpočtu)
 (()=>{const mam=document.querySelector('meta[name=verze]').content;let kdy=0;

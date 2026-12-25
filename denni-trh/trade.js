@@ -123,14 +123,20 @@ function fill(a,o,v){
  if(o.side=='buy'){if(!(o.amt>=100))return{err:'Nejmenší nákup je 100 Kč.'};if(o.amt>a.cash+.005)return{err:'Na účtu není dost volných peněz.'};
   const fee=o.amt*FEE/(1+FEE);return{qty:(o.amt-fee)/px,fee,czk:o.amt,px:v[o.key],fx:fxOf(o.key,v)}}
  const p=a.pos[o.key];if(!p)return{err:'Tuhle položku nevlastníš.'};
- const all=p.qty*px;if(!o.all&&!(o.amt>0))return{err:'Zadej částku.'};if(!o.all&&o.amt>all+1)return{err:'Tolik jí nemáš.'};
- const qty=o.all||o.amt>=all-1?p.qty:o.amt/px,fee=qty*px*FEE;return{qty,fee,czk:qty*px-fee,px:v[o.key],fx:fxOf(o.key,v)};
+ const all=p.qty*px;if(!o.ks&&!o.all&&!(o.amt>0))return{err:'Zadej částku.'};if(!o.all&&o.amt>all+1)return{err:'Tolik jí nemáš.'};
+ const qty=o.ks?Math.min(o.ks,p.qty):o.all||o.amt>=all-1?p.qty:o.amt/px,fee=qty*px*FEE;return{qty,fee,czk:qty*px-fee,px:v[o.key],fx:fxOf(o.key,v)};
 }
 const hit=(o,x)=>x>0&&(o.type=='limit'?(o.side=='buy'?x<=o.trig:x>=o.trig):o.type=='stop'?x<=o.trig:false);
+// prodej v plusu: cílová cena kusu v Kč, při které po nákupním i prodejním poplatku zbude čistých z procent
+const cil=(naklad,ks,z)=>naklad/ks*(1+z/100)/(1-FEE);
+// spustí se až na cíli a nikdy pod průměrnou nákupní cenou držených kusů; když už nic nedrží, příkaz se zruší
+const lze=(o,c,a)=>{if(o.type!='plus')return hit(o,c[o.key]);const x=czk(o.key,c),p=a.pos[o.key];return x>0&&(!p||x>=o.cil*(1-1e-9)&&x>=cil(p.cost,p.qty,0)*(1-1e-9))};
+// k provedeným nákupům s přáním „prodat v plusu“ doplní čekající prodej
+const plusy=trades=>{const m=new Set(trades.map(t=>t.id));return trades.filter(t=>t.status=='done'&&t.side=='buy'&&t.plus>0&&!m.has('plus-'+t.id)).map(t=>({id:'plus-'+t.id,side:'sell',key:t.key,type:'plus',ks:t.qty,z:t.plus,cil:cil(t.czk,t.qty,t.plus),ts:t.ts,day:t.day,status:'open',note:`Prodej v plusu, čistě aspoň ${String(t.plus).replace('.',',')} %`}))};
 // čekající příkazy: který se podle pozdějších cen provede. closes=[{d,ts,...hodnoty}] vzestupně podle ts. Vrací změny k uložení.
 function settle(trades,closes){
  const T=trades.map(t=>({...t})),out=[];
- for(const c of closes)for(const o of sortT(T)){if(o.status!='open'||c.ts<=(o.ts0||o.ts)||!hit(o,c[o.key]))continue;
+ for(const c of closes)for(const o of sortT(T)){if(o.status!='open'||c.ts<=(o.ts0||o.ts)||!lze(o,c,account(T)))continue;
   const f=fill(account(T),o,c),ts=c.ts+out.length;
   const ch=f.err?{status:'cancel',why:f.err,ts,day:c.d}:{status:'done',ts,day:c.d,...f};Object.assign(o,ch);out.push({id:o.id,ch})}
  return out;
@@ -177,6 +183,6 @@ function statist(trades,H){
  const a=account(trades),z=a.closed.filter(x=>x.gain>0),l=a.closed.filter(x=>x.gain<=0),s=x=>x.reduce((n,y)=>n+y.gain,0);let top=0,dd=0;for(const h of H){top=Math.max(top,h.me);dd=Math.min(dd,h.me/top-1)}
  return{n:a.closed.length,usp:a.closed.length?z.length/a.closed.length*100:null,zisk:z.length?s(z)/z.length:null,ztrata:l.length?s(l)/l.length:null,pf:l.length&&s(l)<0?s(z)/-s(l):null,dd:dd*100,nej:a.closed.slice().sort((x,y)=>y.gain-x.gain)};
 }
-return{sec,zem,planuj,autopilot,statist,START,FEE,I,czk,fxOf,flat,account,value,fill,settle,history,sortT};
+return{sec,zem,cil,plusy,planuj,autopilot,statist,START,FEE,I,czk,fxOf,flat,account,value,fill,settle,history,sortT};
 })();
 if(typeof module!='undefined')module.exports=ACC;
