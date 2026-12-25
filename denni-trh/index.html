@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="verze" content="15">
+<meta name="verze" content="16">
 <title>Denní trh</title>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Denní trh">
@@ -63,7 +63,7 @@ ul.ck{list-style:none;padding:0;margin:0}ul.ck li{display:grid;grid-template-col
 </section>
 
 <section id="t-trh" hidden>
- <h2>Trh</h2><p class="mut">Skutečné tržní ceny, u každé je datum a u cen z průběhu dne i čas. Bitcoin, Ethereum a Solana jsou živě. Ostatní se v pracovní dny obnovují zhruba po 5 minutách, některé burzy k tomu mají vlastní zpoždění. Klepnutím na název otevřeš graf a podrobnosti.</p>
+ <h2>Trh</h2><p class="mut">Skutečné tržní ceny, u každé je datum a u cen z průběhu dne i čas. Bitcoin, Ethereum a Solana jsou živě. Ostatní se v pracovní dny obnovují zhruba po 5 minutách, některé burzy k tomu mají vlastní zpoždění. Klepnutím na název otevřeš graf a podrobnosti. <b>Procenta</b> jsou změna za poslední obchodní den, <b>čára</b> ukazuje zhruba posledních šest týdnů: zelená celkem vyrostla, červená klesla.</p>
  <details class="box" id="fh"><summary><b>Živé americké akcie</b> <span class="sm mut" id="fhs"></span></summary><p style="margin-top:10px">Založ si bezplatný účet na <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io</a>, zkopíruj odtud „API key“ a vlož ho sem. Zůstane jen v tomhle prohlížeči. Akcie z USA pak budou živě, když mají burzy otevřeno (většinou 15.30 až 22.00).</p><label for="fhk">API key z Finnhubu</label><input id="fhk" autocomplete="off" spellcheck="false"><div class="act" style="margin-top:10px"><button type="button" class="btn g" id="fhu">Zapnout</button><button type="button" class="btn" id="fhx">Vypnout</button></div></details>
  <div class="hr"><input id="hq" type="search" placeholder="Hledat firmu, fond, odvětví nebo zemi" aria-label="Hledat na trhu"><div class="chips seg" id="poh"></div></div>
  <div class="chips" id="flt"></div>
@@ -167,7 +167,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:32px;background:#ff
 .dnc{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid #dbeafe}
 .dnt{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px;align-items:center;padding:12px 2px;border-top:1px solid var(--bd)}.dnt:first-child{border-top:0}.dnt b{display:block;line-height:1.35}.dnt small{display:block;font-size:13px;color:var(--mut)}.dnt small.up{color:var(--g)}.dnt small.dn{color:var(--dn)}
 @media(max-width:640px){.dnt{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px}.dnt .jm{grid-column:1/-1}.dnt .num{text-align:left}.dnt .num:last-child{text-align:right}}
-.udc{background:var(--s2);border-radius:10px;padding:10px 12px;margin:0 0 12px}.udc div{display:flex;justify-content:space-between;gap:10px}.ud .lnk{min-height:0;padding:0}.ud small{display:block;color:var(--mut);font-size:13px;line-height:1.4}.kd{font-weight:700;color:var(--g);font-variant-numeric:tabular-nums}.tg{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:0 8px;background:#e2e8f0;color:#334155}.tg.sazby{background:#ede9fe;color:#5b21b6}.tg.vysledky{background:#dbeafe;color:#1e40af}.tg.dividenda{background:var(--gb);color:#166534}
+.tg.mam{background:var(--g);color:#fff}.jm .tg{vertical-align:1px}.udc{background:var(--s2);border-radius:10px;padding:10px 12px;margin:0 0 12px}.udc div{display:flex;justify-content:space-between;gap:10px}.ud .lnk{min-height:0;padding:0}.ud small{display:block;color:var(--mut);font-size:13px;line-height:1.4}.kd{font-weight:700;color:var(--g);font-variant-numeric:tabular-nums}.tg{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:0 8px;background:#e2e8f0;color:#334155}.tg.sazby{background:#ede9fe;color:#5b21b6}.tg.vysledky{background:#dbeafe;color:#1e40af}.tg.dividenda{background:var(--gb);color:#166534}
 .res{background:var(--s2);border-radius:10px;padding:10px 12px;margin:12px 0;font-variant-numeric:tabular-nums}.res div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.res small{display:block;color:var(--mut);font-size:13px;line-height:1.35}.res b{white-space:nowrap}
 .res div>span{flex:1;min-width:0}.res div>b{flex:none}.sl{columns:2;column-gap:30px}.sl>*{break-inside:avoid}@media(max-width:700px){.sl{columns:1}}
 #dg,#kg1,#kg2,#hsvg{touch-action:pan-y}
@@ -205,7 +205,7 @@ addEventListener('storage',e=>{if(e.key==K){try{D.trades=JSON.parse(e.newValue)|
 return{db:{doc,collection},load,ticks:()=>D.ticks||[],graf:k=>get('graf/'+k+'.json'),pridej:P=>save({...D.trades,...Object.fromEntries(P.map(({id,...t})=>[id,t]))}),sett:()=>D.sett||[],ok:()=>ok,dump:()=>D.trades,restore:save};
 })();
 </script>
-<script src="sim.js?v=15"></script><script src="trade.js?v=15"></script><script src="app.js?v=15"></script>
+<script src="sim.js?v=16"></script><script src="trade.js?v=16"></script><script src="app.js?v=16"></script>
 <script>
 // když je na serveru novější verze, okno se samo načte znovu (ne uprostřed rozepsaného obchodu nebo výpočtu)
 (()=>{const mam=document.querySelector('meta[name=verze]').content;let kdy=0;

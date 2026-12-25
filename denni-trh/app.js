@@ -40,7 +40,8 @@ function kpis(){const a=acc(),v=A.value(a,V),g=v-A.START,d=dnesKc(a);
  $('kpis').innerHTML=[['Hodnota účtu',kc(v),''],['Poslední den',skc(d),cl(Math.round(d))],['Zisk / ztráta',skc(g),cl(Math.round(g))],['Investováno',kc(v-a.cash),''],['Volné peníze',kc(a.cash),''],['Zaplacené poplatky',kc(a.fees),'']].map(x=>`<div class="kpi"><span>${x[0]}</span><b class="${x[2]}">${TL?x[1]:'—'}</b></div>`).join('')}
 function tabs(){$('tabs').innerHTML=TABS.map(([k,n])=>{const c=k=='portfolio'?Object.keys(acc().pos).length:k=='denik'?T.filter(t=>t.status=='open').length:k=='plany'?HL.filter(h=>h.hit).length:0;return `<button role="tab" id="b-${k}" aria-selected="${k==tab}" data-go="${k}">${n}${c?`<i>${c}</i>`:''}</button>`}).join('');for(const [k] of TABS)$('t-'+k).hidden=k!=tab;const b=$('b-'+tab);if(b&&tabs.p!=tab){tabs.p=tab;const t=$('tabs');t.scrollLeft=b.offsetLeft-t.offsetLeft-60}}
 const hv=k=>`<button class="hv" data-obl="${k}" aria-pressed="${OBL.includes(k)}" aria-label="${E(I[k][0])} do oblíbených">${OBL.includes(k)?'★':'☆'}</button>`;
-const jm=k=>`<div class="jm">${hv(k)}<button class="lnk" data-det="${k}"><b>${I[k][0]}</b><small>${I[k][1]}</small></button></div>`;
+const mam=k=>!TL?'':acc().pos[k]?' <span class="tg mam">máš</span>':AP.on&&SR?.ceka?.includes(k)&&SR.cil?.[k]?' <span class="tg">koupí se</span>':'';
+const jm=k=>`<div class="jm">${hv(k)}<button class="lnk" data-det="${k}"><b>${I[k][0]}${mam(k)}</b><small>${I[k][1]}</small></button></div>`;
 const cena=k=>{const x=M?.items?.[k];return `<div class="num" data-zc="${k}">${cenaV(k,x)}</div>`};
 const cenaV=(k,x)=>`<b>${x?pr(k,x.v):'—'}</b><small>${x?kdy(x):'bez ceny'}</small>`,kdy=x=>x.ziv?'<span class="up">● živě</span>':dt(x.date)+(x.time?' '+E(x.time):'');
 const chg=k=>{const c=x_(k).chg;return c!=null?`<div class="num"><b data-zz="${k}" class="${cl(c)}">${sg(+c)}</b><small>za den</small></div>`:'<div class="num"></div>'};
