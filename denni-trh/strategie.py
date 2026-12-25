@@ -1,7 +1,9 @@
 """Claude hospodaří nanečisto: virtuální účet 100 000 Kč, který se řídí pevnými pravidly. Nic se skutečně nenakupuje.
 Pravidla: 30 % světový fond, 50 % deset nejsilnějších akcií (růst za rok bez posledního měsíce, cena nad průměrem 200 dní,
 nejvýš tři z jednoho oboru), po 10 % zlato a bitcoin, jen když jsou nad průměrem 200 dní. Co zbude, jde do fondu.
-Výběr se dělá jednou za 28 dní. Obchod proběhne až při první dnešní ceně, tedy když má burza otevřeno.
+Výběr se dělá jednou za 28 dní. Pojistka: co je ke konci obchodního dne 15 % pod nákupní cenou (nebo kdykoli 25 % pod ní),
+se hned prodá a peníze čekají na další výběr. Fond pojistku nemá.
+Obchody: Obchod proběhne až při první dnešní ceně, tedy když má burza otevřeno.
 Volání: python3 strategie.py <složka s ceny.json, stat.json a graf/>"""
 import json, os, re, sys
 from datetime import datetime, timedelta
@@ -9,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 OUT = sys.argv[1]
 START, FEE, VERZE = 100000, 0.002, 2
+STOP, NOUZE = .15, .25
 FOND, AKCIE, POCET, OBOR, NAVIC = .30, .50, 10, 3, {'gold': .10, 'btc': .10}
 MEZ = {'etf': 2.5, 'gold': 3, 'btc': 7}  # od jakého denního pohybu v % se píše událost, akcie 6
 _js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'trade.js'), encoding='utf-8').read()
@@ -47,6 +50,7 @@ def kup(k, castka, proc):
     castka = min(castka, S['cash'])
     if castka < 500: return
     q = castka / (1 + FEE) / czk(k); p = S['pos'].setdefault(k, {'qty': 0, 'cost': 0})
+    p['vstup'] = (p.get('vstup', C[k]['v']) * p['qty'] + C[k]['v'] * q) / (p['qty'] + q)
     p['qty'] += q; p['cost'] += castka; S['cash'] -= castka
     S['obchody'].append({'d': DNES, 'ts': NOW.isoformat(timespec='seconds'), 'fx': fx(k), 'k': k, 'typ': 'nákup', 'qty': q, 'cena': C[k]['v'], 'czk': castka, 'proc': proc})
     udalost(k, 'nakup', f'Strategie koupila {I[k][0]} za {cz(castka)} Kč. {proc}')
@@ -102,6 +106,15 @@ if S.get('verze') != VERZE or not posl or (NOW.weekday() < 5 and (NOW - datetime
 def rozdil(k): return S['cil'].get(k, 0) * hodnota() - (S['pos'][k]['qty'] * czk(k) if k in S['pos'] else 0)
 
 
+def konec_dne(k): return NOW.strftime('%H:%M') >= ('21:30' if I[k][2] == 'USD' else '17:00')
+
+
+# pojistka proti velké ztrátě, kontroluje se při každém stažení cen
+for k in [k for k in S['pos'] if k != 'etf']:
+    p = S['pos'][k]; pad = C[k]['v'] / p.setdefault('vstup', C[k]['v']) - 1
+    if C[k]['date'] == DNES and (pad <= -NOUZE or pad <= -STOP and konec_dne(k)):
+        prodej(k, 1, f'Pojistka: cena klesla {cz(-pad * 100, 1)} % pod nákupní. Peníze počkají na další výběr.')
+        S['cil'].pop(k, None); S['ceka'] = [j for j in S['ceka'] if j != k]
 # obchoduje se jen za dnešní cenu; nejdřív prodeje, pak nákupy z volných peněz
 for k in [k for k in S['ceka'] if rozdil(k) < 0] + [k for k in S['ceka'] if rozdil(k) >= 0]:
     if C[k]['date'] != DNES or k in ('btc', 'gold') and NOW.weekday() > 4: continue
@@ -115,7 +128,7 @@ for k in [k for k in S['ceka'] if rozdil(k) < 0] + [k for k in S['ceka'] if rozd
 S['stav'] = {}
 for k in dict.fromkeys([*S['cil'], *S['pos']]):
     o, x, n = odstup(k), C[k], I[k][0]
-    S['stav'][k] = {'n': n, 'podil': S['cil'].get(k, 0), 'proc': S['duvod'].get(k, 'Už nepatří k nejsilnějším, prodá se.'), 'odstup': None if o is None else round(o * 100, 1), 's200': ST.get(k, {}).get('s200'), 'ceka': ('nákup' if rozdil(k) > .01 * hodnota() else 'prodej' if rozdil(k) < -.01 * hodnota() else '') if k in S['ceka'] else ''}
+    S['stav'][k] = {'n': n, 'podil': S['cil'].get(k, 0), 'proc': S['duvod'].get(k, 'Už nepatří k nejsilnějším, prodá se.'), 'odstup': None if o is None else round(o * 100, 1), 's200': ST.get(k, {}).get('s200'), 'stop': round(S['pos'][k]['vstup'] * (1 - STOP), 4) if k in S['pos'] and k != 'etf' else None, 'ceka': ('nákup' if rozdil(k) > .01 * hodnota() else 'prodej' if rozdil(k) < -.01 * hodnota() else '') if k in S['ceka'] else ''}
     if x['date'] < (NOW - timedelta(days=1)).strftime('%Y-%m-%d'): continue
     c = x.get('chg')
     if c is not None and abs(c) >= MEZ.get(k, 6): udalost(k, 'pohyb', f'{n} {"vyrostl" if c > 0 else "klesl"} za den o {cz(abs(c), 1)} %.')
