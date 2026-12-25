@@ -1,19 +1,29 @@
 import urllib.request,json,re
 UA={'User-Agent':'Mozilla/5.0 (compatible; denni-trh/1.0; osobni pouziti)'}
-def g(u,enc='utf-8'):
+def g(u,h={},enc='utf-8'):
     try:
-        with urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=25) as r:return r.status,r.read().decode(enc,'replace')
+        with urllib.request.urlopen(urllib.request.Request(u,headers={**UA,**h}),timeout=25) as r:return r.status,r.read().decode(enc,'replace')
     except Exception as e:return 'ERR',repr(e)[:150]
+def tx(t):
+    x=re.sub(r'<(script|style).*?</\1>',' ',t,flags=re.S);x=re.sub(r'<[^>]+>','|',x);return re.sub(r'[\s|]*\|[\s|]*','|',x)
+st,t=g('https://www.cnb.cz/cs/cnb-news/aktuality/Terminy-jednani-bankovni-rady-CNB-vnbsproce-2027/');x=tx(t);print('CNB',re.findall(r'(\d+\. \d+\. 2027)\|[^|]*měnověpol',x))
+st,t=g('https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html');print('ECB',re.findall(r'(\d\d/\d\d/20\d\d)\|Governing Council of the ECB: monetary[^|]*Day 2',tx(t)))
+for u in ['https://www.hypoindex.cz/','https://www.hypoindex.cz/hypoindex-vyvoj/','https://www.hypoindex.cz/feed/','https://cbamonitor.cz/statistika/hypotecni-trh']:
+    st,t=g(u);x=tx(t);print('W',st,len(t),u)
+    for m in list(re.finditer(r'\d[,.]\d\d ?(?:&nbsp;)?%|Hypoindex',x))[:12]:print('   ',x[max(0,m.start()-70):m.start()+60].replace('\n',' '))
+    for m in re.findall(r'["\']([^"\' ]*(?:json|csv|xlsx|/api/|ajax)[^"\' ]*)["\']',t)[:12]:print('   L',m[:150])
+for u in ['https://api.nasdaq.com/api/calendar/earnings?date=2027-01-28','https://api.nasdaq.com/api/calendar/dividends?date=2027-01-08','https://api.nasdaq.com/api/calendar/economicevents?date=2026-12-30']:
+    st,t=g(u,{'Accept':'application/json'});print('N',st,len(t),t[:900])
+st,t=g('https://www.pse.cz/detail/CZ0005112300')
+for m in list(re.finditer(r'<form.*?</form>',t,flags=re.S))[:6]:print('FORM',re.sub(r'\s+',' ',m[0])[:900])
+for m in set(re.findall(r'["\'](/[^"\' ]*(?:ajax|api|histor|chart|export)[^"\' ]*)',t)):print('PL',m[:200])
+for m in set(re.findall(r'data-[a-z-]*(?:url|src|ajax)[a-z-]*="[^"]+"',t)):print('PD',m[:220])
+S='CEZ-DE|KONN-DE|EBS-DE|EBO-DE|NVO|WIB-DE|RHM-DE|LLY|WMT|COST|AVGO|PLTR|NKE|BA|CAT|PG|TSM|SHEL-GB|OR-FR|DTE-DE|IFX-DE|ADS-DE|MBG-DE|BAS-DE|RACE|4GLD-DE|IUSQ-DE|EUNA-DE|IQQH-DE|PKN-PL|OMV-DE|SOL.CM=|XPT=|@W.1|.FCHI|.HSI|US2Y|CZK=|EURCZK=|.STOXX|HD|SHW|OC|BLDR|JCI|KGX-DE|SRT3-DE|RWE-DE|EOAN-DE|LIN|IWDA-NL|VWRL-NL|EXS1-DE|XEON-DE|GEBN-CH|ROG-CH'
 B='https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=0&output=json&symbols='
-st,t=g(B+'NVDA%7CSGO-FR%7CEUNL-DE');q=json.loads(t)['FormattedQuoteResult']['FormattedQuote']
-for x in q:print('F',json.dumps(x)[:2600])
-S='GOOGL|AMZN|META|JPM|V|KO|MCD|JNJ|PFE|XOM|BRK.B|NFLX|DIS|INTC|AMD|ASML-NL|SAP-DE|SIE-DE|VOW3-DE|BMW-DE|ALV-DE|HEI-DE|MC-FR|AIR-FR|TTE-FR|NESN-CH|NOVN-CH|SIKA-CH|WIE-AT|EBS-AT|VIG-AT|ROCK.B-DK|CRH|NOVO.B-DK|VUSA-DE|SXR8-DE|IS3N-DE|VWCE-DE|EXSA-DE|XDWT-DE|@SI.1|@HG.1|@NG.1|XAG=|ETH.CM=|EUR=|US10Y|DE10Y|.VIX|.N225|.FTSE|.DJI'
-st,t=g(B+urllib.request.quote(S,safe='').replace('%7C','%7C'));print('M',st)
-try:
-    for x in json.loads(t)['FormattedQuoteResult']['FormattedQuote']:print('Q',x.get('symbol'),x.get('code'),x.get('name'),x.get('last'),x.get('change_pct'),x.get('last_time'),x.get('currencyCode'),x.get('yrhiprice'),x.get('pe'),x.get('dividendyield'))
-except Exception as e:print(e,t[:300])
-for u in ['https://ts-api.cnbc.com/harmony/app/charts/1Y.json?symbol=NVDA','https://ts-api.cnbc.com/harmony/app/charts/5Y.json?symbol=EUNL-DE','https://ts-api.cnbc.com/harmony/app/bars/NVDA/1D/20251201000000/20261225000000/adjusted/EST5EDT.json']:
-    st,t=g(u);print('H',st,len(t),t[:700])
-for u in ['https://www.pse.cz/udaje-o-trhu/akcie/prime-market','https://www.pse.cz/detail/CZ0005112300','https://www.hypoindex.cz/hypoindex-vyvoj/','https://www.kurzy.cz/hypoteky/hypoindex/','https://cbamonitor.cz/statistika/hypotecni-trh','https://www.kurzy.cz/~nr/hypoteky/','https://www.cnb.cz/arad/']:
-    st,t=g(u);x=re.sub(r'<(script|style).*?</\1>',' ',t,flags=re.S);x=re.sub(r'<[^>]+>','|',x);x=re.sub(r'[\s|]*\|[\s|]*','|',x);print('W',st,len(t),u);i=[m.start() for m in re.finditer(r'\d,\d\d ?%',x)][:4];print([x[max(0,k-160):k+30] for k in i]);
-    if 'pse.cz' in u:k=x.find('Obchodní data|') if 'detail' in u else x.find('ČEZ');print('  ..',x[k:k+1500])
+st,t=g(B+urllib.request.quote(S,safe=''))
+for x in json.loads(t)['FormattedQuoteResult']['FormattedQuote']:print('Q',x.get('symbol'),x.get('code'),x.get('name'),x.get('last'),x.get('last_time'),x.get('currencyCode'),x.get('dividendyield'))
+for s in ['.SPX','EUNL-DE','SGO-FR','KRX-IE','XAU=','@LCO.1','BTC.CM=','CEZ-DE','.GDAXI','HOLN-CH']:
+  for r in ['1Y','5Y','ALL']:
+    st,t=g('https://ts-api.cnbc.com/harmony/app/charts/%s.json?symbol=%s'%(r,urllib.request.quote(s,safe='')))
+    try:b=json.loads(t)['barData']['priceBars'];print('H',s,r,len(b),b[0]['tradeTime'],b[-1]['tradeTime'],b[-1]['close'],b[1]['tradeTime'])
+    except Exception as e:print('H',s,r,st,repr(e)[:80],t[:100])
