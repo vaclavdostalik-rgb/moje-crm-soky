@@ -14,7 +14,7 @@ CNBC = {
     # stavebnictví
     'SGO-FR': 'sgo', 'KRX-IE': 'krx', 'HOLN-CH': 'holn', 'HEI-DE': 'hei', 'SIKA-CH': 'sika', 'WIB-DE': 'wie', 'GEBN-CH': 'gebn', 'CRH': 'crh', 'OC': 'oc', 'JCI': 'jci', 'SHW': 'shw', 'HD': 'hd', 'BLDR': 'bldr',
     # komodity a krypto
-    'XAU=': 'gold', 'XAG=': 'silver', 'XPT=': 'plat', '@LCO.1': 'brent', '@NG.1': 'gas', '@HG.1': 'copper', 'BTC.CM=': 'btc', 'ETH.CM=': 'eth', 'SOL.CM=': 'sol',
+    'XAU=': 'gold', 'XAG=': 'silver', '@LCO.1': 'brent', '@NG.1': 'gas', '@HG.1': 'copper', 'BTC.CM=': 'btc', 'ETH.CM=': 'eth', 'SOL.CM=': 'sol',
     # jen k nahlédnutí
     'EUR=': 'eurusd', 'US10Y': 'us10y', 'DE10Y': 'de10y', '.VIX': 'vix'}
 PSE = {'px': 'XC0009698371', 'cez': 'CZ0005112300', 'kb': 'CZ0008019106', 'erste': 'AT0000652011', 'moneta': 'CZ0008040318', 'vig': 'AT0000908504', 'colt': 'CZ0009008942', 'kofola': 'CZ0009000121', 'doosan': 'CZ1008000310', 'primoco': 'CZ0005135970'}

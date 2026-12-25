@@ -16,5 +16,11 @@ jobs:
           import json,urllib.request
           t=json.loads(urllib.request.urlopen(urllib.request.Request('https://www.parcelaka.cz/data/opportunities.json',headers={'User-Agent':'Mozilla/5.0 (compatible; pozemky/1.0; osobni pouziti)'})).read());t['opportunities']=t['opportunities'][::4];json.dump(t,open('data/poz.json','w'),ensure_ascii=False)
           P
+          python3 - <<'P'
+          import json,urllib.request
+          for d in ['2026-12-16','2026-12-17','2026-12-18','2026-12-23','2026-12-24','2027-01-04','2027-01-08','2027-01-09']:
+              r=json.loads(urllib.request.urlopen(urllib.request.Request('https://api.nasdaq.com/api/calendar/economicevents?date='+d,headers={'User-Agent':'Mozilla/5.0 (compatible; denni-trh/1.0)','Accept':'application/json'})).read())['data']
+              print('EC',d,r.get('asOf'),[(x['gmt'],x['eventName'],x['actual']) for x in r.get('rows') or [] if x['country'] in('United States','Czech Republic')][:9])
+          P
           cd data; du -sh .; rm -rf .git; ls graf | wc -l
           echo B64START; tar cJ ceny.json historie.json stat.json kalendar.json sazby.json poz.json graf/{nvda,cez,px,etf,btc,sgo}.json | base64 -w 200; echo B64END

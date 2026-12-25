@@ -177,7 +177,12 @@ def banky(old):
             r += [f'{m[3]}-{int(m[2]):02}-{int(m[1]):02}' for m in re.finditer(r'(\d+)\. (\d+)\. (20\d\d)\|[^|]*měnověpol', t)]
         nove('ČNB', sorted(set(r)))
     except Exception as e: errors.append(f'kalendář ČNB: {e!r}'[:100])
-    try: nove('ECB', sorted({f'{m[3]}-{m[2]}-{m[1]}' for m in re.finditer(r'(\d\d)/(\d\d)/(20\d\d)\|Governing Council of the ECB: monetary policy meeting[^|]*Day 2', text(get('https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html')))}))
+    try:
+        r = set()
+        for m in re.finditer(r'(\d\d)/(\d\d)/(20\d\d)\|((?:(?!\d\d/\d\d/20\d\d).)*)', text(get('https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html')), re.S):
+            x = date(int(m[3]), int(m[2]), int(m[1]))
+            if 'ECB: monetary policy meeting' in m[4]: r.add((x + timedelta(days='Day 1' in m[4])).isoformat())
+        nove('ECB', sorted(r))
     except Exception as e: errors.append(f'kalendář ECB: {e!r}'[:100])
     # Fed: tiskové zprávy z 12. 11. 2026, jednání 26.–27. 10. 2027 je bez rozhodnutí o sazbách
     nove('Fed', ['2027-01-27', '2027-03-17', '2027-04-28', '2027-06-09', '2027-07-28', '2027-09-15', '2027-11-17', '2028-01-26'])

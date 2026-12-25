@@ -12,9 +12,15 @@ NOW = datetime.now(PRG)
 PDET = 'https://www.pse.cz/'
 
 
-def get(url, enc='utf-8'):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
-        return r.read().decode(enc, 'replace')
+def raw(url):
+    for i in (0, 1):  # jeden opakovaný pokus
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=25) as r: return r.read()
+        except Exception:
+            if i: raise
+
+
+def get(url, enc='utf-8'): return raw(url).decode(enc, 'replace')
 
 
 def num(s):
@@ -61,7 +67,7 @@ def f(s, nas=False):
 
 
 def detail(q):
-    o = {'o': f(q.get('open')), 'h': f(q.get('high')), 'l': f(q.get('low')), 'rh': f(q.get('yrhiprice')), 'rl': f(q.get('yrloprice')), 'vol': f(q.get('volume_alt'), True), 'avol': f(q.get('tendayavgvol'), True)}
+    o = {'o': f(q.get('open')), 'h': f(q.get('high')), 'l': f(q.get('low')), 'rh': f(q.get('yrhiprice')), 'rl': f(q.get('yrloprice')) or None, 'vol': f(q.get('volume_alt'), True), 'avol': f(q.get('tendayavgvol'), True)}
     if q.get('subType') == 'Common Stock' or q.get('pe'):
         o |= {'pe': f(q.get('pe')), 'fpe': f(q.get('fpe')), 'eps': f(q.get('eps')), 'cap': f(q.get('mktcapView'), True), 'beta': f(q.get('beta')), 'trz': f(q.get('revenuettm'), True), 'mar': f(q.get('NETPROFTTM')), 'roe': f(q.get('ROETTM')), 'dluh': f(q.get('DEBTEQTYQ')), 'ps': f(q.get('psales'))}
     o |= {'dy': f(q.get('dividendyield')), 'div': f(q.get('dividend')) if f(q.get('dividendyield')) else None}
@@ -109,7 +115,7 @@ def prague():
             v, e = num(m[5]), {}
             if k != 'px':
                 e = {'o': p('Otevírací cena'), 'h': p('Denní maximum'), 'l': p('Denní minimum'), 'rh': p('Roční maximum'), 'rl': p('Roční minimum'), 'vol': p('Celkový objem v ks'), 'cap': (p('Tržní kapitalizace') or 0) * 1e6 or None}
-                x = re.search(r'Poslední dividenda\|([\d,]+)\|Měna dividendy\|(\w+)\|Dividenda ex date\|(\d+)\. (\d+)\. (\d{4})', t)
+                x = re.search(r'Poslední dividenda\|([\d,]+)\|Měna dividendy\|(\w+)\|Dividenda ex date\|(\d+)\.\s*(\d+)\.\s*(\d{4})', t)
                 if x:
                     d, ex = num(x[1]), f'{x[5]}-{int(x[4]):02}-{int(x[3]):02}'
                     fx = 1 if x[2] == 'CZK' else (items.get(x[2].lower() + 'czk') or {}).get('v')
@@ -139,14 +145,14 @@ def rates():
     except Exception as e: errors.append(f'ecb: {e!r}'[:120])
 
 
-ZPR = [('ČTK, České noviny', 'https://www.ceskenoviny.cz/sluzby/rss/ekonomika.php', 9), ('iROZHLAS', 'https://www.irozhlas.cz/rss/irozhlas/section/ekonomika', 6), ('Kurzy.cz', 'https://www.kurzy.cz/zpravy/util/forext.dat?type=rss', 6)]
+ZPR = [('ČTK, České noviny', 'https://www.ceskenoviny.cz/sluzby/rss/ekonomika.php', 9), ('iROZHLAS', 'https://www.irozhlas.cz/rss/irozhlas/section/ekonomika', 6), ('Kurzy.cz', 'https://www.kurzy.cz/zpravy/util/forext.dat?type=rss', 4)]
 
 
 def news():
-    good = re.compile(r'burz|akci[eíio]\b|index|investi|korun[aya]\b|kurz|dolar|euro\b|ČNB|ECB|Fed\b|sazb|hypoték|inflac|HDP|stavebn|stavař|bydlen|realit|nemovitost|rop[ay]\b|zlat|plyn|energ|ekonomik|bank[aouy]|cen[ya] |zisk|tržb|dividend', re.I)
+    good = re.compile(r'burz|akci[eíio]\b|index|investi|korun[aya]\b|kurz|dolar|euro\b|ČNB|ECB|Fed\b|sazb|hypoték|inflac|HDP|stavebn|stavař|bydlen|realit|nemovitost|rop[ay]\b|zlato|plyn|energ|ekonomik|bank[aouy]|cen[ya] |zisk|tržb|dividend', re.I)
     out, seen = [], set()
     for src, u, n in ZPR:
-        try: L = list(ET.fromstring(get(u).strip().encode()).iter('item'))
+        try: L = list(ET.fromstring(raw(u).strip()).iter('item'))
         except Exception as e: errors.append(f'zprávy {src}: {e!r}'[:120]); continue
         c = 0
         for it in L:
