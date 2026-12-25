@@ -132,6 +132,7 @@ us, eu = c('spx'), c('sx5e')
 if us > .3 and eu > .3: head = 'Akcie v USA i Evropě rostou'
 elif us < -.3 and eu < -.3: head = 'Akcie v USA i Evropě klesají'
 elif abs(us) <= .3 and abs(eu) <= .3: head = 'Na burzách je klid'
+elif us * eu > 0: head = 'Akcie v USA i Evropě mírně ' + ('rostou' if us > 0 else 'klesají')
 else: head = f'Amerika {"nahoru" if us > 0 else "dolů"}, Evropa {"nahoru" if eu > 0 else "dolů"}'
 summ = f'Poslední změny: americký S&P 500 {cz(us)}, evropský Euro Stoxx 50 {cz(eu)}, pražský PX {cz(c("px"))}, ropa {cz(c("brent"))} a bitcoin {cz(c("btc"))}.'
 
