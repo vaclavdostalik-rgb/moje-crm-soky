@@ -52,7 +52,7 @@ def kup(k, castka, proc):
     if castka < 500: return
     q = castka / (1 + FEE) / czk(k); p = S['pos'].setdefault(k, {'qty': 0, 'cost': 0})
     p['qty'] += q; p['cost'] += castka; S['cash'] -= castka
-    S['obchody'].append({'d': DNES, 'k': k, 'typ': 'nákup', 'qty': q, 'cena': C[k]['v'], 'czk': castka, 'proc': proc})
+    S['obchody'].append({'d': DNES, 'ts': NOW.isoformat(timespec='seconds'), 'fx': fx(k), 'k': k, 'typ': 'nákup', 'qty': q, 'cena': C[k]['v'], 'czk': castka, 'proc': proc})
     udalost(k, 'nakup', f'Strategie koupila {CIL[k][0]} za {cz(castka)} Kč. {proc}')
 
 
@@ -60,7 +60,7 @@ def prodej(k, cast, proc):
     p = S['pos'][k]; q = p['qty'] * cast; c = q * czk(k) * (1 - FEE); z = c - p['cost'] * cast
     p['qty'] -= q; p['cost'] *= 1 - cast; S['cash'] += c
     if cast == 1: del S['pos'][k]
-    S['obchody'].append({'d': DNES, 'k': k, 'typ': 'prodej', 'qty': q, 'cena': C[k]['v'], 'czk': c, 'zisk': z, 'proc': proc})
+    S['obchody'].append({'d': DNES, 'ts': NOW.isoformat(timespec='seconds'), 'fx': fx(k), 'k': k, 'typ': 'prodej', 'qty': q, 'cena': C[k]['v'], 'czk': c, 'zisk': z, 'proc': proc})
     udalost(k, 'prodej', f'Strategie prodala {CIL[k][0]} za {cz(c)} Kč, {"zisk" if z >= 0 else "ztráta"} {cz(abs(z))} Kč. {proc}')
 
 

@@ -156,11 +156,27 @@ function planuj(plans,trades,closes,today){
    const o={id,side:'buy',key:p.key,type:'plan',amt:p.amt,note:'Pravidelný nákup'},f=fill(account(T),o,c),t=f.err?{...o,status:'cancel',why:f.err,ts:c.ts,day:c.d}:{...o,status:'done',ts:c.ts,day:c.d,...f};T.push(t);out.push(t)}}
  return out;
 }
+// autopilot: přenese obchody strategie na uživatelův účet ve stejném poměru a za stejnou cenu.
+// od = jen obchody od tohoto času; srovnat = teď dokoupit, co strategie drží, a prodat, co už nedrží (po zapnutí nebo restartu)
+// prodává jen kusy, které autopilot sám koupil
+function autopilot(S,trades,v,od,srovnat,now){
+ const out=[],drz={};let T=trades.map(t=>({...t}));const cas=o=>Date.parse(o.ts||o.d+'T18:08:00+01:00');
+ const auto=k=>T.filter(t=>t.status=='done'&&t.key==k&&String(t.id).startsWith('auto-')).reduce((s,t)=>s+(t.side=='buy'?t.qty:-t.qty),0);
+ const mam=k=>Math.min(auto(k),account(T).pos[k]?.qty||0);
+ const add=(id,side,k,x,vv,ts,day,note)=>{const a=account(T),px=czk(k,vv),amt=side=='buy'?Math.min(x,a.cash):x*px;if(!px||amt<(side=='buy'?100:1))return;const o={side,key:k,type:'strat',amt,note},f=fill(a,o,vv);if(f.err)return;const t={...o,id,status:'done',ts,day,...f};T.push(t);out.push(t)};
+ const M={EUR:'eurczk',USD:'usdczk',CHF:'chfczk'};
+ S.obchody.forEach((o,i)=>{const n=o['typ']=='nákup',k=o.k,pred=drz[k]||0;drz[k]=pred+(n?o.qty:-o.qty);const id='auto-'+o.d+'-'+k+'-'+i;if(cas(o)<od||!I[k]||T.some(t=>t.id==id))return;
+  const fx=o.fx||o.czk/(n?1.002:.998)/o.qty/o.cena,vv={...v,[k]:o.cena,...(M[I[k][3]]?{[M[I[k][3]]]:fx}:{})},ts=cas(o)+i;
+  if(n){const h=S.hist.find(h=>h.d==o.d);add(id,'buy',k,o.czk/(h?.v||START)*value(account(T),v),vv,ts,o.d,o.proc)}else add(id,'sell',k,mam(k)*Math.min(1,o.qty/(pred||o.qty)),vv,ts,o.d,o.proc)});
+ if(srovnat){const sv=S.cash+Object.entries(S.pos).reduce((s,[k,p])=>s+p.qty*(czk(k,v)||0),0),d=new Date(now).toLocaleDateString('sv-SE');
+  for(const k in S.stav){const m=mam(k),p=S.pos[k];if(!I[k])continue;if(!p&&m>1e-9)add('auto-s'+now+k,'sell',k,m,v,now,d,'Srovnání se strategií');if(p&&m<1e-9)add('auto-s'+now+k,'buy',k,p.qty*czk(k,v)/sv*value(account(T),v),v,now,d,'Srovnání se strategií')}}
+ return out;
+}
 // úspěšnost uzavřených obchodů a největší propad účtu
 function statist(trades,H){
  const a=account(trades),z=a.closed.filter(x=>x.gain>0),l=a.closed.filter(x=>x.gain<=0),s=x=>x.reduce((n,y)=>n+y.gain,0);let top=0,dd=0;for(const h of H){top=Math.max(top,h.me);dd=Math.min(dd,h.me/top-1)}
  return{n:a.closed.length,usp:a.closed.length?z.length/a.closed.length*100:null,zisk:z.length?s(z)/z.length:null,ztrata:l.length?s(l)/l.length:null,pf:l.length&&s(l)<0?s(z)/-s(l):null,dd:dd*100,nej:a.closed.slice().sort((x,y)=>y.gain-x.gain)};
 }
-return{sec,zem,planuj,statist,START,FEE,I,czk,fxOf,flat,account,value,fill,settle,history,sortT};
+return{sec,zem,planuj,autopilot,statist,START,FEE,I,czk,fxOf,flat,account,value,fill,settle,history,sortT};
 })();
 if(typeof module!='undefined')module.exports=ACC;

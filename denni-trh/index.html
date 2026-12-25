@@ -72,13 +72,13 @@ ul.ck{list-style:none;padding:0;margin:0}ul.ck li{display:grid;grid-template-col
 </section>
 
 <section id="t-portfolio" hidden>
- <h2>Moje portfolio</h2><div id="pos"></div><div id="roz"></div><div id="sta"></div>
+ <h2>Moje portfolio</h2><div id="app"></div><div id="pos"></div><div id="roz"></div><div id="sta"></div>
  <div id="hist" hidden><h2 style="margin-top:20px">Ty proti prostému držení fondu</h2><p class="mut sm">Zelená je tvůj účet. Šedá ukazuje, jak by dopadlo dát v den tvého prvního obchodu všechno do světového fondu a nic nedělat.</p><svg id="hsvg" height="260" role="img" aria-label="Vývoj účtu proti držení světového fondu"></svg></div>
 </section>
 
 <section id="t-strat" hidden>
- <h2>Strategie nanečisto</h2><p class="mut">Vlastní virtuální účet se 100 000 Kč, který se sám řídí pevnými pravidly. Běží, i když aplikaci nemáš otevřenou. Tvého účtu se nedotýká, můžeš s ním ale soutěžit.</p>
- <div id="stb"></div>
+ <h2>Strategie nanečisto</h2><p class="mut">Vlastní virtuální účet se 100 000 Kč, který se sám řídí pevnými pravidly. Běží, i když aplikaci nemáš otevřenou.</p>
+ <div id="apb"></div><div id="stb"></div>
 </section>
 
 <section id="t-denik" hidden>
@@ -196,5 +196,5 @@ addEventListener('storage',e=>{if(e.key==K){try{D.trades=JSON.parse(e.newValue)|
 return{db:{doc,collection},load,ticks:()=>D.ticks||[],graf:k=>get('graf/'+k+'.json'),pridej:P=>save({...D.trades,...Object.fromEntries(P.map(({id,...t})=>[id,t]))}),sett:()=>D.sett||[],ok:()=>ok,dump:()=>D.trades,restore:save};
 })();
 </script>
-<script src="sim.js?v=4"></script><script src="trade.js?v=4"></script><script src="app.js?v=4"></script>
+<script src="sim.js?v=5"></script><script src="trade.js?v=5"></script><script src="app.js?v=5"></script>
 </body></html>
