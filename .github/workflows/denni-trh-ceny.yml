@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['denni-trh/ceny.py', '.github/workflows/denni-trh-ceny.yml']
+    paths: ['denni-trh/*.py', '.github/workflows/denni-trh-ceny.yml']
 permissions:
   contents: write
 concurrency:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   ceny:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -23,6 +23,8 @@ jobs:
           ref: denni-trh-data
           path: data
       - run: python3 denni-trh/ceny.py data
+      # jednou denně: grafy, výkonnost, kalendář a úrokové sazby; když selže, ceny se uloží i tak
+      - run: python3 denni-trh/data.py data || echo 'Denní data se nepovedla'
       - name: Uložit
         working-directory: data
         run: |
