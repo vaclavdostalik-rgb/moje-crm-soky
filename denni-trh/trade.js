@@ -183,11 +183,21 @@ function autopilot(S,trades,v,od,srovnat,now){
    R.forEach(({k,x},i)=>x<0?add('auto-d'+now+k,'sell',k,S.pos[k]?-x/czk(k,v):mam(k),v,now+i,d,'Dorovnání podle strategie'):add('auto-d'+now+k,'buy',k,x,v,now+i,d,S.stav[k]?.proc||'Dorovnání podle strategie'))}}
  return out;
 }
+// jednorázový převod: prodá, co si uživatel koupil sám, a zruší čekající prodeje těch položek; peníze pak rozdělí autopilot. null = chybí cena, zkusí se příště
+function prevod(trades,v,now){
+ const a=account(trades),d=new Date(now).toLocaleDateString('sv-SE'),out=[];let T=trades.slice();
+ for(const k in a.pos){const au=trades.filter(t=>t.status=='done'&&t.key==k&&String(t.id).startsWith('auto-')).reduce((s,t)=>s+(t.side=='buy'?t.qty:-t.qty),0),ks=a.pos[k].qty-Math.max(0,au);
+  if(ks<=a.pos[k].qty*1e-6)continue;if(!czk(k,v))return null;
+  const o={side:'sell',key:k,type:'strat',ks,note:'Převod do strategie'},f=fill(account(T),o,v);if(f.err)return null;
+  const t={...o,id:'prevod-'+now+k,status:'done',ts:now-1000+out.length,day:d,...f};T.push(t);out.push(t);
+  for(const q of trades)if(q.status=='open'&&q.key==k&&q.side=='sell')out.push({...q,status:'cancel',why:'převedeno do strategie',ts:now,day:d})}
+ return out;
+}
 // úspěšnost uzavřených obchodů a největší propad účtu
 function statist(trades,H){
  const a=account(trades),z=a.closed.filter(x=>x.gain>0),l=a.closed.filter(x=>x.gain<=0),s=x=>x.reduce((n,y)=>n+y.gain,0);let top=0,dd=0;for(const h of H){top=Math.max(top,h.me);dd=Math.min(dd,h.me/top-1)}
  return{n:a.closed.length,usp:a.closed.length?z.length/a.closed.length*100:null,zisk:z.length?s(z)/z.length:null,ztrata:l.length?s(l)/l.length:null,pf:l.length&&s(l)<0?s(z)/-s(l):null,dd:dd*100,nej:a.closed.slice().sort((x,y)=>y.gain-x.gain)};
 }
-return{sec,zem,cil,plusy,planuj,autopilot,statist,START,FEE,I,czk,fxOf,flat,account,value,fill,settle,history,sortT};
+return{sec,zem,cil,plusy,planuj,autopilot,prevod,statist,START,FEE,I,czk,fxOf,flat,account,value,fill,settle,history,sortT};
 })();
 if(typeof module!='undefined')module.exports=ACC;
