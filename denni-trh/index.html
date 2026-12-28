@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="verze" content="27">
-<title>Denní trh</title>
+<meta name="verze" content="28">
+<title>Autonom</title>
 <meta name="robots" content="noindex">
-<meta name="apple-mobile-web-app-title" content="Denní trh">
+<meta name="apple-mobile-web-app-title" content="Autonom">
 <link rel="icon" href="ikona.png"><link rel="apple-touch-icon" href="ikona.png"><link rel="manifest" href="manifest.json">
 <style>
 :root{color-scheme:light;--bg:#f0fdf4;--sf:#fff;--s2:#f8fafc;--bd:#e2e8f0;--ink:#0f172a;--mut:#56657a;--g:#15803d;--gb:#dcfce7;--teal:#0f766e;--pur:#6d28d9;--dn:#b91c1c;--dnb:#fee2e2;--w:#92400e;--wb:#fef3c7;--blue:#1d4ed8}
@@ -44,7 +44,7 @@ ul.ck{list-style:none;padding:0;margin:0}ul.ck li{display:grid;grid-template-col
 </style>
 <header><div class="in">
  <div class="top"><div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="13" fill="#1f2a35"/><path d="M18 66 38 46l15 13 29-33" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 84h64" stroke="#22c55e" stroke-width="6"/></svg>
- <div><h1>Denní trh <span class="bdg">virtuální peníze</span></h1><span class="sm mut" id="sub">Načítám ceny…</span></div></div>
+ <div><h1>Autonom <span class="bdg">virtuální peníze</span></h1><span class="sm mut" id="sub">Načítám ceny…</span></div></div>
  <div class="acts"><button class="btn g" data-go="trh">Nakoupit</button><button class="btn t" data-go="portfolio">Prodat</button></div></div>
  <div class="tabs" role="tablist" id="tabs"></div>
 </div></header>
@@ -209,7 +209,7 @@ addEventListener('storage',e=>{if(e.key==K){try{D.trades=JSON.parse(e.newValue)|
 return{db:{doc,collection},load,ticks:()=>D.ticks||[],graf:k=>get('graf/'+k+'.json'),pridej:P=>save({...D.trades,...Object.fromEntries(P.map(({id,...t})=>[id,t]))}),sett:()=>D.sett||[],ok:()=>ok,dump:()=>D.trades,restore:save};
 })();
 </script>
-<script src="sim.js?v=27"></script><script src="trade.js?v=27"></script><script src="app.js?v=27"></script>
+<script src="sim.js?v=28"></script><script src="trade.js?v=28"></script><script src="app.js?v=28"></script>
 <script>
 // když je na serveru novější verze, okno se samo načte znovu (ne uprostřed rozepsaného obchodu nebo výpočtu)
 (()=>{const mam=document.querySelector('meta[name=verze]').content;let kdy=0;
