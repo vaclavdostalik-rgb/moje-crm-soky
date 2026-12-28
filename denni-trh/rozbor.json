@@ -290,6 +290,230 @@
    "zdroj": {
     "n": "MarketScreener",
     "u": "https://www.marketscreener.com/quote/stock/NESTLE-S-A-187968268/consensus/"
+   },
+   "verdikt": "spis koupit"
+  },
+  "amzn": {
+   "kup": 54,
+   "drz": 2,
+   "prod": 0,
+   "cil": 322.96,
+   "cena": 273.99,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NASDAQ/AMZN/forecast/"
+   }
+  },
+  "avgo": {
+   "kup": 34,
+   "drz": 5,
+   "prod": 0,
+   "cil": 519.17,
+   "cena": 401.41,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NASDAQ/AVGO/forecast/"
+   }
+  },
+  "meta": {
+   "kup": 51,
+   "drz": 5,
+   "prod": 0,
+   "cil": 830.65,
+   "cena": 736.89,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NASDAQ/META/forecast/"
+   }
+  },
+  "tsla": {
+   "kup": 20,
+   "drz": 17,
+   "prod": 3,
+   "cil": 419.71,
+   "cena": 393.52,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NASDAQ/TSLA/forecast/"
+   }
+  },
+  "visa": {
+   "kup": 37,
+   "drz": 1,
+   "prod": 0,
+   "cil": 447.63,
+   "cena": 447.08,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NYSE/V/forecast/"
+   }
+  },
+  "dis": {
+   "kup": 20,
+   "drz": 1,
+   "prod": 0,
+   "cil": 138.7,
+   "cena": 136.27,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NYSE/DIS/forecast/"
+   }
+  },
+  "mcd": {
+   "kup": 22,
+   "drz": 13,
+   "prod": 0,
+   "cil": 302.78,
+   "cena": 284.68,
+   "mena": "USD",
+   "den": "2026-12-24",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NYSE/MCD/forecast/"
+   }
+  },
+  "wmt": {
+   "kup": 36,
+   "drz": 4,
+   "prod": 0,
+   "cil": 136.5,
+   "cena": 124.36,
+   "mena": "USD",
+   "den": "2026-12-25",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NASDAQ/WMT/forecast/"
+   }
+  },
+  "cost": {
+   "kup": 19,
+   "drz": 12,
+   "prod": 1,
+   "cil": 1118.94,
+   "cena": 1054.53,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NASDAQ/COST/forecast/"
+   }
+  },
+  "pg": {
+   "kup": 16,
+   "drz": 8,
+   "prod": 0,
+   "cil": 175.67,
+   "cena": 176.49,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NYSE/PG/forecast/"
+   }
+  },
+  "sap": {
+   "kup": 16,
+   "drz": 5,
+   "prod": 1,
+   "cil": 255.78,
+   "cena": 205.03,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NYSE/SAP/forecast/"
+   }
+  },
+  "hd": {
+   "kup": 18,
+   "drz": 10,
+   "prod": 2,
+   "cil": 377.93,
+   "cena": 332.4,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NYSE/HD/forecast/"
+   }
+  },
+  "shw": {
+   "kup": 14,
+   "drz": 11,
+   "prod": 0,
+   "cil": 377.08,
+   "cena": 339.98,
+   "mena": "USD",
+   "den": "2026-12-22",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NYSE/SHW/forecast/"
+   }
+  },
+  "oc": {
+   "kup": 9,
+   "drz": 8,
+   "prod": 1,
+   "cil": 143.47,
+   "cena": 130.56,
+   "mena": "USD",
+   "den": "2026-12-14",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NYSE/OC/forecast/"
+   }
+  },
+  "pltr": {
+   "kup": 29,
+   "drz": 4,
+   "prod": 2,
+   "cil": 216.0,
+   "cena": 208.16,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NASDAQ/PLTR/forecast/"
+   }
+  },
+  "air": {
+   "kup": null,
+   "drz": null,
+   "prod": null,
+   "verdikt": "koupit",
+   "cil": 233.2,
+   "cena": 210.2,
+   "mena": "EUR",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketScreener",
+    "u": "https://www.marketscreener.com/quote/stock/AIRBUS-SE-71228/consensus/"
+   }
+  },
+  "alv": {
+   "kup": null,
+   "drz": null,
+   "prod": null,
+   "verdikt": "drzet",
+   "cil": 462.17,
+   "cena": 463.1,
+   "mena": "EUR",
+   "den": "2026-12-18",
+   "zdroj": {
+    "n": "MarketScreener",
+    "u": "https://www.marketscreener.com/quote/stock/ALLIANZ-SE-436843/consensus/"
    }
   }
  },
@@ -321,6 +545,84 @@
   {
    "n": "Kurzy.cz: prosincové jednání ČNB",
    "u": "https://zpravy.kurzy.cz/886320-cnb-sazby-nezmenila-proinflacni-rizika-pretrvavaji-tematicke-reporty/"
+  },
+  {
+   "n": "Aktiencheck: tipy bank na rok 2027",
+   "u": "https://aktiencheck.de/en/artikel/beste-aktien-2027"
   }
- ]
+ ],
+ "tipy": {
+  "amzn": [
+   "Morgan Stanley",
+   "JPMorgan",
+   "Citigroup",
+   "Goldman Sachs",
+   "Evercore",
+   "TD Cowen"
+  ],
+  "avgo": [
+   "JPMorgan",
+   "Morgan Stanley",
+   "Citigroup",
+   "Wells Fargo",
+   "Bank of America",
+   "UBS"
+  ],
+  "msft": [
+   "Morgan Stanley",
+   "JPMorgan",
+   "Citigroup",
+   "Wedbush"
+  ],
+  "meta": [
+   "JPMorgan",
+   "Evercore",
+   "Stifel",
+   "Piper Sandler"
+  ],
+  "sap": [
+   "JPMorgan",
+   "Bank of America"
+  ],
+  "air": [
+   "Bank of America"
+  ],
+  "rwe": [
+   "JPMorgan"
+  ],
+  "pltr": [
+   "JPMorgan",
+   "UBS"
+  ],
+  "amd": [
+   "Wells Fargo",
+   "Cantor Fitzgerald"
+  ],
+  "cat": [
+   "Jefferies",
+   "JPMorgan",
+   "Bank of America"
+  ],
+  "dis": [
+   "Bank of America"
+  ],
+  "visa": [
+   "KBW",
+   "Morgan Stanley"
+  ],
+  "wmt": [
+   "JPMorgan",
+   "Morgan Stanley"
+  ],
+  "googl": [
+   "JPMorgan",
+   "Morgan Stanley"
+  ],
+  "tsm": [
+   "Goldman Sachs"
+  ],
+  "asml": [
+   "Bank of America"
+  ]
+ }
 }

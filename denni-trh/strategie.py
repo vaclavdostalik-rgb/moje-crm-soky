@@ -1,13 +1,13 @@
 """Claude hospodaří nanečisto: virtuální účet 100 000 Kč, který se řídí pevnými pravidly. Nic se skutečně nenakupuje.
-Pravidla: 30 % světový fond, 50 % deset nejsilnějších akcií (růst za rok bez posledního měsíce, cena nad průměrem 200 dní,
-nejvýš tři z jednoho oboru), po 10 % zlato a bitcoin, jen když jsou nad průměrem 200 dní. Co zbude, jde do fondu.
-Výběr se dělá jednou za 28 dní. Pojistka: co je ke konci obchodního dne 15 % pod nákupní cenou (nebo kdykoli 25 % pod ní),
+Pravidla: 30 % světový fond, 50 % deset akcií, kterým nejvíc věří světoví brokeři (rozbor.json, denně ho sbírá Claude), po 10 % zlato a bitcoin,
+jen když jsou nad průměrem 200 dní. Co zbude, jde do fondu. Pořadí akcií: 40 % kolik velkých bank ji má mezi svými tipy, 30 % podíl doporučení koupit,
+30 % o kolik výš čekají cenu. Nutné je aspoň 60 % doporučení koupit, čekaný růst aspoň 5 %, cena nad průměrem 200 dní a nejvýš tři akcie z oboru.
+Výběr se dělá jednou za 7 dní. Pojistka: co je ke konci obchodního dne 15 % pod nákupní cenou (nebo kdykoli 25 % pod ní),
 se hned prodá a peníze čekají na další výběr. Fond pojistku nemá.
-Co už účet drží, zůstává, dokud patří mezi 15 nejsilnějších. Akcie koupená před méně než 21 dny se neprodává (kromě pojistky).
+Co už účet drží, zůstává, dokud patří mezi 15 nejlepších. Akcie koupená před méně než 21 dny se neprodává (kromě pojistky a přechodu na nová pravidla).
+Když u držené akcie začne převažovat „prodat“ a čekaná cena je pod dnešní, prodá se hned a peníze jdou do fondu.
 Obchody: jen za dnešní cenu a až se burza po otevření uklidní (Evropa od 10:00, USA od 16:30). Předtím se výběr jednou přepočítá
 z čerstvých cen; akcie, která mezitím klesla pod průměr 200 dní, se nekoupí a její díl jde do fondu.
-Analytici bank a brokerů (rozbor.json, píše ho denně Claude, bere se nejvýš 14 dní starý): akcie, které věří, se v pořadí posune o 5 míst výš;
-akcie s cílovou cenou pod dnešní cenou nebo s převahou „prodat“ se nekoupí. Drží-li ji účet aspoň 21 dní a platí obojí, prodá se a peníze jdou do fondu.
 Volání: python3 strategie.py <složka s ceny.json, stat.json a graf/>"""
 import json, os, re, sys
 from bisect import bisect_right
@@ -15,8 +15,8 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 OUT = sys.argv[1]
-START, FEE, VERZE = 100000, 0.002, 3
-DRZ_TOP, DRZ_DNI = 15, 21
+START, FEE, VERZE = 100000, 0.002, 4
+DRZ_TOP, DRZ_DNI, VYBER_DNI = 15, 21, 7
 STOP, NOUZE = .15, .25
 FOND, AKCIE, POCET, OBOR, NAVIC = .30, .50, 10, 3, {'gold': .10, 'btc': .10}
 MEZ = {'etf': 2.5, 'gold': 3, 'btc': 7}  # od jakého denního pohybu v % se píše událost, akcie 6
@@ -35,8 +35,8 @@ def load(n, d):
 
 C, ST, KA = load('ceny.json', {'items': {}})['items'], load('stat.json', {'items': {}})['items'], load('kalendar.json', {'items': []})['items']
 try:
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rozbor.json'), encoding='utf-8') as _f: HOD = json.load(_f).get('hodnoceni') or {}
-except (OSError, ValueError, AttributeError): HOD = {}
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rozbor.json'), encoding='utf-8') as _f: HOD = json.load(_f); TIPY, HOD = HOD.get('tipy') or {}, HOD.get('hodnoceni') or {}
+except (OSError, ValueError, AttributeError): HOD, TIPY = {}, {}
 S = load('strategie.json', None) or {'start': DNES, 'cash': START, 'pos': {}, 'obchody': [], 'hist': [], 'udalosti': [], 'stav': {}}
 
 
@@ -93,20 +93,32 @@ def rust(k):
 def cerstva(k):
     """Akcie koupená před méně než DRZ_DNI dny. U starších záznamů bez data se bere poslední nákup."""
     od = S['pos'][k].get('od') or max((o['d'] for o in S['obchody'] if o['k'] == k and o['typ'] == 'nákup'), default='2000-01-01')
-    return (datetime.fromisoformat(DNES) - datetime.fromisoformat(od)).days < DRZ_DNI
+    return not S.get('prechod') and (datetime.fromisoformat(DNES) - datetime.fromisoformat(od)).days < DRZ_DNI
 
 
-def broker(k):
-    """Co si o akcii myslí analytici: 1 věří jí, 0 nic zvláštního nebo nevíme, -1 raději nekupovat, -2 obě varování najednou."""
+def nazor(k):
+    """(podíl doporučení koupit, podíl prodat, čekaná změna ceny) nebo None, když údaje chybí, jsou starší než 30 dní nebo nedávají smysl."""
     try:
         h = HOD[k]
-        if not 0 <= (datetime.fromisoformat(DNES) - datetime.fromisoformat(h['den'])).days <= 14: return 0
-        prostor, kup_, drz, prod = h['cil'] / h['cena'] - 1, h.get('kup'), h.get('drz') or 0, h.get('prod') or 0
-        if not -.7 < prostor < 2: return 0  # nejspíš chyba v údajích
-        dolu, proti = prostor < 0, kup_ is not None and prod > kup_
-        if dolu or proti: return -2 if dolu and proti else -1
-        return 1 if kup_ and kup_ / (kup_ + drz + prod) >= .6 and prostor >= .1 else 0
-    except (KeyError, TypeError, ValueError, ZeroDivisionError): return 0
+        if not 0 <= (datetime.fromisoformat(DNES) - datetime.fromisoformat(h['den'])).days <= 30: return None
+        prostor = h['cil'] / h['cena'] - 1
+        if not -.7 < prostor < 2: return None
+        if h.get('kup') is None: return *{'koupit': (.8, 0), 'spis koupit': (.65, 0), 'drzet': (.4, .1), 'prodat': (.1, .6)}[h['verdikt']], prostor
+        n = h['kup'] + (h.get('drz') or 0) + (h.get('prod') or 0)
+        return h['kup'] / n, (h.get('prod') or 0) / n, prostor
+    except (KeyError, TypeError, ValueError, ZeroDivisionError): return None
+
+
+def body(k):
+    """Kolik bodů ze 100 dávají akcii brokeři. None, když nesplňuje podmínky pro nákup."""
+    n = nazor(k)
+    if not n or n[0] < .6 or n[2] < .05: return None
+    return 40 * min(len(set(TIPY.get(k) or [])), 4) / 4 + 30 * n[0] + 30 * min(n[2], .4) / .4
+
+
+def proti(k):
+    n = nazor(k)
+    return bool(n) and n[1] > n[0] and n[2] < 0
 
 
 def rusty(): return {k: rust(k) for k, x in I.items() if x[1] in ('akcie', 'stavba') and k in C}
@@ -115,10 +127,10 @@ def rusty(): return {k: rust(k) for k, x in I.items() if x[1] in ('akcie', 'stav
 def vyber():
     r = rusty()
     if sum(x is not None for x in r.values()) < 50: return None  # stará nebo neúplná data: raději nic neměnit
+    if sum(nazor(k) is not None for k in r) < 15: return None  # chybí názory brokerů
     cil, pocty, duvod = {}, {}, {'etf': 'Základ: přes tisíc firem najednou. Je tu i to, co jinde nemá silný důvod.'}
-    poradi = sorted((k for k in r if r[k] is not None), key=lambda k: -r[k])
-    misto = {k: i - 5.5 * (broker(k) == 1) for i, k in enumerate(poradi)}
-    poradi = sorted((k for k in poradi if broker(k) >= 0), key=misto.get)
+    b = {k: body(k) for k in r}
+    poradi = sorted((k for k in r if b[k] is not None and (odstup(k) or -1) > 0), key=lambda k: -b[k])
     dnes_prodane = {o['k'] for o in S['obchody'] if o['d'] == DNES and o['typ'] == 'prodej'}
 
     def pridej(k, w): cil[k] = w; pocty[SEK.get(k)] = pocty.get(SEK.get(k), 0) + 1
@@ -126,11 +138,13 @@ def vyber():
         if k in r and cerstva(k):
             pridej(k, round(S['pos'][k]['qty'] * czk(k) / hodnota(), 4))
             duvod[k] = 'Koupeno nedávno. Nechávám ji aspoň 3 týdny, ať se neplatí zbytečné poplatky. Hlídá ji pojistka.'
-    for k in [k for k in poradi[:DRZ_TOP] if k in S['pos']] + poradi[:POCET * 2]:
+    for k in [k for k in poradi[:DRZ_TOP] if k in S['pos'] and not S.get('prechod')] + poradi:
         if len(cil) >= POCET: break
-        if k in cil or k in dnes_prodane or r[k] <= 0 or (odstup(k) or -1) <= 0 or pocty.get(SEK.get(k), 0) >= OBOR: continue
+        if k in cil or k in dnes_prodane or pocty.get(SEK.get(k), 0) >= OBOR: continue
         pridej(k, AKCIE / POCET)
-        duvod[k] = f'Patří k nejsilnějším: {cz(r[k] * 100)} % za rok bez posledního měsíce. Obor: {SEK.get(k)}.' + (' Věří jí i většina analytiků.' if broker(k) == 1 else '')
+        n, t = nazor(k), sorted(set(TIPY.get(k) or []))
+        duvod[k] = f'Koupit ji radí {cz(n[0] * 100)} % analytiků a do roka čekají o {cz(n[2] * 100)} % vyšší cenu.' if HOD[k].get('kup') is not None else f'Analytici ji většinou radí koupit a do roka čekají o {cz(n[2] * 100)} % vyšší cenu.'
+        if t: duvod[k] += ' Mezi svými tipy ji má ' + ', '.join(t[:4]) + '.'
     for k, w in NAVIC.items():
         if (odstup(k) or -1) > 0 and 1 - sum(cil.values()) - w >= FOND - .001: cil[k] = w; duvod[k] = 'Drží se nad průměrem za 200 dní.'
     return {'etf': round(1 - sum(cil.values()), 4), **cil}, duvod
@@ -139,7 +153,8 @@ def vyber():
 if any(k not in C for k in ('etf', 'eurczk', 'usdczk', 'chfczk')) or len(ST) < 50: sys.exit('Chybí ceny, strategie počká.')
 if 'bench' not in S: S['bench'] = START / (1 + FEE) / czk('etf')
 posl = S.get('vyber', '')
-if S.get('verze') != VERZE or not posl or (NOW.weekday() < 5 and (NOW - datetime.fromisoformat(posl + 'T00:00:00').replace(tzinfo=NOW.tzinfo)).days >= 28):
+if S.get('verze') != VERZE or not posl or (NOW.weekday() < 5 and (NOW - datetime.fromisoformat(posl + 'T00:00:00').replace(tzinfo=NOW.tzinfo)).days >= VYBER_DNI):
+    if S.get('verze') != VERZE and posl: S['prechod'] = True  # nová pravidla: jednou se smí vyměnit i čerstvě koupené akcie
     v = vyber()
     if v:
         S['cil'], S['duvod'] = v
@@ -156,7 +171,7 @@ if S['ceka'] and S.get('overeno') != S['vyber'] and NOW.weekday() < 5 and C['etf
     v = vyber()
     if v:
         stare = set(S['cil']); S['cil'], S['duvod'] = v
-        S['ceka'], S['overeno'] = sorted(set(S['cil']) | set(S['pos'])), S['vyber']
+        S['ceka'], S['overeno'] = sorted(set(S['cil']) | set(S['pos'])), S['vyber']; S.pop('prechod', None)
         if stare != set(S['cil']): udalost('etf', 'termin', 'Výběr upravený podle dnešních cen: ' + ', '.join(I[k][0] for k in S['cil']) + '.')
 
 
@@ -173,7 +188,7 @@ for k in [k for k in S['pos'] if k != 'etf']:
         prodej(k, 1, f'Pojistka: cena klesla {cz(-pad * 100, 1)} % pod nákupní. Peníze počkají na další výběr.')
         S['cil'].pop(k, None); S['ceka'] = [j for j in S['ceka'] if j != k]
 # analytici se obrátili proti akcii, kterou účet drží: prodá se a peníze jdou do fondu
-for k in [k for k in S['pos'] if k != 'etf' and broker(k) == -2 and not cerstva(k)]:
+for k in [k for k in S['pos'] if k != 'etf' and proti(k)]:
     if C[k]['date'] != DNES or NOW.weekday() > 4 or not klid(k): continue
     prodej(k, 1, 'Analytici častěji radí prodat než koupit a čekají nižší cenu. Peníze jdou do světového fondu.')
     S['cil']['etf'] = round(S['cil'].get('etf', 0) + S['cil'].pop(k, 0), 4); S['ceka'] = sorted({j for j in S['ceka'] if j != k} | {'etf'})
@@ -184,7 +199,7 @@ for k in [k for k in S['ceka'] if rozdil(k) < 0] + [k for k in S['ceka'] if rozd
         S['cil']['etf'] = round(S['cil']['etf'] + S['cil'].pop(k), 4)
         S['ceka'] = sorted({j for j in S['ceka'] if j != k} | {'etf'}); continue
     x, tot = rozdil(k), hodnota()
-    if k not in S['cil']: prodej(k, 1, 'Už nepatří k nejsilnějším, uvolňuje místo lepším.')
+    if k not in S['cil']: prodej(k, 1, 'Brokeři teď víc věří jiným akciím, uvolňuje místo.')
     elif x < -.01 * tot: prodej(k, -x / (S['pos'][k]['qty'] * czk(k)), 'Přerostla svůj podíl, vracím ji na cílovou velikost.')
     elif x > .01 * tot:
         if S['cash'] < x * .97 and any(rozdil(j) < -.01 * tot for j in S['ceka'] if j != k): continue  # počká na peníze z prodejů
@@ -193,14 +208,16 @@ for k in [k for k in S['ceka'] if rozdil(k) < 0] + [k for k in S['ceka'] if rozd
 S['stav'] = {}
 for k in dict.fromkeys([*S['cil'], *S['pos']]):
     o, x, n = odstup(k), C[k], I[k][0]
-    S['stav'][k] = {'n': n, 'podil': S['cil'].get(k, 0), 'proc': S['duvod'].get(k, 'Už nepatří k nejsilnějším, prodá se.'), 'odstup': None if o is None else round(o * 100, 1), 's200': ST.get(k, {}).get('s200'), 'stop': round(S['pos'][k]['vstup'] * (1 - STOP), 4) if k in S['pos'] and k != 'etf' else None, 'ceka': ('nákup' if rozdil(k) > .01 * hodnota() else 'prodej' if rozdil(k) < -.01 * hodnota() else '') if k in S['ceka'] else ''}
+    S['stav'][k] = {'n': n, 'podil': S['cil'].get(k, 0), 'proc': S['duvod'].get(k, 'Brokeři teď víc věří jiným akciím, prodá se.'), 'odstup': None if o is None else round(o * 100, 1), 's200': ST.get(k, {}).get('s200'), 'stop': round(S['pos'][k]['vstup'] * (1 - STOP), 4) if k in S['pos'] and k != 'etf' else None, 'ceka': ('nákup' if rozdil(k) > .01 * hodnota() else 'prodej' if rozdil(k) < -.01 * hodnota() else '') if k in S['ceka'] else ''}
     if x['date'] < (NOW - timedelta(days=1)).strftime('%Y-%m-%d'): continue
     c = x.get('chg')
     if c is not None and abs(c) >= MEZ.get(k, 6): udalost(k, 'pohyb', f'{n} {"vyrostl" if c > 0 else "klesl"} za den o {cz(abs(c), 1)} %.')
     s = ST.get(k, {})
     if s.get('lo') and x['v'] < s['lo']: udalost(k, 'min', f'{n} je na nejnižší ceně za rok.')
-_r = rusty(); S['kandidati'] = sorted((k for k in _r if _r[k] is not None), key=lambda k: -_r[k])[:25]  # pro denní rozbor: u koho zjistit názor analytiků
-S['dalsi'] = (datetime.fromisoformat(S['vyber']) + timedelta(days=28)).strftime('%Y-%m-%d')
+# pro denní rozbor: akcie, které jdou koupit, od nejstaršího názoru brokerů
+S['kandidati'] = sorted((k for k, x in I.items() if x[1] in ('akcie', 'stavba') and k in C and (odstup(k) or -1) > 0), key=lambda k: (HOD.get(k) or {}).get('den') or '')
+S['poradi'] = [[k, round(body(k))] for k in sorted((k for k in S['kandidati'] if body(k) is not None), key=lambda k: -body(k))]
+S['dalsi'] = (datetime.fromisoformat(S['vyber']) + timedelta(days=VYBER_DNI)).strftime('%Y-%m-%d')
 zitra = (NOW + timedelta(days=1)).strftime('%Y-%m-%d')
 for x in KA:
     if x['d'] != zitra: continue
