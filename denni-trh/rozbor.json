@@ -1,0 +1,326 @@
+{
+ "updated": "2026-12-29T01:00:00+01:00",
+ "den": "2026-12-29",
+ "nadpis": "Trhy čekají na další zdražení peněz v USA",
+ "shrnuti": "Americké akcie v pondělí zůstaly skoro na místě, technologie mírně klesly. Hlavní je, že v USA nejspíš dál porostou úroky. To brzdí akcie, zlato i bitcoin a posiluje dolar.",
+ "temata": [
+  {
+   "n": "Úroky v USA nejspíš znovu porostou",
+   "co": "Trh dává asi 80% šanci, že americká centrální banka 27. ledna zvedne sazby na 4,25 až 4,5 %. Ceny tam rostou skoro dvakrát rychleji, než banka chce.",
+   "dopad": "Vyšší úroky tlačí dolů hlavně drahé technologické akcie a zlato. Tvým americkým akciím ale pomáhá silnější dolar.",
+   "smer": -1,
+   "k": [
+    "msft",
+    "aapl",
+    "amd",
+    "nvda",
+    "gold"
+   ]
+  },
+  {
+   "n": "Omezení vývozu čipů do Číny",
+   "co": "V USA začal platit nový zákon o vývozu technologií. Čína slíbila odpověď a výrobci čipů v Asii i USA klesali.",
+   "dopad": "Riziko pro výrobce čipů. Když Čína odpoví tvrdě, může to s nimi zahýbat.",
+   "smer": -1,
+   "k": [
+    "amd",
+    "nvda",
+    "avgo",
+    "asml",
+    "tsm",
+    "intc"
+   ]
+  },
+  {
+   "n": "Ropa: napětí ve světě proti přebytku",
+   "co": "Po americkém úderu na Kubě ropa krátce vyskočila a zase klesla. Goldman Sachs čeká, že letošních zhruba 90 dolarů za barel spadne ke konci roku 2027 pod 80.",
+   "dopad": "Levnější ropa by ubrala ropným firmám. Nový konflikt by jim naopak pomohl.",
+   "smer": -1,
+   "k": [
+    "omv",
+    "tte",
+    "xom",
+    "brent"
+   ]
+  },
+  {
+   "n": "Bitcoin a zlato klesají",
+   "co": "Bitcoin ztratil za den skoro 3 %. Zároveň se po dlouhé době pohnuly bitcoiny zkrachovalé burzy Mt. Gox za 1,66 miliardy dolarů. Zlatu škodí silný dolar.",
+   "dopad": "Strategie bitcoin ani zlato teď nedrží.",
+   "smer": -1,
+   "k": [
+    "btc",
+    "eth",
+    "gold"
+   ]
+  },
+  {
+   "n": "Česko: sazby stojí, ceny zrychlí",
+   "co": "ČNB nechala 17. prosince sazbu na 4 %. Inflace má v únoru vystoupat asi na 3,7 %. Na příští rok čeká banka kurz kolem 24,3 Kč za euro.",
+   "dopad": "Hypotéky nejspíš hned nezlevní. Silnější koruna by v korunách ubrala z hodnoty zahraničních akcií i fondu.",
+   "smer": 0,
+   "k": [
+    "cez",
+    "kb",
+    "erste",
+    "moneta",
+    "etf"
+   ]
+  }
+ ],
+ "scenare": [
+  {
+   "n": "Pomalý růst s výkyvy",
+   "p": 55,
+   "co": "Zisky firem rostou, úroky přestanou stoupat během roku. Podle ankety Reuters čekají odborníci index S&P 500 na konci roku 2027 v průměru kolem 8 416 bodů, teď má 7 419."
+  },
+  {
+   "n": "Rok na místě",
+   "p": 25,
+   "co": "Firmám se daří, ale vysoké úroky ceny akcií drží zpátky. Letos to tak bylo: zisky vzrostly asi o třetinu, index jen o několik procent."
+  },
+  {
+   "n": "Větší pokles",
+   "p": 20,
+   "co": "Úroky vystoupají výš, nebo ochladne nadšení z umělé inteligence. Goldman Sachs dává recesi v USA do roka 20% šanci."
+  }
+ ],
+ "scenareZdroje": "Pravděpodobnosti jsou odhad Claudea, ne jistota ani údaj od bank.",
+ "banky": [
+  {
+   "n": "Deutsche Bank",
+   "v": 9000
+  },
+  {
+   "n": "UBS",
+   "v": 8900
+  },
+  {
+   "n": "Goldman Sachs",
+   "v": 8700
+  },
+  {
+   "n": "Morgan Stanley",
+   "v": 8700
+  },
+  {
+   "n": "Barclays",
+   "v": 8700
+  },
+  {
+   "n": "Citi",
+   "v": 8300
+  },
+  {
+   "n": "JPMorgan",
+   "v": 7700
+  },
+  {
+   "n": "Bank of America",
+   "v": 7800
+  }
+ ],
+ "sledovat": [
+  {
+   "d": "2026-12-30",
+   "n": "Zápis z jednání Fedu",
+   "co": "Napoví, kolikrát chce banka v roce 2027 ještě zvyšovat úroky."
+  },
+  {
+   "d": "2027-01-06",
+   "n": "Inflace v eurozóně",
+   "co": "Vyšší číslo znamená dražší peníze i v Evropě."
+  },
+  {
+   "d": "2027-01-27",
+   "n": "Fed rozhodne o sazbách",
+   "co": "Nejdůležitější termín ledna pro akcie i dolar."
+  },
+  {
+   "d": "2027-02-04",
+   "n": "ČNB rozhodne o sazbách",
+   "co": "Důležité pro hypotéky a korunu."
+  }
+ ],
+ "odhady": [
+  {
+   "od": "2026-12-29",
+   "do": "2027-01-27",
+   "co": "Fed zvýší sazby",
+   "p": 80,
+   "proc": "Tolik tomu dává trh.",
+   "ok": null
+  },
+  {
+   "od": "2026-12-29",
+   "do": "2027-01-29",
+   "co": "S&P 500 bude výš než 7 419 bodů",
+   "p": 57,
+   "proc": "V delší historii trh roste zhruba v šesti měsících z deseti, vysoké úroky šanci mírně snižují.",
+   "k": "spx",
+   "smer": "nad",
+   "hodnota": 7419,
+   "ok": null
+  },
+  {
+   "od": "2026-12-29",
+   "do": "2027-01-29",
+   "co": "Ropa Brent bude pod 90 dolary",
+   "p": 55,
+   "proc": "Na trhu je přebytek, nový konflikt to ale může otočit.",
+   "k": "brent",
+   "smer": "pod",
+   "hodnota": 90,
+   "ok": null
+  }
+ ],
+ "hodnoceni": {
+  "amd": {
+   "kup": 28,
+   "drz": 8,
+   "prod": 1,
+   "cil": 636.4,
+   "cena": 471.22,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NASDAQ/AMD/forecast/"
+   }
+  },
+  "aapl": {
+   "kup": 24,
+   "drz": 9,
+   "prod": 5,
+   "cil": 345.71,
+   "cena": 345.67,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NASDAQ/AAPL/forecast/"
+   }
+  },
+  "msft": {
+   "kup": 43,
+   "drz": 5,
+   "prod": 0,
+   "cil": 608.87,
+   "cena": 466.63,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NASDAQ/MSFT/forecast/"
+   }
+  },
+  "ko": {
+   "kup": 20,
+   "drz": 5,
+   "prod": 0,
+   "cil": 98.64,
+   "cena": 94.07,
+   "mena": "USD",
+   "den": "2026-12-26",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NYSE/KO/forecast/"
+   }
+  },
+  "lly": {
+   "kup": 24,
+   "drz": 4,
+   "prod": 1,
+   "cil": 1485.92,
+   "cena": 1349.81,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NYSE/LLY/forecast/"
+   }
+  },
+  "xom": {
+   "kup": 13,
+   "drz": 13,
+   "prod": 1,
+   "cil": 177.04,
+   "cena": 160.16,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NYSE/XOM/forecast/"
+   }
+  },
+  "jnj": {
+   "kup": 17,
+   "drz": 7,
+   "prod": 0,
+   "cil": 281.14,
+   "cena": 259.16,
+   "mena": "USD",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NYSE/JNJ/forecast/"
+   }
+  },
+  "tte": {
+   "kup": 11,
+   "drz": 7,
+   "prod": 1,
+   "cil": 95.83,
+   "cena": 84.92,
+   "mena": "USD",
+   "den": "2026-12-26",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NYSE/TTE/forecast/"
+   }
+  },
+  "nesn": {
+   "kup": null,
+   "drz": null,
+   "prod": null,
+   "cil": 90.17,
+   "cena": 87.15,
+   "mena": "CHF",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketScreener",
+    "u": "https://www.marketscreener.com/quote/stock/NESTLE-S-A-187968268/consensus/"
+   }
+  }
+ },
+ "zdroje": [
+  {
+   "n": "Babypips: přehled trhů 28. 12.",
+   "u": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-28"
+  },
+  {
+   "n": "Forbes: výhled sazeb v USA",
+   "u": "https://www.forbes.com/sites/simonmoore/2026/12/23/markets-expect-fed-to-hike-again-on-jan-28/"
+  },
+  {
+   "n": "FinanceFeeds: odhady bank",
+   "u": "https://financefeeds.com/stock-market-forecast-2027-sp-500-targets-wall-street/"
+  },
+  {
+   "n": "Beinsure: výhled a rizika",
+   "u": "https://beinsure.com/news/2027-stock-market-outlook-wall-street-sees-gains/"
+  },
+  {
+   "n": "Goldman Sachs: ropa",
+   "u": "https://www.goldmansachs.com/insights/articles/oil-is-estimated-to-ease-in-2027-as-suppliers-adapt-to-hormuz-disruption"
+  },
+  {
+   "n": "ČNB: prognóza",
+   "u": "https://www.cnb.cz/cs/menova-politika/prognoza/"
+  },
+  {
+   "n": "Kurzy.cz: prosincové jednání ČNB",
+   "u": "https://zpravy.kurzy.cz/886320-cnb-sazby-nezmenila-proinflacni-rizika-pretrvavaji-tematicke-reporty/"
+  }
+ ]
+}
