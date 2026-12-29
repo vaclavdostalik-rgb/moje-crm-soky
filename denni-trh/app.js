@@ -71,7 +71,18 @@ const row=(k,mid,btn)=>`<div class="row">${jm(k)}${cena(k)}${mid}${btn}</div>`;
 // ---------- Dnes ----------
 const mini=k=>{const c=x_(k).chg;return `<button class="mini" data-det="${k}"><span>${I[k][0]}</span><b data-zz="${k}" class="${cl(c)}">${c==null?'—':sg(c)}</b></button>`};
 const UD={sazby:'Úrokové sazby',vysledky:'Výsledky firmy',dividenda:'Dividenda',data:'Zpráva o ekonomice'};
-function dnes(){ZG.start();
+// co robot právě dělá, co udělal a co udělá příště
+function robB(){const el=$('robot');el.hidden=!(AP.on&&SR?.stav&&TL&&M);if(el.hidden)return;
+ const a=acc(),val=A.value(a,V),us=k=>I[k][3]=='USD'&&['akcie','stavba'].includes(I[k][2]),n=new Date(),hm=n.getHours()*60+n.getMinutes(),vsed=n.getDay()%6>0,kd=m=>vsed&&hm<(m==600?1050:1320)?'dnes':'v nejbližší obchodní den',
+  P=(SR.ceka||[]).filter(k=>I[k]).map(k=>({k,x:(SR.cil[k]||0)*val-(a.pos[k]?a.pos[k].qty*(A.czk(k,V)||0):0)})).filter(q=>Math.abs(q.x)>.01*val),
+  sk=(f,z)=>P.filter(q=>f(q.k)&&(z>0?q.x>0:q.x<0)).sort((x,y)=>Math.abs(y.x)-Math.abs(x.x)).map(q=>`<button class="kr" data-det="${q.k}"><span>${E(I[q.k][0])}</span><b class="${z>0?'up':'dn'}">${z>0?'koupí za':'prodá za'} ${kc(Math.abs(q.x))}</b><i aria-hidden="true">›</i></button>`).join(''),
+  bl=(t,f)=>{const h=sk(f,-1)+sk(f,1);return h?`<h3 style="margin-top:14px">${t}</h3>${h}`:''},
+  U=A.sortT(T.filter(t=>t.status=='done'&&/^(auto|prevod)-/.test(t.id))).slice(-5).reverse(),up=new Date(SR.updated),
+  dr=Object.keys(a.pos).length;
+ el.innerHTML=`<h2><span class="zgd ziv" aria-hidden="true"></span>${P.length?'Robot má připravené obchody':'Robot má nakoupeno a hlídá ceny'}</h2><p>${P.length?`Čeká, až otevřou burzy a ceny se uklidní. Potom provede ${P.length} ${nej(P.length,'obchod','obchody','obchodů')}.`:`Drží ${dr} ${nej(dr,'položku','položky','položek')} podle světových brokerů. Další výběr udělá ${dt(SR.dalsi)}.`} Naposledy zkontroloval trh ${up.toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}.</p>
+ ${bl(`Evropa a fond: ${kd(600)} od 10:00`,k=>!us(k))}${bl(`USA: ${kd(990)} od 16:30`,us)}
+ ${U.length?`<h3 style="margin-top:14px">Co robot udělal naposledy</h3>${U.map(t=>`<button class="kr" data-det="${t.key}"><span>${E(I[t.key][0])}<small class="mut" style="display:block">${dt(t.day)}</small></span><b>${t.side=='buy'?'koupil za':'prodal za'} ${kc(t.czk)}</b><i aria-hidden="true">›</i></button>`).join('')}`:''}`}
+function dnes(){ZG.start();robB();
  const n=T.filter(t=>t.status=='done').length,a=acc(),hit=HL.filter(h=>h.hit);
  $('hello').innerHTML=(hit.length?`<h2>Hlídač cen</h2>${hit.map(h=>`<p>${E(I[h.key][0])} ${h.smer=='pod'?'klesl pod':'vyrostl nad'} ${pr(h.key,h.cena)} (${dt(h.hit)}). <button class="lnk2" data-det="${h.key}">Otevřít</button></p>`).join('')}`:'')+(n?`<h2>${n<5?'Dobrý začátek':'Obchoduješ'}: ${n} ${nej(n,'obchod','obchody','obchodů')}</h2><p style="margin:0">${Object.keys(a.pos).length?'Podívej se do deníku, jestli důvody, proč jsi kupoval, pořád platí.':'Teď nic nevlastníš, peníze čekají na účtu.'}</p>`:'<h2>Máš 100 000 virtuálních korun</h2><p>Zkus první nákup, třeba malou část do světového fondu. O nic nejde, ceny jsou ale skutečné.</p><button class="btn g" data-buy="etf">Koupit světový fond</button> <button class="btn" data-go="skola">Nejdřív si přečíst, jak na to</button>');
  rozB();if(!M)return;$('head').textContent=M.headline||'Dnešní trh';$('sum').textContent=M.summary||'';

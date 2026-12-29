@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="verze" content="28">
+<meta name="verze" content="29">
 <title>Autonom</title>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Autonom">
@@ -53,6 +53,7 @@ ul.ck{list-style:none;padding:0;margin:0}ul.ck li{display:grid;grid-template-col
 <div class="kpis" id="kpis"></div>
 
 <section id="t-dnes">
+ <div class="box" id="robot" hidden></div>
  <div class="box" id="zg"><div class="zgh"><div><h2 style="margin:0"><span class="zgd" aria-hidden="true"></span>Trh živě<span id="zgn"></span></h2><b id="zgv">—</b> <span id="zgz"></span></div><div class="chips" id="zgo" style="margin:10px 0 0"></div></div>
  <div class="chips" id="zgk" style="margin:10px 0"></div><div class="zgw"><canvas id="zgc" role="img" aria-label="Živý graf ceny"></canvas><p id="zgp" class="mut">Připojuji se k burze…</p></div><p class="sm" id="zgm" style="margin:8px 0 0" hidden></p><p class="sm mut" id="zgt" style="margin:8px 0 0"></p></div>
  <div class="box" id="rozb" hidden></div>
@@ -209,7 +210,7 @@ addEventListener('storage',e=>{if(e.key==K){try{D.trades=JSON.parse(e.newValue)|
 return{db:{doc,collection},load,ticks:()=>D.ticks||[],graf:k=>get('graf/'+k+'.json'),pridej:P=>save({...D.trades,...Object.fromEntries(P.map(({id,...t})=>[id,t]))}),sett:()=>D.sett||[],ok:()=>ok,dump:()=>D.trades,restore:save};
 })();
 </script>
-<script src="sim.js?v=28"></script><script src="trade.js?v=28"></script><script src="app.js?v=28"></script>
+<script src="sim.js?v=29"></script><script src="trade.js?v=29"></script><script src="app.js?v=29"></script>
 <script>
 // když je na serveru novější verze, okno se samo načte znovu (ne uprostřed rozepsaného obchodu nebo výpočtu)
 (()=>{const mam=document.querySelector('meta[name=verze]').content;let kdy=0;

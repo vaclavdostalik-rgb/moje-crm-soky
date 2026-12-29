@@ -178,8 +178,9 @@ function autopilot(S,trades,v,od,srovnat,now){
   if(n){const h=S.hist.find(h=>h.d==o.d);add(id,'buy',k,o.czk/(h?.v||START)*zaklad(),vv,ts,o.d,o.proc)}else add(id,'sell',k,mam(k)*Math.min(1,o.qty/(pred||o.qty)),vv,ts,o.d,o.proc)});
  if(srovnat){const sv=S.cash+Object.entries(S.pos).reduce((s,[k,p])=>s+p.qty*(czk(k,v)||0),0),d=new Date(now).toLocaleDateString('sv-SE');
   for(const k in S.stav){const m=mam(k),p=S.pos[k];if(!I[k])continue;if(!p&&m>1e-9)add('auto-s'+now+k,'sell',k,m,v,now,d,'Srovnání se strategií');if(p&&m<1e-9)add('auto-s'+now+k,'buy',k,p.qty*czk(k,v)/sv*zaklad(),v,now,d,'Srovnání se strategií')}}
- if(!S.ceka?.length){const d=new Date(now).toLocaleDateString('sv-SE'),z=zaklad(),K=[...new Set([...Object.keys(S.pos),...T.filter(t=>String(t.id).startsWith('auto-')).map(t=>t.key)])].filter(k=>I[k]&&czk(k,v)),sv=S.cash+Object.entries(S.pos).reduce((s,[k,p])=>s+p.qty*(czk(k,v)||0),0);
-  if(sv>0&&Object.keys(S.pos).every(k=>czk(k,v))){const R=K.map(k=>({k,x:(S.pos[k]?S.pos[k].qty*czk(k,v)/sv*z:0)-Math.max(0,mam(k))*czk(k,v)})).filter(r=>Math.abs(r.x)>.015*z||!S.pos[r.k]&&r.x<-1).sort((a,b)=>a.x-b.x);
+ // když strategie teprve čeká na burzy, nakoupí se hned aspoň to, co drží teď a bude držet i po výměně; peníze pak neleží zbytečně
+ {const cekam=!!S.ceka?.length,d=new Date(now).toLocaleDateString('sv-SE'),z=zaklad(),K=[...new Set([...Object.keys(S.pos),...T.filter(t=>String(t.id).startsWith('auto-')).map(t=>t.key)])].filter(k=>I[k]&&czk(k,v)),sv=S.cash+Object.entries(S.pos).reduce((s,[k,p])=>s+p.qty*(czk(k,v)||0),0);
+  if(sv>0&&Object.keys(S.pos).every(k=>czk(k,v))){const R=K.map(k=>{const w=S.pos[k]?S.pos[k].qty*czk(k,v)/sv:0;return{k,x:(cekam?Math.min(w,S.cil?.[k]||0):w)*z-Math.max(0,mam(k))*czk(k,v)}}).filter(r=>cekam?r.x>.015*z:Math.abs(r.x)>.015*z||!S.pos[r.k]&&r.x<-1).sort((a,b)=>a.x-b.x);
    R.forEach(({k,x},i)=>x<0?add('auto-d'+now+k,'sell',k,S.pos[k]?-x/czk(k,v):mam(k),v,now+i,d,'Dorovnání podle strategie'):add('auto-d'+now+k,'buy',k,x,v,now+i,d,S.stav[k]?.proc||'Dorovnání podle strategie'))}}
  return out;
 }
