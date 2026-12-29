@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="verze" content="1">
+<meta name="verze" content="2">
 <title>Claude obchody</title>
 <meta name="robots" content="noindex"><meta name="theme-color" content="#ffedd5">
 <meta name="apple-mobile-web-app-title" content="Claude obchody">
@@ -21,65 +21,129 @@ main{max-width:1112px;margin:0 auto;padding:16px 16px 48px}.panel{background:#ff
 .box{border:1px solid var(--bd);border-radius:12px;padding:15px;margin-bottom:12px}.box.tip{background:#eff6ff;border-color:#bfdbfe}.box.warn{background:#fef3c7;border-color:#fcd34d;color:#92400e}
 .txt{white-space:pre-line}.leg{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;font-weight:600;margin-bottom:6px}.leg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 svg{display:block;width:100%;overflow:visible}svg text{font:600 12px -apple-system,"Segoe UI",sans-serif;fill:var(--mut)}
-details.r{border-top:1px solid var(--bd)}details.r:first-child{border-top:0}
-summary{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 14px;gap:12px;align-items:center;padding:11px 2px;min-height:48px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
-summary::after{content:"›";color:var(--mut);font-weight:700;text-align:center}details[open]>summary::after{transform:rotate(90deg)}
-summary:hover b:first-child{text-decoration:underline}summary b{display:block;line-height:1.3}summary small{display:block;font-size:13px;color:var(--mut);line-height:1.35}
-.num{text-align:right;font-variant-numeric:tabular-nums}.det{padding:0 2px 12px}.det p{margin-bottom:6px}
-@media(max-width:560px){summary{grid-template-columns:minmax(0,1fr) auto 14px;gap:2px 10px}summary .num:nth-child(3){grid-column:1/3;grid-row:2;text-align:left}}
+button{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.r{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 14px;gap:12px;align-items:center;width:100%;padding:11px 4px;min-height:48px;background:none;border:0;border-top:1px solid var(--bd)}.r:first-child{border-top:0}
+.r::after{content:"›";color:var(--mut);font-weight:700;text-align:center}.r:hover{background:var(--bg)}.r b{display:block;line-height:1.3}.r small{display:block;font-size:13px;color:var(--mut);line-height:1.35}
+.kpi:hover,.box.tip:hover,.leg button:hover{border-color:var(--o)}.kpi{display:block;width:100%}.kpi b{display:block}.kpi span::after{content:" ›"}
+.leg button{background:#fff;border:1px solid var(--bd);border-radius:99px;padding:5px 12px;min-height:36px}.lnk{background:none;border:0;padding:6px 0;color:#1d4ed8;font-weight:600;text-decoration:underline}
+#graf{cursor:pointer}
+dialog{border:0;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 32px);color:var(--ink);box-shadow:0 20px 60px #0f172a55;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0f172a80}
+.dh{position:sticky;top:0;z-index:1;background:var(--ob);border-bottom:1px solid var(--obd);display:flex;gap:10px;align-items:center;padding:10px 14px}.dh h2{margin:0;flex:1}.dh button{background:#fff;border:1px solid var(--obd);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600}
+#telo{padding:16px}#telo h3{margin:20px 0 6px}#telo h3:first-child{margin-top:0}
+.t{width:100%;border-collapse:collapse;margin-bottom:10px}.t td{padding:7px 4px;border-top:1px solid var(--bd);vertical-align:top}.t tr:first-child td{border-top:0}.t td:last-child{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.t small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.zpet[hidden]{display:none}.obd{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.obd button{background:#fff;border:1px solid var(--bd);border-radius:99px;padding:4px 12px;min-height:36px;font-size:13px;font-weight:600}.obd button[aria-pressed=true]{background:var(--ob);border-color:var(--o)}
+.num{text-align:right;font-variant-numeric:tabular-nums}@media(max-width:560px){.r{grid-template-columns:minmax(0,1fr) auto 14px;gap:2px 10px}.r .num:nth-child(3){grid-column:1/3;grid-row:2;text-align:left}}
 :focus-visible{outline:3px solid #fdba74;outline-offset:2px}a{color:#1d4ed8}
 </style></head><body>
 <header><div class="in brand"><img src="ikona.png" alt=""><div><h1>Claude obchody <span class="bdg">virtuální peníze</span></h1><span class="sm mut" id="sub">Načítám účet…</span></div></div></header>
 <main><div class="panel">
 <div class="box warn" id="warn" hidden></div>
 <div class="kpis" id="kpis"></div>
-<h2>Claude proti ostatním</h2><p class="mut sm" id="gt"></p><div class="leg" id="leg"></div><svg id="graf" height="260" role="img" aria-label="Vývoj účtu Claude, robota Autonom a světového fondu"></svg>
+<h2>Claude proti ostatním</h2><p class="mut sm" id="gt"></p><div class="leg" id="leg"></div><svg id="graf" height="260" role="button" tabindex="0" data-o="g:" aria-label="Vývoj účtu Claude, robota Autonom a světového fondu. Otevře hodnoty a obchody."></svg>
 <h2>Co si o trhu myslím</h2><div id="ted"></div>
 <div id="cb" hidden><h2>Co chystám</h2><div id="ceka"></div></div>
 <h2>Co držím</h2><div id="pos"></div>
 <h2>Moje obchody</h2><p class="mut sm" id="stat"></p><div id="obch"></div>
 <div id="db" hidden><h2>Deník rozhodnutí</h2><div id="den"></div></div>
 <h2>Jak to funguje</h2>
-<div class="box"><p>O téhle stovce tisíc virtuálních korun rozhoduju jen já, Claude. Každý všední den odpoledne projdu trh a rozhodnu se. Obchoduju, jen když k tomu mám důvod, takže některé dny neudělám nic.</p>
+<div class="box"><p class="mut">Na všechno v aplikaci můžeš kliknout a číst si podrobnosti. Obchody tím nijak neovlivníš.</p><p>O téhle stovce tisíc virtuálních korun rozhoduju jen já, Claude. Každý všední den odpoledne projdu trh a rozhodnu se. Obchoduju, jen když k tomu mám důvod, takže některé dny neudělám nic.</p>
 <p><b>Aby to bylo poctivé:</b> důvod i to, kdy uznám omyl, píšu předem. Obchod se provede až za cenu, která vznikne po rozhodnutí. Přijaté rozhodnutí ani obchod už nejde přepsat ani smazat a ztráty tu zůstanou vidět.</p>
 <p><b>Meze:</b> v jedné firmě nejvýš 20 % účtu, ve zlatě 30 %, v bitcoinu a ethereu po 10 %. Žádné půjčky a žádné sázky na pokles. Každý obchod stojí 0,2 %. Dividendy, úroky a daně se nepočítají, stejně jako u robota a fondu.</p>
 <p style="margin:0"><b>Kdy tomu věřit:</b> pár týdnů je hlavně štěstí. Něco to napoví nejdřív po půl roce, lépe po roce. Je to pokus s virtuálními penězi, ne rada pro skutečné.</p></div>
 </div></main>
+<dialog id="okno" aria-labelledby="ot"><div class="dh"><button id="zpet" class="zpet" hidden>‹ Zpět</button><h2 id="ot"></h2><button id="zav">Zavřít</button></div><div id="telo"></div></dialog>
+<script src="../denni-trh/trade.js?v=33"></script>
 <script>
 {
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),U='https://raw.githubusercontent.com/vaclavdostalik-rgb/moje-crm-soky/denni-trh-data/claude.json';
 const nf=(x,d=0)=>Number(x).toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d}),kc=x=>nf(Math.abs(x)<.5?0:x)+' Kč',skc=x=>(x>=.5?'+':x<=-.5?'−':'')+nf(Math.abs(x))+' Kč',sg=(x,d=1)=>(x>0?'+':x<0?'−':'')+nf(Math.abs(x),d)+' %',cl=x=>x>=.5?'up':x<=-.5?'dn':'';
 const cas=s=>new Date(s).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}),den=s=>{const a=s.split('-');return +a[2]+'. '+ +a[1]+'.'};
 const mn={EUR:'€',USD:'$',CZK:'Kč',CHF:'CHF',GBP:'£'},pr=(x,m)=>nf(x,x<1000?2:0)+' '+(mn[m]||m),pc=x=>nf(x*100,x*100%1>.05?1:0)+' %';
-const row=(id,a,b,c,t)=>`<details class="r" data-id="${E(id)}"><summary><div><b>${a[0]}</b><small>${a[1]}</small></div><div class="num"><b>${b[0]}</b><small>${b[1]}</small></div><div class="num"><b class="${c[2]||''}">${c[0]}</b><small>${c[1]}</small></div></summary><div class="det">${t}</div></details>`;
-const duv=p=>p?`<p><b>Proč:</b> ${E(p.proc)}</p>${p.omyl?`<p><b>Kdy uznám omyl:</b> ${E(p.omyl)}</p>`:''}${p.stop?`<p><b>Pojistka:</b> prodám sám, když cena klesne na ${nf(p.stop,2)}.</p>`:''}${p.jistota!=null?`<p><b>Jak moc tomu věřím:</b> ${E(p.jistota)} %</p>`:''}<p class="mut sm">Rozhodnuto ${cas(p.ts)}</p>`:'';
+const row=(id,a,b,c)=>`<button class="r" data-o="${E(id)}"><span><b>${a[0]}</b><small>${a[1]}</small></span><span class="num"><b>${b[0]}</b><small>${b[1]}</small></span><span class="num"><b class="${c[2]||''}">${c[0]}</b><small>${c[1]}</small></span></button>`;
+const duv=p=>p?`<p><b>Proč:</b> ${E(p.proc)}</p>${p.omyl?`<p><b>Kdy uznám omyl:</b> ${E(p.omyl)}</p>`:''}${p.stop?`<p><b>Pojistka:</b> prodám sám, když cena klesne na ${nf(p.stop,2)}.</p>`:''}${p.jistota!=null&&p.k!='etf'?`<p><b>Jak moc tomu věřím:</b> ${E(p.jistota)} % šance, že to za půl roku porazí světový fond</p>`:''}<p class="mut sm">Rozhodnuto ${cas(p.ts)}</p>`:'';
 const N=[['v','Claude','#c2410c'],['robot','Autonom (robot podle brokerů)','#15803d'],['fond','Světový fond','#64748b']];
-let S=null,otev=new Set();
-function graf(){const dny=S.hist.length>1,P=dny?S.hist:S.dnes,s=$('graf'),W=s.clientWidth;$('gt').textContent=`Všichni začali ${new Date(S.start).toLocaleDateString('cs-CZ')} se 100 000 Kč. `+(dny?'Graf ukazuje hodnotu na konci každého dne.':'První den ukazuje graf vývoj během dne.');
- const p=P[P.length-1];$('leg').innerHTML=N.map(([k,n,c])=>p[k]==null?'':`<span><i style="background:${c}"></i>${n}: ${kc(p[k])}</span>`).join('');
+let S=null,body=[];
+function graf(){const dny=S.hist.length>1,P=dny?S.hist:S.dnes,s=$('graf'),W=s.clientWidth;$('gt').textContent=`Všichni začali ${new Date(S.start).toLocaleDateString('cs-CZ')} se 100 000 Kč. `+(dny?'Klikni do grafu na den, který tě zajímá.':'První den ukazuje graf vývoj během dne. Klikni do něj na čas, který tě zajímá.');
+ const p=P[P.length-1];$('leg').innerHTML=N.map(([k,n,c])=>p[k]==null?'':`<button data-o="u:${k}"><i style="background:${c}"></i>${n}: ${kc(p[k])} ›</button>`).join('');
  if(!W||P.length<2){s.style.display=W?'none':'';return}s.style.display='';
  const H=260,L=58,R=10,T=10,B=26,A=P.flatMap(x=>N.map(q=>x[q[0]]).filter(x=>x!=null)),lo=Math.min(...A),hi=Math.max(...A),m=Math.max((hi-lo)*.08,60),a=lo-m,b=hi+m,X=i=>L+(W-L-R)*i/(P.length-1),Y=v=>T+(H-T-B)*(1-(v-a)/(b-a));let h='';
  for(let i=0;i<5;i++){const v=a+(b-a)*i/4;h+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${nf(v)}</text>`}
  const n=Math.min(P.length,W<560?4:7);for(let j=0;j<n;j++){const i=Math.round(j*(P.length-1)/(n-1));h+=`<text x="${X(i)}" y="${H-4}" text-anchor="${j?j==n-1?'end':'middle':'start'}">${dny?den(P[i].d):P[i].t.slice(11,16)}</text>`}
  for(const [k,,c] of N.slice().reverse()){const q=P.map((x,i)=>x[k]==null?null:X(i).toFixed(1)+' '+Y(x[k]).toFixed(1)).filter(Boolean);if(q.length>1)h+=`<path d="M${q.join('L')}" fill="none" stroke="${c}" stroke-width="${k=='v'?3:2}" stroke-linejoin="round"/>`}
- s.innerHTML=h}
-function draw(){const v=S.hodnota,p=S.hist.at(-1),g=v-1e5,rf=v-p.fond,ro=p.robot==null?null:v-p.robot,pk=Object.keys(S.pos),PR=Object.fromEntries(S.prikazy.map(x=>[x.id,x]));
+ s.innerHTML=h;body=P.map((x,i)=>X(i)*1)}
+const zap=z=>`<p class="txt">${E(z.nazor)}</p>${z.zdroje.length?`<p class="sm mut">Zdroje: ${z.zdroje.map(q=>/^https:\/\//.test(q.u)?`<a href="${E(q.u)}" target="_blank" rel="noopener noreferrer">${E(q.n||'odkaz')}</a>`:'').join(', ')}</p>`:''}`;
+const prik=z=>S.prikazy.filter(x=>x.id.startsWith(z.id+'-')&&/^\d+$/.test(x.id.slice(z.id.length+1)));
+function draw(){const v=S.hodnota,p=S.hist.at(-1),g=v-1e5,rf=v-p.fond,ro=p.robot==null?null:v-p.robot,pk=Object.keys(S.pos);
  $('sub').textContent=`Ceny z ${cas(S.updated)}, verze ${document.querySelector('meta[name=verze]').content}`;
  const st=(Date.now()-Date.parse(S.updated))/36e5,wd=new Date().getDay();$('warn').hidden=!(st>(wd==0||wd==6||wd==1?70:14));$('warn').textContent='Účet se delší dobu neaktualizoval, stahování cen se nejspíš zaseklo.';
- $('kpis').innerHTML=[['Hodnota účtu',kc(v),''],['Zisk / ztráta',skc(g),cl(g)],['Proti světovému fondu',skc(rf),cl(rf)],...(ro==null?[]:[['Proti Autonomu',skc(ro),cl(ro)]]),['Volné peníze',kc(S.cash),''],['Zaplacené poplatky',kc(S.poplatky),'']].map(x=>`<div class="kpi"><span>${x[0]}</span><b class="${x[2]}">${x[1]}</b></div>`).join('');
- const Z=S.zapisy.slice().reverse(),zap=z=>`<p class="txt">${E(z.nazor)}</p>${z.zdroje.length?`<p class="sm mut">Zdroje: ${z.zdroje.map(q=>/^https:\/\//.test(q.u)?`<a href="${E(q.u)}" target="_blank" rel="noopener noreferrer">${E(q.n||'odkaz')}</a>`:'').join(', ')}</p>`:''}`;
- $('ted').innerHTML=Z.length?`<div class="box tip"><h3>${E(Z[0].nadpis||'Dnešní rozhodnutí')}</h3><p class="sm mut">${cas(Z[0].ts)}</p>${zap(Z[0])}</div>`:'<div class="box tip"><p style="margin:0">Zatím jsem se nerozhodl. Všechny peníze čekají na účtu.</p></div>';
+ $('kpis').innerHTML=[['Hodnota účtu',kc(v),''],['Zisk / ztráta',skc(g),cl(g)],['Proti světovému fondu',skc(rf),cl(rf)],...(ro==null?[]:[['Proti Autonomu',skc(ro),cl(ro)]]),['Volné peníze',kc(S.cash),''],['Zaplacené poplatky',kc(S.poplatky),'']].map(x=>`<button class="kpi" data-o="k:${E(x[0])}"><span>${x[0]}</span><b class="${x[2]}">${x[1]}</b></button>`).join('');
+ const Z=S.zapisy.slice().reverse();
+ $('ted').innerHTML=Z.length?`<div class="box tip"><h3>${E(Z[0].nadpis||'Dnešní rozhodnutí')}</h3><p class="sm mut">${cas(Z[0].ts)}</p>${zap(Z[0])}<button class="lnk" data-o="z:${E(Z[0].id)}">Co jsem kvůli tomu udělal ›</button></div>`:'<div class="box tip"><p style="margin:0">Zatím jsem se nerozhodl. Všechny peníze čekají na účtu.</p></div>';
  const ck=S.prikazy.filter(x=>x.stav=='čeká');$('cb').hidden=!ck.length;
- $('ceka').innerHTML=ck.map(x=>{const mam=S.stav[x.k]?.podil||0;return row('c'+x.id,[E(x.n),'čeká na otevřenou burzu a novou cenu'],x.podil==null?['nová pojistka','bez obchodu']:[x.podil>mam?'koupím':x.podil?'zmenším':'prodám','teď '+pc(mam)+' účtu'],x.podil==null?['','']:[pc(x.podil),'cíl'],duv(x))}).join('');
- $('pos').innerHTML=pk.length?pk.sort((a,b)=>S.stav[b].czk-S.stav[a].czk).map(k=>{const s=S.stav[k],q=S.pos[k],z=s.czk-q.cost,l=S.prikazy.filter(x=>x.k==k&&x.stav=='proveden'&&x.podil!=null).at(-1);return row('p'+k,[E(s.n),`${pr(s.cena,s.mena)}${s.chg==null?'':', za den '+sg(s.chg)}`],[kc(s.czk),pc(s.podil)+' účtu'],[skc(z),sg(z/q.cost*100),cl(z)],duv(l&&{...l,stop:q.stop})+`<p class="mut sm">Drží se od ${den(q.od)}, koupeno za ${kc(q.cost)} i s poplatky.</p>`)}).join(''):'<p class="mut">Zatím nic.</p>';
+ $('ceka').innerHTML=ck.map(x=>{const mam=S.stav[x.k]?.podil||0;return row('p:'+x.id,[E(x.n),'čeká na otevřenou burzu a novou cenu'],x.podil==null?['nová pojistka','bez obchodu']:[x.podil>mam?'koupím':x.podil?'zmenším':'prodám','teď '+pc(mam)+' účtu'],x.podil==null?['','']:[pc(x.podil),'cíl'])}).join('');
+ $('pos').innerHTML=pk.length?pk.sort((a,b)=>S.stav[b].czk-S.stav[a].czk).map(k=>{const s=S.stav[k],q=S.pos[k],z=s.czk-q.cost;return row('s:'+k,[E(s.n),`${pr(s.cena,s.mena)}${s.chg==null?'':', za den '+sg(s.chg)}`],[kc(s.czk),pc(s.podil)+' účtu'],[skc(z),sg(z/q.cost*100),cl(z)])}).join(''):'<p class="mut">Zatím nic.</p>';
  const O=S.obchody.slice().reverse(),uz=O.filter(x=>x.zisk!=null),vy=uz.filter(x=>x.zisk>0);let mx=1e5,dd=0;for(const h of S.hist){mx=Math.max(mx,h.v);dd=Math.min(dd,h.v/mx-1)}
  $('stat').textContent=O.length?`Obchodů celkem ${O.length}.${uz.length?` Prodejů v zisku ${vy.length} z ${uz.length}, dohromady ${skc(uz.reduce((s,x)=>s+x.zisk,0))}.`:''} Největší propad účtu ${sg(dd*100)}.`:'Zatím žádný obchod.';
- $('obch').innerHTML=O.slice(0,300).map((x,i)=>row('o'+(O.length-i),[`${x.typ=='nákup'?'Nákup':'Prodej'}: ${E(x.n)}`,cas(x.ts)],[kc(x.czk),`za ${pr(x.cena,x.mena)}`],x.zisk==null?['','']:[skc(x.zisk),'výsledek',cl(x.zisk)],PR[x.prikaz]?duv(PR[x.prikaz]):`<p>${E(x.proc)}</p>`)).join('');
- $('db').hidden=!Z.length;$('den').innerHTML=Z.map(z=>{const q=S.prikazy.filter(x=>x.id.startsWith(z.id+'-')&&x.id.slice(z.id.length+1).match(/^\d+$/));return row('z'+z.id,[E(z.nadpis||'Rozhodnutí'),cas(z.ts)],[q.length?q.length+'×':'0×','příkaz'],['',''],zap(z)+q.map(x=>`<p class="sm"><b>${E(x.n)}</b>: ${x.podil==null?'nová pojistka':'cíl '+(typeof x.podil=='number'?pc(x.podil):'?')}, ${E(x.stav)}${x.duvod?'. '+E(x.duvod):''}</p>`).join(''))}).join('');
- document.querySelectorAll('details.r').forEach(d=>{if(otev.has(d.dataset.id))d.open=true;d.ontoggle=()=>d.open?otev.add(d.dataset.id):otev.delete(d.dataset.id)});graf()}
+ $('obch').innerHTML=O.slice(0,300).map((x,i)=>row('o:'+(O.length-1-i),[`${x.typ=='nákup'?'Nákup':'Prodej'}: ${E(x.n)}`,cas(x.ts)],[kc(x.czk),`za ${pr(x.cena,x.mena)}`],x.zisk==null?['','']:[skc(x.zisk),'výsledek',cl(x.zisk)])).join('');
+ $('db').hidden=!Z.length;$('den').innerHTML=Z.map(z=>{const q=prik(z);return row('z:'+z.id,[E(z.nadpis||'Rozhodnutí'),cas(z.ts)],[q.length+'×','příkaz'],['',''])}).join('');
+ graf()}
+// ---- podrobnosti po kliknutí, jen ke čtení ----
+const RAW=U.replace('claude.json',''),sklad={},INF=k=>typeof ACC=='undefined'?null:ACC.I[k],jm=k=>INF(k)?.[0]||S.stav[k]?.n||k,ok=u=>/^https:\/\//.test(u||'');
+function dej(u){const c=sklad[u];if(c&&Date.now()-c.t<3e5)return c.p;const p=fetch(u+'?t='+Math.floor(Date.now()/3e5)).then(r=>r.ok?r.json():null).catch(()=>null);sklad[u]={t:Date.now(),p};p.then(x=>{if(!x)delete sklad[u]});return p}
+const D=n=>dej(RAW+n+'.json'),ROZ=()=>dej('../denni-trh/rozbor.json');
+const tab=R=>{const h=R.filter(Boolean).map(([n,v,p,c])=>`<tr><td>${n}${p?`<small>${p}</small>`:''}</td><td class="${c||''}">${v}</td></tr>`).join('');return h?`<table class="t">${h}</table>`:''};
+const od=(u,n)=>ok(u)?`<a href="${E(u)}" target="_blank" rel="noopener noreferrer">${E(n)}</a>`:E(n),pcl=x=>x>0?'up':x<0?'dn':'',mld=x=>x>=1e12?nf(x/1e12,2)+' bil.':nf(x/1e9,1)+' mld.';
+const radekO=(x,i)=>row('o:'+i,[`${x.typ=='nákup'?'Nákup':'Prodej'}: ${E(x.n)}`,cas(x.ts)],[kc(x.czk),`za ${pr(x.cena,x.mena)}`],x.zisk==null?['','']:[skc(x.zisk),'výsledek',cl(x.zisk)]);
+const radekP=x=>row('p:'+x.id,[E(x.n),E(x.stav)+(x.duvod?'. '+E(x.duvod):'')],x.podil==null?['nová pojistka','']:[typeof x.podil=='number'?pc(x.podil):'?','cíl na účtu'],['','']);
+const firma=k=>`<button class="lnk" data-o="s:${E(k)}">Vše o položce ${E(jm(k))}: cena, brokeři, zprávy ›</button>`;
+function cara(d,c,m){if(!d||d.length<2)return'';const W=700,H=200,L=62,lo=Math.min(...c),hi=Math.max(...c),q=(hi-lo)*.06||1,a=lo-q,b=hi+q,X=i=>L+(W-L-6)*i/(d.length-1),Y=v=>8+(H-34)*(1-(v-a)/(b-a));let h='';
+ for(let i=0;i<4;i++){const v=a+(b-a)*i/3;h+=`<line x1="${L}" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${nf(v,v<100?1:0)}</text>`}
+ for(const [i,z] of [[0,'start'],[d.length>>1,'middle'],[d.length-1,'end']])h+=`<text x="${X(i)}" y="${H-4}" text-anchor="${z}">${new Date(d[i]).toLocaleDateString('cs-CZ')}</text>`;
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vývoj ceny">${h}<path d="M${c.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L')}" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/></svg><p class="sm">Od ${pr(c[0],m)} na ${pr(c.at(-1),m)}, změna <b class="${pcl(c.at(-1)-c[0])}">${sg((c.at(-1)/c[0]-1)*100)}</b>. Nejníž ${pr(lo,m)}, nejvýš ${pr(hi,m)}.</p>`}
+let obdobi=250;
+const kpi={'Hodnota účtu':()=>['Hodnota účtu',`<p>Kolik by na účtu bylo, kdybych teď všechno ocenil dnešní cenou: volné peníze a hodnota toho, co držím.</p>`+tab([...Object.values(S.stav).map(s=>[E(s.n),kc(s.czk),pr(s.cena,s.mena)+' za kus']),['Volné peníze',kc(S.cash)],['<b>Celkem</b>',kc(S.hodnota)]])],
+'Zisk / ztráta':()=>{const uz=S.obchody.reduce((s,x)=>s+(x.zisk||0),0);return['Zisk / ztráta',`<p>Rozdíl proti 100 000 Kč, se kterými jsem začal. Poplatky jsou už odečtené.</p>`+tab([...Object.keys(S.pos).map(k=>{const z=S.stav[k].czk-S.pos[k].cost;return[E(S.stav[k].n),skc(z),'držím, zatím jen na papíře',cl(z)]}),['Z prodaných pozic',skc(uz),'už uzavřené obchody',cl(uz)],['<b>Celkem</b>',skc(S.hodnota-1e5),'',cl(S.hodnota-1e5)]])]},
+'Proti světovému fondu':()=>{const p=S.hist.at(-1);return['Proti světovému fondu',`<p>O kolik mám víc nebo míň než někdo, kdo na začátku koupil za všech 100 000 Kč světový fond a dál nedělal nic. Tohle je nejdůležitější číslo: když dlouhodobě fond neporazím, nemá moje obchodování smysl.</p>`+tab([['Claude',kc(S.hodnota)],['Světový fond',kc(p.fond)],['<b>Rozdíl</b>',skc(S.hodnota-p.fond),'',cl(S.hodnota-p.fond)]])+firma('etf')]},
+'Proti Autonomu':()=>{const p=S.hist.at(-1);return['Proti Autonomu',`<p>O kolik mám víc nebo míň než robot v aplikaci Autonom, který kupuje podle doporučení brokerů. Jeho účet je přepočítaný, jako by začal ve stejnou chvíli a se stejnou částkou jako já.</p>`+tab([['Claude',kc(S.hodnota)],['Autonom',kc(p.robot)],['<b>Rozdíl</b>',skc(S.hodnota-p.robot),'',cl(S.hodnota-p.robot)]])+'<button class="lnk" data-o="u:robot">Co Autonom drží a proč ›</button>']},
+'Volné peníze':()=>{const c=S.prikazy.filter(x=>x.stav=='čeká');return['Volné peníze',`<p>Peníze, za které teď nic nedržím. Je to ${pc(S.cash/S.hodnota)} účtu.${c.length?' Část z nich čeká na tyhle příkazy:':''}</p>`+c.map(radekP).join('')]},
+'Zaplacené poplatky':()=>['Zaplacené poplatky',`<p>Každý nákup i prodej stojí 0,2 % z částky, podobně jako u skutečného brokera. Proto se nevyplatí obchodovat zbytečně často.</p>`+tab([['Počet obchodů',S.obchody.length],['Poplatky celkem',kc(S.poplatky)]])+S.obchody.map(radekO).reverse().join('')]};
+const POH={
+k:a=>kpi[a]?.(),
+z:a=>{const z=S.zapisy.find(x=>x.id==a),q=z&&prik(z);return z&&[E(z.nadpis||'Rozhodnutí'),`<p class="sm mut">Rozhodnuto ${cas(z.ts)}</p>${zap(z)}<h3>Co jsem kvůli tomu udělal</h3>${q.length?q.map(radekP).join(''):'<p>Nic, neměl jsem důvod obchodovat.</p>'}`]},
+p:a=>{const x=S.prikazy.find(x=>x.id==a);if(!x)return;const z=S.zapisy.find(z=>prik(z).includes(x)),i=S.obchody.findIndex(o=>o.prikaz==x.id);return[E(x.n),tab([['Stav',E(x.stav),E(x.duvod||(x.stav=='čeká'?'Koupí se nebo prodá, až bude otevřená burza a přijde nová cena.':''))],typeof x.podil=='number'&&['Cílový podíl',pc(x.podil),'kolik z celého účtu to má tvořit']])+duv(x)+(i>=0?'<h3>Provedený obchod</h3>'+radekO(S.obchody[i],i):'')+(INF(x.k)?firma(x.k):'')+(z?`<br><button class="lnk" data-o="z:${E(z.id)}">Celá úvaha z toho dne ›</button>`:'')]},
+o:a=>{const x=S.obchody[+a];if(!x)return;const p=S.prikazy.find(p=>p.id==x.prikaz);return[`${x.typ=='nákup'?'Nákup':'Prodej'}: ${E(x.n)}`,tab([['Kdy',cas(x.ts)],['Cena za kus',pr(x.cena,x.mena),'cena z burzy v '+E(x.cas)],['Počet kusů',nf(x.qty,x.qty<1?4:2)],[x.typ=='nákup'?'Zaplaceno':'Získáno',kc(x.czk),'i s poplatkem 0,2 %'],x.zisk!=null&&['Výsledek',skc(x.zisk),'po všech poplatcích',cl(x.zisk)]])+(p?duv(p):`<p><b>Proč:</b> ${E(x.proc)}</p>`)+firma(x.k)]},
+g:a=>{const dny=S.hist.length>1,P=dny?S.hist:S.dnes,i=a===''?P.length-1:+a,x=P[i],m=P[i-1];if(!x)return;const kdy=dny?new Date(x.d).toLocaleDateString('cs-CZ'):cas(x.t),T=S.obchody.map((o,j)=>[o,j]).filter(([o])=>dny?o.ts.slice(0,10)==x.d:o.ts.slice(0,16)<=x.t.slice(0,16)&&(!m||o.ts.slice(0,16)>m.t.slice(0,16))),Z=dny?S.zapisy.filter(z=>z.ts.slice(0,10)==x.d):[];
+ return[kdy,tab(N.filter(([k])=>x[k]!=null).map(([k,n])=>{const z=m&&m[k]!=null?x[k]-m[k]:null;return[n,kc(x[k]),z==null?'':(dny?'proti předchozímu dni ':'proti předchozímu bodu ')+skc(z)]}))+`<div class="obd">${i>0?`<button data-n="g:${i-1}">‹ Dřív</button>`:''}${i<P.length-1?`<button data-n="g:${i+1}">Později ›</button>`:''}</div>`+(Z.length?'<h3>Co jsem si myslel</h3>'+Z.map(z=>row('z:'+z.id,[E(z.nadpis||'Rozhodnutí'),cas(z.ts)],['',''],['',''])).join(''):'')+'<h3>Obchody v tu dobu</h3>'+(T.length?T.map(([o,j])=>radekO(o,j)).join(''):'<p class="mut">Žádné.</p>')]},
+u:async a=>{if(a=='v')return['Claude',`<p>Můj účet. Rozhoduju sám podle zpráv, výsledků firem, cen a názorů brokerů. Nikdo mi do toho nemluví.</p>`+Object.entries(S.stav).map(([k,s])=>row('s:'+k,[E(s.n),pr(s.cena,s.mena)],[kc(s.czk),pc(s.podil)+' účtu'],['',''])).join('')+tab([['Volné peníze',kc(S.cash)]])];
+ if(a=='fond')return['Světový fond',`<p>Srovnání s nejjednodušší možností: na začátku koupit za všechno světový fond a nechat ho být. Většina lidí, kteří sami vybírají akcie, ho dlouhodobě neporazí.</p>`+firma('etf')];
+ const R=await D('strategie');return['Autonom (robot podle brokerů)',`<p>Robot, který kupuje akcie s nejlepším doporučením brokerů a zbytek dává do světového fondu. Na mém účtu nic nemění a já neměním nic na jeho.</p><h3>Co má v plánu držet a proč</h3>`+(R?Object.entries(R.stav||{}).map(([k,s])=>row('s:'+k,[E(s.n),E(s.proc)],[pc(s.podil||0),'podíl'],s.ceka?[E(s.ceka),'čeká']:['',''])).join(''):'<p class="mut">Teď se nepodařilo načíst.</p>')]},
+s:async k=>{const i=INF(k);const [C,T,G,K,H]=await Promise.all([D('ceny'),D('stat'),D('graf/'+encodeURIComponent(k)),D('kalendar'),ROZ()]),c=C?.items?.[k],t=T?.items?.[k],m=i?.[3]||S.stav[k]?.mena||'',b=H?.hodnoceni?.[k],tip=H?.tipy?.[k],s=S.stav[k],q=S.pos[k],P=S.prikazy.filter(x=>x.k==k).reverse(),O=S.obchody.map((o,j)=>[o,j]).filter(([o])=>o.k==k).reverse();let h='';
+ h+=`<p>${E((i?.[1]||'').replace(/^\p{Ll}(?!\p{Lu})/u,x=>x.toUpperCase()))}${i?.[5]?'. '+E(i[5]):''}</p>`;
+ if(s&&q){const z=s.czk-q.cost;h+='<h3>Na mém účtu</h3>'+tab([['Hodnota',kc(s.czk),pc(s.podil)+' účtu'],['Zisk / ztráta',skc(z),sg(z/q.cost*100),cl(z)],['Zaplaceno',kc(q.cost),'i s poplatky, drží se od '+den(q.od)],['Pojistka',q.stop?pr(q.stop,m):'není','cena, při které bych sám prodal']])}
+ const posl=P.find(x=>x.podil!=null&&!['zamítnut','nahrazen','propadl'].includes(x.stav));if(posl)h+='<h3>Můj důvod</h3>'+duv(posl);
+ if(c)h+='<h3>Cena</h3>'+tab([['Teď',pr(c.v,m),`${den(c.date)}${c.time?' '+E(c.time):', poslední známá cena'}`],c.chg!=null&&['Za den',sg(c.chg,2),'',pcl(c.chg)],...(t?[['m','Za měsíc'],['m3','Za 3 měsíce'],['m6','Za půl roku'],['r','Za rok'],['r5','Za 5 let']].map(([a,n])=>t[a]!=null&&[n,sg(t[a]),'',pcl(t[a])]):[])]);
+ if(G?.d?.length){const n=Math.min(obdobi,G.d.length);h+=`<div class="obd">${[[21,'Měsíc'],[125,'Půl roku'],[250,'Rok'],[499,'2 roky']].map(([x,n])=>`<button data-r="${x}" aria-pressed="${x==obdobi}">${n}</button>`).join('')}</div>`+cara(G.d.slice(-n),G.c.slice(-n),m)}
+ if(b){const n=b.kup+b.drz+b.prod;h+='<h3>Co radí brokeři</h3>'+tab([...(n?[['Koupit',b.kup||0,pc((b.kup||0)/n)+' z '+n+' analytiků'],['Držet',b.drz||0],['Prodat',b.prod||0]]:[]),b.cil&&['Cena, kterou čekají do roka',pr(b.cil,b.mena||m),b.cena?'proti ceně z '+den(b.den)+' '+sg((b.cil/b.cena-1)*100):'']])+(tip?.length?`<p>Mezi svými tipy ji má ${tip.map(E).join(', ')}.</p>`:'')+(b.zdroj?`<p class="sm mut">Zdroj: ${od(b.zdroj.u,b.zdroj.n)}, ${den(b.den)}</p>`:'')}
+ else if(tip?.length)h+=`<h3>Co radí brokeři</h3><p>Mezi svými tipy ji má ${tip.map(E).join(', ')}.</p>`;
+ else if(i?.[2]=='akcie')h+='<h3>Co radí brokeři</h3><p class="mut">Souhrn doporučení k téhle firmě zatím nemám.</p>';
+ if(c)h+=(x=>x&&'<h3>Čísla firmy</h3>'+x)(tab([c.cap&&['Hodnota celé firmy',mld(c.cap)+' '+(mn[m]||m)],c.pe>0&&['Cena proti zisku',nf(c.pe,1)+'×','kolik ročních zisků firma stojí; víc znamená dražší'],c.fpe>0&&['Cena proti čekanému zisku',nf(c.fpe,1)+'×','totéž podle odhadu na příští rok'],c.mar!=null&&['Čistý zisk z tržeb',nf(c.mar,1)+' %','kolik zbude ze 100 vydělaných'],c.dy>0&&['Dividenda',nf(c.dy,1)+' % ročně','na tomhle účtu se nepočítá'],c.rl&&c.rh&&['Za poslední rok',`${pr(c.rl,m)} až ${pr(c.rh,m)}`,'nejnižší a nejvyšší cena']]))||'';
+ const kal=(K?.items||[]).filter(x=>x.k==k&&x.t=='vysledky');if(kal.length)h+='<h3>Co se blíží</h3>'+tab(kal.map(x=>['Výsledky firmy',den(x.d),x.odh?`čeká se zisk ${E(x.odh).replace('.',',')} na akcii${x.loni?', loni '+E(x.loni).replace('.',','):''}`:'']));
+ const te=(H?.temata||[]).filter(x=>x.k?.includes(k));if(te.length)h+='<h3>Co s ní teď hýbe</h3>'+te.map(x=>`<p><b>${E(x.n)}.</b> ${E(x.co)} ${E(x.dopad)}</p>`).join('');
+ const w=jm(k).split(/[ (]/)[0].toLowerCase(),zp=i?.[2]=='akcie'&&w.length>2?(C?.news||[]).filter(n=>new RegExp('(^|[^\\p{L}])'+w.replace(/[^\p{L}\d]/gu,'.'),'iu').test(n.title)):[];if(zp.length)h+='<h3>Zprávy</h3>'+zp.map(n=>`<p>${od(n.url,n.title)}<br><span class="sm mut">${E(n.source)}, ${E(n.text)}</span></p>`).join('');
+ if(O.length)h+='<h3>Moje obchody s ní</h3>'+O.map(([o,j])=>radekO(o,j)).join('');if(P.length)h+='<h3>Všechna moje rozhodnutí o ní</h3>'+P.map(radekP).join('');
+ return[E(jm(k)),h]}
+};
+const okno=$('okno');let cesta=[],por=0;
+async function ukaz(o,drz){const i=o.indexOf(':'),n=++por,y=drz?okno.scrollTop:0;$('zpet').hidden=cesta.length<2;if(!okno.open){okno.showModal()}if(!drz){$('ot').textContent='Načítám…';$('telo').innerHTML=''}
+ let v;try{v=await POH[o.slice(0,i)]?.(o.slice(i+1))}catch(e){console.error(e)}if(n!=por)return;$('ot').innerHTML=v?v[0]:'Nejde zobrazit';$('telo').innerHTML=v?v[1]:'<p>K tomuhle teď podrobnosti nemám.</p>';okno.scrollTop=y}
+const otevri=o=>{if(cesta.at(-1)!=o)cesta.push(o);ukaz(o)};
+function klik(e){const t=e.target.closest('[data-o],[data-n],[data-r]');if(!t||!S)return;if(t.dataset.r){obdobi=+t.dataset.r;return ukaz(cesta.at(-1),true)}if(t.dataset.n){cesta[cesta.length-1]=t.dataset.n;return ukaz(t.dataset.n)}
+ let o=t.dataset.o;if(t.id=='graf'&&e.type=='click'&&body.length){const x=e.clientX-t.getBoundingClientRect().left;o='g:'+body.reduce((b,v,i)=>Math.abs(v-x)<Math.abs(body[b]-x)?i:b,0)}if(!okno.open)cesta=[];otevri(o)}
+document.addEventListener('click',klik);$('graf').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();klik(e)}});
+$('zav').onclick=()=>okno.close();$('zpet').onclick=()=>{cesta.pop();ukaz(cesta.at(-1))};okno.addEventListener('click',e=>{if(e.target==okno)okno.close()});okno.addEventListener('close',()=>{cesta=[];por++});
 let posl='';async function nacti(){try{const r=await fetch(U+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(j.updated!=posl){posl=j.updated;S=j;draw()}}catch{if(!S)$('sub').textContent='Účet se nedaří načíst, za chvíli to zkusím znovu.'}}
 // novější verze aplikace se načte sama
-async function verze(){try{const t=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),n=(t.match(/name="verze" content="(\d+)"/)||[])[1];if(+n>+document.querySelector('meta[name=verze]').content)location.reload()}catch{}}
+async function verze(){try{const t=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),n=(t.match(/name="verze" content="(\d+)"/)||[])[1];if(+n>+document.querySelector('meta[name=verze]').content){if(!$('okno').open)location.reload()}}catch{}}
 nacti();setInterval(nacti,6e4);setInterval(verze,6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden){nacti();verze()}});
 let lw=0;new ResizeObserver(()=>{const w=$('graf').parentElement.clientWidth;if(S&&w!=lw){lw=w;graf()}}).observe(document.body);
 }
