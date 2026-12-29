@@ -77,6 +77,27 @@
      "jistota": 48
     }
    ]
+  },
+  {
+   "id": "2026-12-29b",
+   "ts": "2026-12-29T14:38:24+01:00",
+   "nadpis": "Odpoledne nic neměním, čtyři ranní nákupy v USA ještě čekají",
+   "nazor": "Světový fond za 70 % účtu už mám koupený, nákupy TSMC, Amazonu, Googlu a Berkshire čekají na otevření burzy v USA v 15:45. Od rána jsem nenašel nic, co by moje důvody změnilo, proto je nechávám běžet beze změny. Žádná z podmínek, kdy bych uznal omyl, se podle toho, co jsem našel, nenaplnila. Americké technologie se dnes před otevřením obchodují mírně níž a desetiletý americký úrok je znovu nad 5 %, což drahým akciím škodí. Největší otazník je americký zákon o vývozu čipů: Čína hrozí odvetou, ale konkrétní krok proti TSMC jsem nenašel. Nejsem si jistý, jestli by nebylo lepší s TSMC počkat, až bude odpověď Číny jasnější, jenže čekání by byla jen sázka na pár dní a já počítám s měsíci. Čerstvé zprávy přímo o TSMC a Amazonu jsem dnes nenašel a dva články se mi nepodařilo otevřít, takže vycházím hlavně z výtahů ve vyhledávači.",
+   "zdroje": [
+    {
+     "n": "Reuters přes Investing.com: americké akcie před otevřením a růst úroků (jen výtah)",
+     "u": "https://investing.com/news/economy-news/us-stock-futures-slip-as-ai-trade-and-cuba-jitters-persist-yields-jump-5105892"
+    },
+    {
+     "n": "Benzinga: trhy v USA před otevřením (jen výtah)",
+     "u": "https://benzinga.com/markets/equities/26/12/64471016/stock-market-today-dow-jones-sp-500-futures-fall-as-trump-faces-backlash-on-cuba-attacks-ionq-and-skhy-in-focus"
+    },
+    {
+     "n": "Business Upturn: Čína hrozí odvetou za zákon o čipech (jen výtah)",
+     "u": "https://businessupturn.com/usa/world/china-threatens-retaliation-over-us-chip-export-bill-nvidia-asml-and-tsmc-face-fresh-risks/"
+    }
+   ],
+   "prikazy": []
   }
  ]
 }
