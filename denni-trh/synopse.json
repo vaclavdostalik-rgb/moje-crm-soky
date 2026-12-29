@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T05:15:54+01:00",
+ "updated": "2026-12-29T05:09:56+01:00",
  "items": {
   "2026-12-30|data|USA|Zásoby ropy": {
    "den": "2026-12-28",
@@ -176,6 +176,78 @@
     "Nad 50 bodů jde pořád o růst. Konečné číslo ukáže, jestli bylo zpomalení opravdu tak silné."
    ],
    "zdroje": [
+    {
+     "n": "Stock Analysis",
+     "u": "https://stockanalysis.com/news/sp-global-flash-us-pmi-december-2026/"
+    }
+   ]
+  },
+  "2027-01-07|data|Eurozóna|Ceny výrobců": {
+   "den": "2026-12-29",
+   "veta": "Výrobcům v eurozóně prudce rostou ceny, hlavně kvůli drahé energii.",
+   "body": [
+    "V říjnu byly ceny o 13,1 % vyšší než před rokem. Samotná energie zdražila o 36,7 %.",
+    "Za jediný měsíc přibylo 1,7 %, v září to bylo 2,6 %.",
+    "Teď přijde listopad. Ukáže, jestli tlak slábne, protože dražší výroba se může časem projevit i v obchodech."
+   ],
+   "zdroje": [
+    {
+     "n": "SteelOrbis, údaje Eurostatu",
+     "u": "https://www.steelorbis.com/steel-news/latest-news/euro-area-industrial-producer-prices-up-17-percent-in-october-2026-from-september-1495607.htm"
+    }
+   ]
+  },
+  "2027-01-07|data|Eurozóna|Důvěra spotřebitelů": {
+   "den": "2026-12-29",
+   "veta": "Lidé v eurozóně jsou o něco méně pesimističtí, dobrá nálada to ale pořád není.",
+   "body": [
+    "Předběžně vyšlo za prosinec −16,1 bodu, v listopadu −16,9. Čekalo se zhoršení na −17.",
+    "Je to nejlepší výsledek od srpna, před rokem to ale bylo −13,3.",
+    "Teď přijde konečné číslo. Zajímavé bude, jen když se od předběžného výrazně liší."
+   ],
+   "zdroje": [
+    {
+     "n": "Privátbankár.hu",
+     "u": "https://privatbankar.hu/cikkek/penzugyi_szektor/vidamabb-lett-az-euroovezetben-a-fogyasztoi-hangulat-.html"
+    },
+    {
+     "n": "Newsquawk",
+     "u": "https://www.newsquawk.com/headlines/european-consumer-confidence-flash-dec--161-vs-exp--17-prev--169"
+    }
+   ]
+  },
+  "2027-01-07|data|Eurozóna|Nezaměstnanost": {
+   "den": "2026-12-29",
+   "veta": "Nezaměstnanost v eurozóně pomalu roste a v říjnu nečekaně přidala.",
+   "body": [
+    "Bez práce bylo 6,6 % lidí, v září 6,5 % a před rokem 6,3 %.",
+    "Práci hledalo 11,63 milionu lidí, o půl milionu víc než před rokem.",
+    "Teď přijde listopad. Další růst by ukázal, že ekonomika slábne. V Česku je to jen 3 %."
+   ],
+   "zdroje": [
+    {
+     "n": "To Vima, údaje Eurostatu",
+     "u": "https://tovima.com/world/eurozone-unemployment-edges-up-unexpectedly-to-6-6-in-october"
+    }
+   ]
+  },
+  "2027-01-07|data|USA|Nálada v průmyslu (PMI)": {
+   "den": "2026-12-29",
+   "veta": "Pozor, tohle číslo se týká amerických služeb, ne průmyslu. Naposledy bylo silné.",
+   "body": [
+    "V listopadu vyšlo 55,8 bodu, čekalo se 54,5. Nad 50 bodů znamená růst.",
+    "Zakázek výrazně přibylo, firmy ale začaly ubírat zaměstnance.",
+    "Jiný průzkum za prosinec ukázal zpomalení. Teď se uvidí, jestli ho potvrdí i tenhle."
+   ],
+   "zdroje": [
+    {
+     "n": "ISM",
+     "u": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/november/?d=20261203"
+    },
+    {
+     "n": "investingLive",
+     "u": "https://investinglive.com/news/ism-us-november-services-pmi-55-8-vs-54-5-expected/"
+    },
     {
      "n": "Stock Analysis",
      "u": "https://stockanalysis.com/news/sp-global-flash-us-pmi-december-2026/"
@@ -452,6 +524,21 @@
     {
      "n": "Finviz",
      "u": "https://finviz.com/news/415163/amd-shares-surge-nearly-8-as-q3-earnings-beat-forecasts-and-revenue-outlook-exceeds-expectations"
+    }
+   ]
+  },
+  "2027-02-02|vysledky|pfe|": {
+   "den": "2026-12-29",
+   "veta": "Pfizer čeká na rok 2027 nižší zisk než za rok 2026, protože končí ochrana starších léků.",
+   "body": [
+    "Na rok 2027 slibuje tržby 58 až 61 miliard dolarů, za rok 2026 čeká 62 až 64 miliard.",
+    "Levnější kopie jeho léků mu mají vzít asi 5 miliard. Slábne i zájem o léky a vakcíny proti covidu.",
+    "Rozhodne, jestli novější léky porostou slibovaným tempem asi 20 %."
+   ],
+   "zdroje": [
+    {
+     "n": "Pfizer",
+     "u": "https://www.pfizer.com/news/press-release/press-release-detail/pfizer-reaffirms-full-year-2026-guidance-and-provides-full"
     }
    ]
   },
