@@ -203,3 +203,9 @@ if e and 'eurczk' in items:
 for n, o in (('ceny.json', {'updated': stamp, 'headline': head, 'summary': summ, 'items': items, 'news': nws, 'errors': errors}), ('historie.json', hist)):
     with open(os.path.join(OUT, n), 'w', encoding='utf-8') as f: json.dump(o, f, ensure_ascii=False, separators=(',', ':'))
 print('Nové:', sorted(new), '\nChyby:', errors); print([x['title'] for x in nws])
+
+# samostatný virtuální účet aplikace Claude obchody; když selže, cen ani Autonomu se to nedotkne
+try:
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'claude-obchody', 'ucet.py'), OUT], timeout=60)
+except Exception as e: print('Claude obchody se nepovedly:', repr(e)[:120])
