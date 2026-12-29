@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="verze" content="29">
+<meta name="verze" content="30">
 <title>Autonom</title>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Autonom">
@@ -185,7 +185,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:32px;background:#ff
  <label for="typ">Kdy obchod provést</label><select id="typ"></select>
  <div id="tw"><label for="trig" id="tl"></label><input id="trig" inputmode="decimal" autocomplete="off"></div>
  <label for="amt">Částka v Kč</label><input id="amt" inputmode="decimal" autocomplete="off"><div class="qk" id="qk"></div>
- <div id="pw"><label for="plus">Prodat samo, až budu v plusu</label><select id="plus"><option value="">Ne, prodám si sám</option><option value="0.5">Čistý zisk 0,5 % po poplatcích</option><option value="1">Čistý zisk 1 % po poplatcích</option><option value="2">Čistý zisk 2 % po poplatcích</option><option value="3">Čistý zisk 3 % po poplatcích</option><option value="5">Čistý zisk 5 % po poplatcích</option><option value="10">Čistý zisk 10 % po poplatcích</option></select></div>
+ <div id="pw"><label for="plus">Prodat samo, až budu v plusu</label><select id="plus"><option value="">Ne, prodám si sám</option><option value="0.5">Čistý zisk 0,5 % po poplatcích</option><option value="1">Čistý zisk 1 % po poplatcích</option><option value="2">Čistý zisk 2 % po poplatcích</option><option value="3">Čistý zisk 3 % po poplatcích</option><option value="5">Čistý zisk 5 % po poplatcích</option><option value="10">Čistý zisk 10 % po poplatcích</option><option value="15">Čistý zisk 15 % po poplatcích</option><option value="20">Čistý zisk 20 % po poplatcích</option><option value="25">Čistý zisk 25 % po poplatcích</option><option value="30">Čistý zisk 30 % po poplatcích</option><option value="40">Čistý zisk 40 % po poplatcích</option><option value="50">Čistý zisk 50 % po poplatcích</option><option value="60">Čistý zisk 60 % po poplatcích</option><option value="70">Čistý zisk 70 % po poplatcích</option><option value="80">Čistý zisk 80 % po poplatcích</option><option value="90">Čistý zisk 90 % po poplatcích</option><option value="100">Čistý zisk 100 % po poplatcích</option></select></div>
  <label for="note" id="nl"></label><input id="note" maxlength="200" autocomplete="off">
  <div id="calc" class="sm"></div><p id="tip" class="sm" style="color:var(--w);margin:0"></p><p id="err" class="sm" role="alert" style="margin:4px 0"></p>
  <div class="act"><button type="button" class="btn" id="no">Zrušit</button><button class="btn g" id="yes"></button></div>
@@ -210,7 +210,7 @@ addEventListener('storage',e=>{if(e.key==K){try{D.trades=JSON.parse(e.newValue)|
 return{db:{doc,collection},load,ticks:()=>D.ticks||[],graf:k=>get('graf/'+k+'.json'),pridej:P=>save({...D.trades,...Object.fromEntries(P.map(({id,...t})=>[id,t]))}),sett:()=>D.sett||[],ok:()=>ok,dump:()=>D.trades,restore:save};
 })();
 </script>
-<script src="sim.js?v=29"></script><script src="trade.js?v=29"></script><script src="app.js?v=29"></script>
+<script src="sim.js?v=30"></script><script src="trade.js?v=30"></script><script src="app.js?v=30"></script>
 <script>
 // když je na serveru novější verze, okno se samo načte znovu (ne uprostřed rozepsaného obchodu nebo výpočtu)
 (()=>{const mam=document.querySelector('meta[name=verze]').content;let kdy=0;
