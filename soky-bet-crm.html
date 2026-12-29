@@ -2,6 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' crm: 'unsafe-inline' https://cdn.sheetjs.com https://cdnjs.cloudflare.com; worker-src 'self' crm: blob: https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -9,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='0' fill='%231f2a35'/%3E%3Ctext x='50' y='63' text-anchor='middle' fill='%23ffffff' font-family='Arial' font-size='43' font-weight='bold' letter-spacing='-1'%3ESB%3C/text%3E%3Crect x='17' y='76' width='22' height='6' fill='%232e8b57'/%3E%3Crect x='39' y='76' width='22' height='6' fill='%231f6cb5'/%3E%3Crect x='61' y='76' width='22' height='6' fill='%23e07b1f'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
 <title>Soky-bet s.r.o. – CRM</title>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <style>
   :root {
     --bg: #f1f5f9;
@@ -2858,7 +2859,7 @@ function renderZdBox(projId) {
   const nZd = attachments.filter(a => a.projectId === projId && attHasType(a, 'Zadávací dokumentace')).length;
   let h = '';
   if (p.coCenit) h += `<div style="background:#fff; border:1px solid #c7d2fe; border-radius:9px; padding:9px 11px; white-space:pre-wrap; font-size:14px; margin-bottom:8px;"><b>📡 Co cenit (z radaru):</b>\n${esc(p.coCenit)}</div>`;
-  const jsU = u => esc(u).replace(/'/g, "\\'");
+  const jsU = u => escJs(u);
   const linkBtn = (d, bg) => `<div style="display:flex; gap:6px; align-items:stretch;"><button type="button" class="btn btn-sm" style="flex:1; text-align:left; justify-content:flex-start; min-height:40px; font-size:14px; ${bg || ''}" onclick="tdSafari('${jsU(d.url)}')">🔗 ${esc(d.nazev)}</button>${d.kind === 'ruc' ? `<button type="button" class="btn btn-sm" title="Odebrat odkaz" onclick="zdSmazatOdkaz('${jsU(d.url)}')">✕</button>` : ''}</div>`;
   const zdL = odkazy.filter(d => d.kind === 'zd' || d.kind === 'ruc'), srcL = odkazy.filter(d => d.kind === 'zdroj' || d.kind === 'web');
   h += `<div style="font-weight:700; margin:2px 0 5px; color:#3730a3;">📑 Odkazy na dokumentaci</div>`;
@@ -2965,6 +2966,10 @@ function fmtDate(d) {
 }
 function todayISO() { return new Date().toISOString().slice(0,10); }
 function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+/* Text vložený do JavaScriptu uvnitř onclick="…('…')": esc() tam nestačí, prohlížeč &#39; převede zpět na apostrof. */
+function escJs(s) { return String(s == null ? '' : s).replace(/[\\'"`<>&\r\n\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
+/* Otevírat jen běžné webové adresy (ne javascript: apod.) */
+function safeWebUrl(u) { u = String(u || '').trim(); if (/^www\./i.test(u)) u = 'https://' + u; return /^https?:\/\//i.test(u) ? u : ''; }
 function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
 
 function switchTab(tab) {
@@ -3152,7 +3157,7 @@ function renderComboMenu(kind) {
     html += `<div class="meta-line" style="padding:10px; text-align:center;">Nic neodpovídá „${esc(inp.value)}“.</div>`;
   } else {
     html += shown.map(o => `
-      <div class="combo-item ${currentVal === o.val ? 'selected' : ''}" onclick="chooseComboItem('${kind}', '${esc(o.val).replace(/'/g, "\'")}')">
+      <div class="combo-item ${currentVal === o.val ? 'selected' : ''}" onclick="chooseComboItem('${kind}', '${escJs(o.val)}')">
         <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(o.label)}</span>
         <span class="combo-cnt">${o.cnt}</span>
       </div>
@@ -3238,7 +3243,7 @@ function renderQuickChips() {
     `<button class="chip mfg ${selectedMfg === '' ? 'active' : ''}" onclick="selectMfgChip('')">Všichni výrobci</button>` +
     mfgSorted.map(m => {
       const cnt = mfgCounts.get(m.name) || 0;
-      return `<button class="chip mfg ${selectedMfg === m.name ? 'active' : ''}" onclick="selectMfgChip('${esc(m.name)}')">${esc(m.name)}${cnt ? ` (${cnt})` : ''}</button>`;
+      return `<button class="chip mfg ${selectedMfg === m.name ? 'active' : ''}" onclick="selectMfgChip('${escJs(m.name)}')">${esc(m.name)}${cnt ? ` (${cnt})` : ''}</button>`;
     }).join('');
 
   const mfgBanner = document.getElementById('selectedMfgBanner');
@@ -3254,8 +3259,8 @@ function renderQuickChips() {
         ${m && m.web ? `<a class="btn btn-sm" href="${esc(formatWebUrl(m.web))}" target="_blank" rel="noopener">🌐 Web</a>` : ''}
         ${m && m.phone ? `<a class="btn btn-sm" href="tel:${esc(m.phone.replace(/\s+/g,''))}">📞 Zavolat</a>` : ''}
         ${m && m.email ? `<a class="btn btn-sm btn-purple" href="mailto:${esc(m.email)}">✉️ E-mail</a>` : ''}
-        ${m ? `<button class="btn btn-sm btn-teal" onclick="openNewMeetingModal({ mfgName: '${esc(m.name)}', contactName: '${esc(m.contactName)}', phone: '${esc(m.phone)}', email: '${esc(m.email)}' })">🤝 Schůzka</button>` : ''}
-        ${m ? `<button class="btn btn-sm" onclick="openMfgModal('${esc(m.id)}')">✎ Upravit</button>` : ''}
+        ${m ? `<button class="btn btn-sm btn-teal" onclick="openNewMeetingModal({ mfgName: '${escJs(m.name)}', contactName: '${escJs(m.contactName)}', phone: '${escJs(m.phone)}', email: '${escJs(m.email)}' })">🤝 Schůzka</button>` : ''}
+        ${m ? `<button class="btn btn-sm" onclick="openMfgModal('${escJs(m.id)}')">✎ Upravit</button>` : ''}
       </div>
     `;
   } else {
@@ -3279,14 +3284,14 @@ function renderQuickChips() {
   document.getElementById('clearRepBtn').classList.toggle('hidden', !selectedRep);
   document.getElementById('repChips').innerHTML =
     `<button class="chip ${selectedRep === '' ? 'active' : ''}" onclick="selectRepChip('')">Všichni (${repStats.size})</button>` +
-    topReps.map(([code, st]) => `<button class="chip ${selectedRep === code ? 'active' : ''}" onclick="selectRepChip('${esc(code)}')">${esc(code)} (${st.cnt})</button>`).join('');
+    topReps.map(([code, st]) => `<button class="chip ${selectedRep === code ? 'active' : ''}" onclick="selectRepChip('${escJs(code)}')">${esc(code)} (${st.cnt})</button>`).join('');
 
   const topFirms = [...firmStats.entries()].sort((a,b) => b[1].sum - a[1].sum).slice(0, 25);
   document.getElementById('firmChipSection').classList.toggle('hidden', topFirms.length === 0);
   document.getElementById('clearFirmBtn').classList.toggle('hidden', !selectedFirm);
   document.getElementById('firmChips').innerHTML =
     `<button class="chip ${selectedFirm === '' ? 'active' : ''}" onclick="selectFirmChip('')">Všechny firmy (${firmStats.size})</button>` +
-    topFirms.map(([name, st]) => `<button class="chip ${selectedFirm === name ? 'active' : ''}" onclick="selectFirmChip('${esc(name)}')">${esc(name)} (${st.cnt})</button>`).join('');
+    topFirms.map(([name, st]) => `<button class="chip ${selectedFirm === name ? 'active' : ''}" onclick="selectFirmChip('${escJs(name)}')">${esc(name)} (${st.cnt})</button>`).join('');
 
   const banner = document.getElementById('selectedRepBanner');
   if (selectedRep) {
@@ -3300,8 +3305,8 @@ function renderQuickChips() {
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         ${c && c.phone ? `<a class="btn btn-sm" href="tel:${esc(c.phone.replace(/\s+/g,''))}">📞 Zavolat</a>` : ''}
         ${c && c.email ? `<a class="btn btn-sm btn-primary" href="mailto:${esc(c.email)}">✉️ E-mail</a>` : ''}
-        <button class="btn btn-sm btn-teal" onclick="openNewMeetingModal({ repCode: '${esc(selectedRep)}', contactName: '${esc(c ? c.name : '')}', phone: '${esc(c ? c.phone : '')}', email: '${esc(c ? c.email : '')}' })">🤝 Schůzka</button>
-        <button class="btn btn-sm" onclick="openContactPicker('rep', '${esc(selectedRep)}')">🔗 ${c ? 'Změnit' : 'Přiřadit'}</button>
+        <button class="btn btn-sm btn-teal" onclick="openNewMeetingModal({ repCode: '${escJs(selectedRep)}', contactName: '${escJs(c ? c.name : '')}', phone: '${escJs(c ? c.phone : '')}', email: '${escJs(c ? c.email : '')}' })">🤝 Schůzka</button>
+        <button class="btn btn-sm" onclick="openContactPicker('rep', '${escJs(selectedRep)}')">🔗 ${c ? 'Změnit' : 'Přiřadit'}</button>
       </div>
     `;
   } else {
@@ -3681,20 +3686,20 @@ function renderProjects() {
       const qCnt = (() => { try { const QQ = window.getQuotesData ? window.getQuotesData() : null; return QQ && QQ.quotes ? QQ.quotes.filter(x => x.projectId === p.id).length : 0; } catch (e) { return 0; } })();
       const provAmt = (() => { try { return window.qProvForProject ? window.qProvForProject(p.id) : 0; } catch (e) { return 0; } })();
       const provBadge = provAmt ? `<span class="mfg-tag" title="Provize projektantovi (interní)" style="background:#f5f3ff; color:#5b21b6; border-color:#c4b5fd;">🤝 Provize ${fmtMoney(provAmt)}</span>` : '';
-      const qBtn = `<button type="button" class="btn btn-sm" style="min-height:26px; padding:2px 9px; font-size:12px; background:${qCnt ? '#ecfdf5' : '#0f766e'}; color:${qCnt ? '#065f46' : '#fff'}; border-color:${qCnt ? '#a7f3d0' : '#0f766e'};" onclick="event.stopPropagation(); openQuoteForProject('${esc(p.id)}')">${qCnt ? '💼 Nabídka (' + qCnt + ')' : '💼 Vytvořit nabídku'}</button>`;
-      const tdBadge = p.tenderId ? `<span class="mfg-tag" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;" onclick="event.stopPropagation(); switchTab('tendry'); tdOpen('${esc(p.tenderId)}')">🏛 Tendr${p.kod ? ' ' + esc(p.kod) : ''}</span>` : '';
+      const qBtn = `<button type="button" class="btn btn-sm" style="min-height:26px; padding:2px 9px; font-size:12px; background:${qCnt ? '#ecfdf5' : '#0f766e'}; color:${qCnt ? '#065f46' : '#fff'}; border-color:${qCnt ? '#a7f3d0' : '#0f766e'};" onclick="event.stopPropagation(); openQuoteForProject('${escJs(p.id)}')">${qCnt ? '💼 Nabídka (' + qCnt + ')' : '💼 Vytvořit nabídku'}</button>`;
+      const tdBadge = p.tenderId ? `<span class="mfg-tag" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;" onclick="event.stopPropagation(); switchTab('tendry'); tdOpen('${escJs(p.tenderId)}')">🏛 Tendr${p.kod ? ' ' + esc(p.kod) : ''}</span>` : '';
       const radarBadge = p.skore ? `<span class="mfg-tag" style="background:${p.skore >= 70 ? '#dcfce7; color:#166534; border-color:#86efac' : '#f1f5f9; color:#334155; border-color:#cbd5e1'};">📡 ${esc(String(p.skore))}${p.typStavby ? ' · ' + esc(p.typStavby) : ''}</span>` : '';
       const hvBadge = (Number(p.hodnotaStavby) ? `<span class="mfg-tag" title="${p.hvTxt ? 'Odhad vytažený z textu poznámky – ověř' : 'Hodnota celé stavby z radaru'} – nepočítá se do objemu nabídek" style="background:#f8fafc; color:#475569; border-color:#cbd5e1;">🏗️ Stavba ${p.hvTxt ? '≈ ' : ''}${fmtMoney(p.hodnotaStavby)}</span>` : '') + (Number(p.hodnotaZakazky) ? `<span class="mfg-tag" title="Předpokládaná hodnota / cena vítěze veřejné zakázky – nepočítá se do objemu nabídek" style="background:#f8fafc; color:#475569; border-color:#cbd5e1;">🏛 Zakázka ${fmtMoney(p.hodnotaZakazky)}</span>` : '');
       const crmBadge = isCreatedInCRM(p) ? `<span class="mfg-tag" style="background:#eef2ff; color:#3730a3; border-color:#c7d2fe;">✨ Z CRM</span>` : '';
       const idleDays = p.status === 'Aktivní' ? getProjectIdleDays(p, mtgDateMapForRender) : null;
       const sleepBadge = (idleDays !== null && idleDays >= (sleepingDaysFilter || 14)) ? `<span class="mtg-tag" style="background:#fff7ed; color:#c2410c; border-color:#fed7aa;">💤 ${idleDays} d. bez pohybu</span>` : '';
       return `
-      <tr class="row-item" onclick="openProjectModal('${esc(p.id)}')">
+      <tr class="row-item" onclick="openProjectModal('${escJs(p.id)}')">
         <td>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span class="cust-name" style="text-decoration:underline; text-decoration-color:#cbd5e1; text-underline-offset:3px;" onclick="event.stopPropagation(); openFirmContactsQuick('${esc(p.zakaznik || '').replace(/'/g, "\'")}', '${esc(p.id)}')" title="Klepnutím otevřeš nebo navážeš kontakt ze seznamu kontaktů">${esc(p.zakaznik) || 'Bez názvu firmy'}</span>
-            ${p.zakaznik ? `<button type="button" class="btn btn-sm" style="min-height:24px; padding:1px 7px; font-size:11.5px; background:#eff6ff; border-color:#bfdbfe; color:var(--primary);" onclick="event.stopPropagation(); openFirmContactsQuick('${esc(p.zakaznik).replace(/'/g, "\'")}', '${esc(p.id)}')" title="Navázat nebo zobrazit kontakt firmy">👤 Kontakt</button>` : ''}
-            ${(p.web || (customerMeta[p.zakaznik] || {}).web) ? (() => { const w = p.web || customerMeta[p.zakaznik].web; const s = /google\.com\/search/.test(w); return `<a class="btn btn-sm" style="min-height:24px; padding:1px 7px; font-size:11.5px; text-decoration:none;" href="${esc(w)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${s ? '🔎 Najít web' : '🌐 Web'}</a>`; })() : ''}
+            <span class="cust-name" style="text-decoration:underline; text-decoration-color:#cbd5e1; text-underline-offset:3px;" onclick="event.stopPropagation(); openFirmContactsQuick('${escJs(p.zakaznik || '')}', '${escJs(p.id)}')" title="Klepnutím otevřeš nebo navážeš kontakt ze seznamu kontaktů">${esc(p.zakaznik) || 'Bez názvu firmy'}</span>
+            ${p.zakaznik ? `<button type="button" class="btn btn-sm" style="min-height:24px; padding:1px 7px; font-size:11.5px; background:#eff6ff; border-color:#bfdbfe; color:var(--primary);" onclick="event.stopPropagation(); openFirmContactsQuick('${escJs(p.zakaznik)}', '${escJs(p.id)}')" title="Navázat nebo zobrazit kontakt firmy">👤 Kontakt</button>` : ''}
+            ${(p.web || (customerMeta[p.zakaznik] || {}).web) ? (() => { const w = p.web || customerMeta[p.zakaznik].web; const s = /google\.com\/search/.test(w); return `<a class="btn btn-sm" style="min-height:24px; padding:1px 7px; font-size:11.5px; text-decoration:none;" href="${esc(formatWebUrl(w))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${s ? '🔎 Najít web' : '🌐 Web'}</a>`; })() : ''}
           </div>
           ${p.stavba ? `<div class="proj-name">🏗 ${esc(p.stavba)}</div>` : ''}
           ${p.gd ? `<div class="meta-line" style="font-weight:700; color:#334155;">🏢 GD: ${esc(p.gd)}</div>` : ''}
@@ -3791,7 +3796,7 @@ function renderMeetings() {
           <span class="badge st-${esc(m.status)}">${esc(m.status)}</span>
         </div>
         ${m.location ? `<div class="meta-line">📍 ${esc(m.location)}</div>` : ''}
-        ${p ? `<div onclick="event.stopPropagation()"><button class="link-pill" onclick="openProjectModal('${esc(p.id)}')">📋 ${esc(p.zakaznik)}${p.stavba ? ' – ' + esc(p.stavba) : ''}</button></div>` : ''}
+        ${p ? `<div onclick="event.stopPropagation()"><button class="link-pill" onclick="openProjectModal('${escJs(p.id)}')">📋 ${esc(p.zakaznik)}${p.stavba ? ' – ' + esc(p.stavba) : ''}</button></div>` : ''}
         ${m.contactName ? `<div class="meta-line">👤 ${esc(m.contactName)} ${m.phone ? '• ' + esc(m.phone) : ''}</div>` : ''}
         ${m.repCode ? `<div class="meta-line">👔 Obchodník: <strong>${esc(m.repCode)}</strong></div>` : ''}
         ${mfgTags ? `<div>${mfgTags}</div>` : ''}
@@ -3799,8 +3804,8 @@ function renderMeetings() {
         ${m.notes ? `<div class="meta-line" style="color:var(--text);">📝 ${esc(m.notes).slice(0, 140)}${m.notes.length > 140 ? '…' : ''}</div>` : (m.agenda ? `<div class="meta-line">🎯 ${esc(m.agenda).slice(0, 120)}</div>` : '')}
         ${m.nextStep ? `<div class="meta-line" style="color:var(--primary); font-weight:700;">➡️ ${esc(m.nextStep)}</div>` : ''}
         <div class="card-actions">
-          <button class="btn btn-sm btn-teal" onclick="openMeetingModal('${esc(m.id)}')">✎ Detail / Zápis</button>
-          <button class="btn btn-sm btn-success" onclick="exportMeetingICSById('${esc(m.id)}')">📅 .ics</button>
+          <button class="btn btn-sm btn-teal" onclick="openMeetingModal('${escJs(m.id)}')">✎ Detail / Zápis</button>
+          <button class="btn btn-sm btn-success" onclick="exportMeetingICSById('${escJs(m.id)}')">📅 .ics</button>
           ${m.phone ? `<a class="btn btn-sm" href="tel:${esc(m.phone.replace(/\s+/g,''))}">📞</a>` : ''}
           ${m.email ? `<a class="btn btn-sm" href="mailto:${esc(m.email)}">✉️</a>` : ''}
         </div>
@@ -3940,7 +3945,7 @@ function renderMeetingMfgToggles() {
   const wrap = document.getElementById('mt-mfg-toggles');
   wrap.innerHTML = manufacturers.map(m => {
     const sel = editingMeetingMfgs.includes(m.name);
-    return `<button type="button" class="mfg-toggle ${sel ? 'selected' : ''}" onclick="toggleMeetingMfg('${esc(m.name)}')">${sel ? '✓ ' : '+ '}${esc(m.name)}</button>`;
+    return `<button type="button" class="mfg-toggle ${sel ? 'selected' : ''}" onclick="toggleMeetingMfg('${escJs(m.name)}')">${sel ? '✓ ' : '+ '}${esc(m.name)}</button>`;
   }).join('');
 }
 
@@ -4047,7 +4052,7 @@ function renderMeetingNewProjects() {
       ${np.note ? `<div class="meta-line" style="color:var(--text);">📝 ${esc(np.note)}</div>` : ''}
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:2px;">
         ${np.createdProjectId
-          ? `<button type="button" class="btn btn-sm btn-success" onclick="closeMeetingModal(); openProjectModal('${esc(np.createdProjectId)}')">✓ Založeno v Projektech (otevřít)</button>`
+          ? `<button type="button" class="btn btn-sm btn-success" onclick="closeMeetingModal(); openProjectModal('${escJs(np.createdProjectId)}')">✓ Založeno v Projektech (otevřít)</button>`
           : `<button type="button" class="btn btn-sm btn-primary" onclick="convertMeetingNewProjectToReal(${i})">🚀 Založit do Projektů</button>`
         }
       </div>
@@ -4180,7 +4185,7 @@ function renderProjectPicker() {
     return;
   }
   el.innerHTML = list.map(p => `
-    <div class="card" style="cursor:pointer;" onclick="pickProjectForMeeting('${esc(p.id)}')">
+    <div class="card" style="cursor:pointer;" onclick="pickProjectForMeeting('${escJs(p.id)}')">
       <div class="card-title" style="font-size:14.5px;">${esc(p.zakaznik)} ${p.stavba ? '– ' + esc(p.stavba) : ''}</div>
       <div class="meta-line">${esc(p.nabidka)} • ${fmtMoney(p.castka)} • ${esc(p.prodejce || '—')} • ${esc(p.status)}</div>
     </div>
@@ -4497,8 +4502,8 @@ function renderPorady() {
         ${lastNote ? `<div class="meta-line" style="color:var(--text); background:#eff6ff; padding:6px 8px; border-radius:8px; border:1px solid #bfdbfe;">📝 ${esc(lastNote).slice(0, 130)}${lastNote.length > 130 ? '…' : ''}</div>` : ''}
         ${pr.tasks ? `<div class="meta-line" style="color:var(--success); font-weight:700;">✅ ${esc(pr.tasks).slice(0, 100)}</div>` : ''}
         <div class="card-actions">
-          <button class="btn btn-sm btn-primary" onclick="openPoradaModal('${esc(pr.id)}')">✎ Otevřít / Poznámky / Soubory</button>
-          <button class="btn btn-sm btn-success" onclick="exportPoradaICSById('${esc(pr.id)}')">📅 .ics</button>
+          <button class="btn btn-sm btn-primary" onclick="openPoradaModal('${escJs(pr.id)}')">✎ Otevřít / Poznámky / Soubory</button>
+          <button class="btn btn-sm btn-success" onclick="exportPoradaICSById('${escJs(pr.id)}')">📅 .ics</button>
         </div>
       </div>
     `;
@@ -4648,7 +4653,7 @@ function renderPoradaRepToggles() {
   }
   wrap.innerHTML = topReps.map(code => {
     const sel = editingPoradaParticipants.some(x => x.id === 'REP_' + code);
-    return `<button type="button" class="mfg-toggle ${sel ? 'selected' : ''}" style="${sel ? 'background:var(--teal); border-color:var(--teal);' : ''}" onclick="togglePoradaRep('${esc(code)}')">${sel ? '✓ ' : '+ '}${esc(code)}</button>`;
+    return `<button type="button" class="mfg-toggle ${sel ? 'selected' : ''}" style="${sel ? 'background:var(--teal); border-color:var(--teal);' : ''}" onclick="togglePoradaRep('${escJs(code)}')">${sel ? '✓ ' : '+ '}${esc(code)}</button>`;
   }).join('');
 }
 
@@ -4742,8 +4747,8 @@ function renderPoradaFiles() {
         <div class="meta-line">${fmtDate(f.date)} • ${fmtSize(f.size)}</div>
       </div>
       <div style="display:flex; gap:6px;">
-        <button type="button" class="btn btn-sm btn-primary" onclick="openAttachmentFile('${esc(f.id)}')">👁 Otevřít</button>
-        <button type="button" class="btn btn-sm" onclick="downloadAttachmentFile('${esc(f.id)}')">⬇️</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="openAttachmentFile('${escJs(f.id)}')">👁 Otevřít</button>
+        <button type="button" class="btn btn-sm" onclick="downloadAttachmentFile('${escJs(f.id)}')">⬇️</button>
         <button type="button" class="btn btn-sm btn-danger" onclick="deletePoradaFile(${i})">✕</button>
       </div>
     </div>
@@ -5303,9 +5308,9 @@ function renderCompareOffersBody() {
         </td>
         <td>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
-            ${a.hasFile ? `<button type="button" class="btn btn-sm btn-primary" onclick="openAttachmentFile('${esc(a.id)}')" title="Otevřít soubor">👁</button>` : ''}
-            <button type="button" class="btn btn-sm" onclick="openEditAttModal('${esc(a.id)}')" title="Upravit cenu / platnost">✎</button>
-            ${currentCompareProjectId ? `<button type="button" class="btn btn-sm btn-success" onclick="applyWinningOfferToProject('${esc(a.id)}')" title="Použít jako vybranou nabídku projektu">✅ Vybrat</button>` : ''}
+            ${a.hasFile ? `<button type="button" class="btn btn-sm btn-primary" onclick="openAttachmentFile('${escJs(a.id)}')" title="Otevřít soubor">👁</button>` : ''}
+            <button type="button" class="btn btn-sm" onclick="openEditAttModal('${escJs(a.id)}')" title="Upravit cenu / platnost">✎</button>
+            ${currentCompareProjectId ? `<button type="button" class="btn btn-sm btn-success" onclick="applyWinningOfferToProject('${escJs(a.id)}')" title="Použít jako vybranou nabídku projektu">✅ Vybrat</button>` : ''}
           </div>
         </td>
       </tr>
@@ -5440,7 +5445,7 @@ function renderEditAttProjectBox() {
           <div class="meta-line">Nabídka ${esc(p.nabidka)} • <span class="badge st-${esc(p.status)}">${esc(p.status)}</span> • ${fmtMoney(p.castka)} • Obchodník: ${esc(p.prodejce || '—')}</div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-primary" onclick="jumpFromAttToProject('${esc(p.id)}')">📋 Otevřít projekt</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="jumpFromAttToProject('${escJs(p.id)}')">📋 Otevřít projekt</button>
           <button type="button" class="btn btn-sm btn-success" onclick="syncEditAttToLinkedProject()">🔄 Propsat do projektu</button>
         </div>
       </div>
@@ -5606,7 +5611,7 @@ function renderEditAttQuickContacts() {
   let btns = [];
   btns.push(`<button type="button" class="btn btn-sm btn-teal" onclick="openMeetingFromEditAtt()">🤝 + Naplánovat schůzku</button>`);
   if (validUntil) {
-    btns.push(`<button type="button" class="btn btn-sm btn-success" onclick="downloadICS('Platnost nabídky: ${esc(title)}', '${esc(validUntil)}', '09:00', 30, '', 'Výrobce: ${esc(mfgName)} | Cena: ${fmtMoney(castka)}')">📅 Platnost do Kalendáře (.ics)</button>`);
+    btns.push(`<button type="button" class="btn btn-sm btn-success" onclick="downloadICS('Platnost nabídky: ${escJs(title)}', '${escJs(validUntil)}', '09:00', 30, '', 'Výrobce: ${escJs(mfgName)} | Cena: ${fmtMoney(castka)}')">📅 Platnost do Kalendáře (.ics)</button>`);
   }
   if (repC && repC.phone) btns.push(`<a class="btn btn-sm" href="tel:${esc(repC.phone.replace(/\s+/g,''))}">📞 ${esc(repCode)}</a>`);
   if (repC && repC.email) btns.push(`<a class="btn btn-sm" href="mailto:${esc(repC.email)}">✉️ ${esc(repCode)}</a>`);
@@ -5645,14 +5650,14 @@ function renderEditAttExtras(a) {
     <div style="background:#fff; border:1px solid #fde68a; border-radius:9px; padding:9px 11px;">
       <div style="font-weight:700; word-break:break-all;">${fileIcon(e.name, e.mime)} ${esc(e.name)} <span class="meta-line" style="display:inline; font-weight:400;">(${fmtSize(e.size)})</span></div>
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:6px;">
-        <select style="width:auto; min-width:210px; min-height:38px; font-size:14px;" onchange="setExtraAttField('${esc(e.id)}', 'type', this.value)">
+        <select style="width:auto; min-width:210px; min-height:38px; font-size:14px;" onchange="setExtraAttField('${escJs(e.id)}', 'type', this.value)">
           <option value="">❓ Vyber, co to je</option>
           ${opts.map(o => `<option value="${esc(o.v)}" ${o.v === e.type ? 'selected' : ''}>${esc(o.t)}</option>`).join('')}
         </select>
-        <input type="text" value="${esc(e.label || '')}" placeholder="Popis (volitelně)" style="flex:1; min-width:140px; min-height:38px; font-size:14px;" onchange="setExtraAttField('${esc(e.id)}', 'label', this.value)">
-        <button type="button" class="btn btn-sm btn-primary" onclick="openAttachmentFile('${esc(e.id)}')">👁 Otevřít</button>
-        <button type="button" class="btn btn-sm" onclick="downloadAttachmentFile('${esc(e.id)}')">⬇️</button>
-        <button type="button" class="btn btn-sm btn-danger" onclick="removeExtraAtt('${esc(e.id)}')">🗑</button>
+        <input type="text" value="${esc(e.label || '')}" placeholder="Popis (volitelně)" style="flex:1; min-width:140px; min-height:38px; font-size:14px;" onchange="setExtraAttField('${escJs(e.id)}', 'label', this.value)">
+        <button type="button" class="btn btn-sm btn-primary" onclick="openAttachmentFile('${escJs(e.id)}')">👁 Otevřít</button>
+        <button type="button" class="btn btn-sm" onclick="downloadAttachmentFile('${escJs(e.id)}')">⬇️</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="removeExtraAtt('${escJs(e.id)}')">🗑</button>
       </div>
     </div>`).join('');
 }
@@ -5787,7 +5792,7 @@ function renderAttachments() {
     const exp = getAttExpiryInfo(a);
     const isChecked = selectedCompareAttIds.has(a.id);
     return `
-      <div class="card" style="cursor:pointer; ${exp && exp.state === 'expired' ? 'border-left:4px solid #dc2626;' : (exp && exp.state === 'soon' ? 'border-left:4px solid #f59e0b;' : '')}" onclick="openEditAttModal('${esc(a.id)}')">
+      <div class="card" style="cursor:pointer; ${exp && exp.state === 'expired' ? 'border-left:4px solid #dc2626;' : (exp && exp.state === 'soon' ? 'border-left:4px solid #f59e0b;' : '')}" onclick="openEditAttModal('${escJs(a.id)}')">
         <div class="card-head">
           <div>
             <div style="font-size:12px; font-weight:700; color:var(--warning);">${ico} ${esc(a.type)} • ${fmtDate(a.date)}</div>
@@ -5795,26 +5800,26 @@ function renderAttachments() {
           </div>
           <div style="display:flex; gap:5px; align-items:center;" onclick="event.stopPropagation()">
             <label style="display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700; color:var(--purple); cursor:pointer; background:#f5f3ff; padding:4px 8px; border-radius:8px; border:1px solid #ddd6fe;" title="Zaškrtni pro porovnání">
-              <input type="checkbox" ${isChecked ? 'checked' : ''} style="width:16px; height:16px; min-height:16px; margin:0;" onchange="toggleCompareAttSelection('${esc(a.id)}')"> ⚖️
+              <input type="checkbox" ${isChecked ? 'checked' : ''} style="width:16px; height:16px; min-height:16px; margin:0;" onchange="toggleCompareAttSelection('${escJs(a.id)}')"> ⚖️
             </label>
-            <button class="btn btn-sm" onclick="openEditAttModal('${esc(a.id)}')" title="Upravit cenu, platnost a údaje">✎</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteAttachment('${esc(a.id)}')">🗑</button>
+            <button class="btn btn-sm" onclick="openEditAttModal('${escJs(a.id)}')" title="Upravit cenu, platnost a údaje">✎</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteAttachment('${escJs(a.id)}')">🗑</button>
           </div>
         </div>
         ${exp ? `<div><span class="exp-pill ${exp.cls}">${exp.label}</span></div>` : ''}
         ${(a.extras && a.extras.length) ? `<div class="meta-line">📎 + ${a.extras.length} další příloh(y): ${esc(a.extras.map(e => e.type || 'bez typu').join(', '))}</div>` : ''}
-        ${a.zakaznik ? `<div><button class="link-pill" onclick="event.stopPropagation(); openCustomerDetailModal('${esc(a.zakaznik)}')">🏗 ${esc(a.zakaznik)}</button></div>` : ''}
+        ${a.zakaznik ? `<div><button class="link-pill" onclick="event.stopPropagation(); openCustomerDetailModal('${escJs(a.zakaznik)}')">🏗 ${esc(a.zakaznik)}</button></div>` : ''}
         ${a.fileName ? `<div class="meta-line">Soubor: <strong>${esc(a.fileName)}</strong> (${fmtSize(a.size)})</div>` : ''}
         ${a.castka ? `<div class="meta-line">Částka: <strong style="color:var(--text)">${fmtOfferMoneyBoth(a)}</strong></div>` : `<div class="meta-line" style="color:#b45309;">💰 Cena: nezadána (klepni a doplň)</div>`}
-        ${p ? `<div><button class="link-pill" onclick="openProjectModal('${esc(p.id)}')">📋 ${esc(p.zakaznik)}${p.stavba ? ' – ' + esc(p.stavba) : ''}</button></div>` : ''}
+        ${p ? `<div><button class="link-pill" onclick="openProjectModal('${escJs(p.id)}')">📋 ${esc(p.zakaznik)}${p.stavba ? ' – ' + esc(p.stavba) : ''}</button></div>` : ''}
         ${a.repCode ? `<div class="meta-line">👔 Obchodník: <strong>${esc(a.repCode)}</strong></div>` : ''}
         ${a.mfgName ? `<div><span class="mfg-tag">🏭 ${esc(a.mfgName)}</span></div>` : ''}
         ${renderLastEntityNotePreview('att', a.id) || (a.note ? `<div class="meta-line" style="color:var(--text); white-space:pre-wrap; max-height:90px; overflow-y:auto;">📝 ${esc(a.note)}</div>` : '')}
         <div class="card-actions" onclick="event.stopPropagation()">
-          <button class="btn btn-sm" style="border-color:#93c5fd; color:var(--primary); background:#eff6ff;" onclick="openEntityNotesModal('att', '${esc(a.id)}', '${esc(a.title)}', '${esc(a.mfgName || '')}')">📝 Poznámky${getEntityNotesCountLabel('att', a.id)}</button>
-          ${a.hasFile ? `<button class="btn btn-sm btn-primary" onclick="openAttachmentFile('${esc(a.id)}')">👁 Otevřít</button>` : ''}
-          ${a.hasFile ? `<button class="btn btn-sm" onclick="downloadAttachmentFile('${esc(a.id)}')">⬇️ Stáhnout</button>` : ''}
-          ${a.validUntil ? `<button class="btn btn-sm btn-success" onclick="downloadICS('Konec platnosti nabídky: ${esc(a.title)}', '${esc(a.validUntil)}', '09:00', 30, '', 'Výrobce: ${esc(a.mfgName || '')} | Cena: ${fmtOfferMoneyBoth(a)}')">📅 .ics</button>` : ''}
+          <button class="btn btn-sm" style="border-color:#93c5fd; color:var(--primary); background:#eff6ff;" onclick="openEntityNotesModal('att', '${escJs(a.id)}', '${escJs(a.title)}', '${escJs(a.mfgName || '')}')">📝 Poznámky${getEntityNotesCountLabel('att', a.id)}</button>
+          ${a.hasFile ? `<button class="btn btn-sm btn-primary" onclick="openAttachmentFile('${escJs(a.id)}')">👁 Otevřít</button>` : ''}
+          ${a.hasFile ? `<button class="btn btn-sm" onclick="downloadAttachmentFile('${escJs(a.id)}')">⬇️ Stáhnout</button>` : ''}
+          ${a.validUntil ? `<button class="btn btn-sm btn-success" onclick="downloadICS('Konec platnosti nabídky: ${escJs(a.title)}', '${escJs(a.validUntil)}', '09:00', 30, '', 'Výrobce: ${escJs(a.mfgName || '')} | Cena: ${fmtOfferMoneyBoth(a)}')">📅 .ics</button>` : ''}
         </div>
       </div>
     `;
@@ -5839,7 +5844,7 @@ function renderProjectAttachmentsSection(projId) {
   listEl.innerHTML = pAtts.map(a => {
     const exp = getAttExpiryInfo(a);
     return `
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#fff; padding:9px 11px; border-radius:9px; border:1px solid ${exp && exp.state === 'expired' ? '#fca5a5' : '#fde68a'}; cursor:pointer;" onclick="openEditAttModal('${esc(a.id)}')">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#fff; padding:9px 11px; border-radius:9px; border:1px solid ${exp && exp.state === 'expired' ? '#fca5a5' : '#fde68a'}; cursor:pointer;" onclick="openEditAttModal('${escJs(a.id)}')">
       <div>
         <div style="font-weight:700; color:var(--text);">
           ${fileIcon(a.fileName, a.mimeType)} ${esc(a.title)}
@@ -5848,11 +5853,11 @@ function renderProjectAttachmentsSection(projId) {
         <div class="meta-line">${esc(a.type)} • ${fmtDate(a.date)}${a.mfgName ? ' • 🏭 ' + esc(a.mfgName) : ''}${a.castka ? ' • <strong>' + fmtMoney(a.castka) + '</strong>' : ' • <span style="color:#b45309;">cena nezadána</span>'}${a.fileName ? ' • ' + fmtSize(a.size) : ''}</div>
       </div>
       <div style="display:flex; gap:5px; flex-wrap:wrap;" onclick="event.stopPropagation()">
-        <button type="button" class="btn btn-sm" onclick="openEditAttModal('${esc(a.id)}')" title="Upravit cenu / platnost / výrobce">✎</button>
-        <button type="button" class="btn btn-sm" style="border-color:#93c5fd; color:var(--primary); background:#eff6ff;" onclick="openEntityNotesModal('att', '${esc(a.id)}', '${esc(a.title)}', '${esc(a.mfgName || '')}')">📝${getEntityNotesCountLabel('att', a.id)}</button>
-        ${a.hasFile ? `<button type="button" class="btn btn-sm btn-primary" onclick="openAttachmentFile('${esc(a.id)}')">👁 Otevřít</button>` : ''}
-        ${a.hasFile ? `<button type="button" class="btn btn-sm" onclick="downloadAttachmentFile('${esc(a.id)}')">⬇️</button>` : ''}
-        <button type="button" class="btn btn-sm btn-danger" onclick="deleteAttachment('${esc(a.id)}')">✕</button>
+        <button type="button" class="btn btn-sm" onclick="openEditAttModal('${escJs(a.id)}')" title="Upravit cenu / platnost / výrobce">✎</button>
+        <button type="button" class="btn btn-sm" style="border-color:#93c5fd; color:var(--primary); background:#eff6ff;" onclick="openEntityNotesModal('att', '${escJs(a.id)}', '${escJs(a.title)}', '${escJs(a.mfgName || '')}')">📝${getEntityNotesCountLabel('att', a.id)}</button>
+        ${a.hasFile ? `<button type="button" class="btn btn-sm btn-primary" onclick="openAttachmentFile('${escJs(a.id)}')">👁 Otevřít</button>` : ''}
+        ${a.hasFile ? `<button type="button" class="btn btn-sm" onclick="downloadAttachmentFile('${escJs(a.id)}')">⬇️</button>` : ''}
+        <button type="button" class="btn btn-sm btn-danger" onclick="deleteAttachment('${escJs(a.id)}')">✕</button>
       </div>
     </div>
   `;
@@ -5871,10 +5876,9 @@ async function openAttachmentFile(id) {
   if (!res) { showToast('Soubor nebyl nalezen v paměti iPadu.'); return; }
 
   if (currentPreviewUrl) { URL.revokeObjectURL(currentPreviewUrl); currentPreviewUrl = null; }
-  currentPreviewUrl = URL.createObjectURL(res.blob);
-
   const isImg = res.type.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp)$/i.test(res.name);
   const isPdf = res.type.includes('pdf') || /\.pdf$/i.test(res.name);
+  currentPreviewUrl = URL.createObjectURL(isPdf && !isImg ? new Blob([res.blob], { type: 'application/pdf' }) : res.blob);
 
   if (isImg) {
     document.getElementById('prev-title').textContent = meta ? meta.title : res.name;
@@ -6038,7 +6042,7 @@ function renderEntityNoteMfgToggles() {
   if (!wrap) return;
   wrap.innerHTML = manufacturers.map(m => {
     const sel = currentNoteMfgs.includes(m.name);
-    return `<button type="button" class="mfg-toggle ${sel ? 'selected' : ''}" onclick="toggleEntityNoteMfg('${esc(m.name)}')">${sel ? '✓ ' : '+ '}${esc(m.name)}</button>`;
+    return `<button type="button" class="mfg-toggle ${sel ? 'selected' : ''}" onclick="toggleEntityNoteMfg('${escJs(m.name)}')">${sel ? '✓ ' : '+ '}${esc(m.name)}</button>`;
   }).join('');
 }
 
@@ -6073,15 +6077,15 @@ function renderEntityNotesList() {
           ${n.subject ? `<div style="font-weight:800; font-size:15px; margin-top:2px;">${esc(n.subject)}</div>` : ''}
         </div>
         <div style="display:flex; gap:5px; flex-shrink:0;">
-          <button type="button" class="btn btn-sm" onclick="startEditEntityNote('${esc(n.id)}')" title="Upravit poznámku">✎ Upravit</button>
-          <button type="button" class="btn btn-sm btn-danger" onclick="deleteEntityNote('${esc(n.id)}')" title="Smazat">✕</button>
+          <button type="button" class="btn btn-sm" onclick="startEditEntityNote('${escJs(n.id)}')" title="Upravit poznámku">✎ Upravit</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="deleteEntityNote('${escJs(n.id)}')" title="Smazat">✕</button>
         </div>
       </div>
       ${(n.mfgNames && n.mfgNames.length) ? `<div>${n.mfgNames.map(mn => `<span class="mfg-tag">🏭 ${esc(mn)}</span>`).join('')}</div>` : ''}
       <div style="font-size:14px; white-space:pre-wrap; line-height:1.45; color:var(--text);">${esc(n.text)}</div>
       <div style="display:flex; gap:6px; margin-top:4px; padding-top:8px; border-top:1px dashed var(--border);">
-        <input type="text" id="subnote-${esc(n.id)}" placeholder="Dopsat další poznámku k tomuto zápisu..." style="min-height:36px; font-size:13.5px; padding:6px 10px;" onkeydown="if(event.key==='Enter') appendSubNoteToEntityNote('${esc(n.id)}')">
-        <button type="button" class="btn btn-sm btn-primary" onclick="appendSubNoteToEntityNote('${esc(n.id)}')">+ Dopsat</button>
+        <input type="text" id="subnote-${esc(n.id)}" placeholder="Dopsat další poznámku k tomuto zápisu..." style="min-height:36px; font-size:13.5px; padding:6px 10px;" onkeydown="if(event.key==='Enter') appendSubNoteToEntityNote('${escJs(n.id)}')">
+        <button type="button" class="btn btn-sm btn-primary" onclick="appendSubNoteToEntityNote('${escJs(n.id)}')">+ Dopsat</button>
       </div>
     </div>
   `).join('');
@@ -6648,7 +6652,7 @@ function renderDayDetailModal() {
         bg: '#f0fdfa',
         border: '#99f6e4',
         color: 'var(--teal)',
-        onClick: `closeDayDetailModal(); openMeetingModal('${esc(m.id)}')`
+        onClick: `closeDayDetailModal(); openMeetingModal('${escJs(m.id)}')`
       });
     }
   }
@@ -6664,7 +6668,7 @@ function renderDayDetailModal() {
         bg: '#eff6ff',
         border: '#bfdbfe',
         color: 'var(--primary)',
-        onClick: `closeDayDetailModal(); openWeeklyItemModal('${esc(t.id)}')`
+        onClick: `closeDayDetailModal(); openWeeklyItemModal('${escJs(t.id)}')`
       });
     }
   }
@@ -6679,7 +6683,7 @@ function renderDayDetailModal() {
         bg: '#fffbeb',
         border: '#fde68a',
         color: 'var(--warning)',
-        onClick: `closeDayDetailModal(); openProjectModal('${esc(p.id)}')`
+        onClick: `closeDayDetailModal(); openProjectModal('${escJs(p.id)}')`
       });
     }
   }
@@ -6734,7 +6738,7 @@ function renderWeeklyMonSunOverview(today) {
         whenText: `${m.time || '09:00'}${endInfo}`,
         title: m.title,
         sub: [m.location ? '📍 ' + m.location : '', m.contactName ? '👤 ' + m.contactName : '', m.notes ? '📝 ' + m.notes : ''].filter(Boolean).join(' • '),
-        onClick: `openMeetingModal('${esc(m.id)}')`
+        onClick: `openMeetingModal('${escJs(m.id)}')`
       });
     }
   }
@@ -6749,7 +6753,7 @@ function renderWeeklyMonSunOverview(today) {
         whenText: `v ${tm}`,
         title: t.text,
         sub: t.calSource ? `Poznámka z kalendáře (${t.calSource})` : 'Úkol / poznámka',
-        onClick: `calEditNote('${esc(t.id)}')`
+        onClick: `calEditNote('${escJs(t.id)}')`
       });
     }
   }
@@ -6762,7 +6766,7 @@ function renderWeeklyMonSunOverview(today) {
         whenText: 'Termín projektu',
         title: `${p.zakaznik}${p.stavba ? ' – ' + p.stavba : ''}`,
         sub: `${fmtMoney(p.castka)}${p.prodejce ? ' • 👔 ' + p.prodejce : ''}`,
-        onClick: `openProjectModal('${esc(p.id)}')`
+        onClick: `openProjectModal('${escJs(p.id)}')`
       });
     }
   }
@@ -6776,7 +6780,7 @@ function renderWeeklyMonSunOverview(today) {
         whenText: `🏛 Lhůta tendru${x.time ? ' do ' + x.time : ''}`,
         title: x.t.title || x.t.vz || 'Tendr',
         sub: [x.t.vz, x.t.zadavatel, x.t.status].filter(Boolean).join(' • '),
-        onClick: `switchTab('tendry');tdOpen('${esc(x.t.id)}')`
+        onClick: `switchTab('tendry');tdOpen('${escJs(x.t.id)}')`
       });
     }
   } catch (e) {}
@@ -6797,7 +6801,7 @@ function renderWeeklyMonSunOverview(today) {
               <div style="font-size:11.5px; font-weight:800; color:${ev.kind === 'meeting' ? 'var(--teal)' : (ev.kind === 'note' ? 'var(--primary)' : 'var(--warning)')};">🕒 Kdy bude: ${d.label} ${fmtDate(d.iso)} • ${esc(ev.whenText)}</div>
               <div style="font-size:12.5px; font-weight:700; color:var(--text); margin-top:1px; white-space:pre-wrap; line-height:1.35;">${esc(ev.title)}</div>
               ${ev.sub ? `<div class="meta-line" style="font-size:11px; margin-top:2px; white-space:pre-wrap;">${esc(ev.sub).slice(0, 110)}</div>` : ''}
-              ${ev.refId ? `<div style="display:flex; gap:4px; margin-top:4px;" onclick="event.stopPropagation()"><button type="button" class="btn btn-sm" onclick="calMove('${ev.kind}','${esc(ev.refId)}',-1)">◀ den</button><button type="button" class="btn btn-sm" onclick="calMove('${ev.kind}','${esc(ev.refId)}',1)">den ▶</button>${ev.kind === 'note' ? `<button type="button" class="btn btn-sm" onclick="calEditNote('${esc(ev.refId)}')">✏️</button>` : ''}</div>` : ''}
+              ${ev.refId ? `<div style="display:flex; gap:4px; margin-top:4px;" onclick="event.stopPropagation()"><button type="button" class="btn btn-sm" onclick="calMove('${ev.kind}','${escJs(ev.refId)}',-1)">◀ den</button><button type="button" class="btn btn-sm" onclick="calMove('${ev.kind}','${escJs(ev.refId)}',1)">den ▶</button>${ev.kind === 'note' ? `<button type="button" class="btn btn-sm" onclick="calEditNote('${escJs(ev.refId)}')">✏️</button>` : ''}</div>` : ''}
             </div>
           `).join('')
         }
@@ -6890,11 +6894,11 @@ function renderToday() {
       const duePast = t.due && !t.done && t.due < today;
       const dayLbl = t.due ? getCzechDayName(t.due) : '';
       const openRef = (t.source === 'meeting_event' || t.source === 'meeting')
-        ? `openMeetingModal('${esc(t.id)}')`
-        : (t.source === 'porada' ? `openPoradaModal('${esc(t.id)}')` : '');
+        ? `openMeetingModal('${escJs(t.id)}')`
+        : (t.source === 'porada' ? `openPoradaModal('${escJs(t.id)}')` : '');
       return `
-        <div class="todo-row ${t.done ? 'done' : ''} ${t.prio === 'high' && !t.done ? 'high' : ''}" style="cursor:pointer;" onclick="if(event.target.closest('input,button,a'))return;${(t.source === 'meeting_event' || t.source === 'meeting') ? `openMeetingModal('${esc(t.id)}')` : (t.source === 'porada' ? `openPoradaModal('${esc(t.id)}')` : `calEditNote('${esc(t.id)}')`)}">
-          <input type="checkbox" class="todo-chk" ${t.done ? 'checked' : ''} onchange="toggleUnifiedTodo('${t.source}', '${esc(t.id)}')">
+        <div class="todo-row ${t.done ? 'done' : ''} ${t.prio === 'high' && !t.done ? 'high' : ''}" style="cursor:pointer;" onclick="if(event.target.closest('input,button,a'))return;${(t.source === 'meeting_event' || t.source === 'meeting') ? `openMeetingModal('${escJs(t.id)}')` : (t.source === 'porada' ? `openPoradaModal('${escJs(t.id)}')` : `calEditNote('${escJs(t.id)}')`)}">
+          <input type="checkbox" class="todo-chk" ${t.done ? 'checked' : ''} onchange="toggleUnifiedTodo('${t.source}', '${escJs(t.id)}')">
           <div style="flex:1; min-width:0;">
             <div class="todo-title">${t.prio === 'high' && !t.done ? '🔥 ' : ''}${esc(t.text)}</div>
             <div class="meta-line" style="margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -6903,7 +6907,7 @@ function renderToday() {
               ${t.refLabel ? `<a href="javascript:void(0)" onclick="${openRef}" style="color:var(--primary); font-weight:700; text-decoration:none;">${esc(t.refLabel)} →</a>` : ''}
             </div>
           </div>
-          ${t.source === 'manual' ? `<button type="button" class="btn btn-sm btn-danger" style="min-height:30px; padding:3px 8px;" onclick="deleteManualTodo('${esc(t.id)}')">✕</button>` : ''}
+          ${t.source === 'manual' ? `<button type="button" class="btn btn-sm btn-danger" style="min-height:30px; padding:3px 8px;" onclick="deleteManualTodo('${escJs(t.id)}')">✕</button>` : ''}
         </div>
       `;
     }).join('');
@@ -6917,7 +6921,7 @@ function renderToday() {
       const isToday = m.date === today;
       const isPast = m.date < today;
       return `
-        <div style="background:#fff; border:1px solid ${isPast ? '#fca5a5' : '#99f6e4'}; border-radius:9px; padding:9px 11px; cursor:pointer;" onclick="openMeetingModal('${esc(m.id)}')">
+        <div style="background:#fff; border:1px solid ${isPast ? '#fca5a5' : '#99f6e4'}; border-radius:9px; padding:9px 11px; cursor:pointer;" onclick="openMeetingModal('${escJs(m.id)}')">
           <div style="font-weight:800; font-size:13px; color:${isPast ? 'var(--danger)' : 'var(--teal)'};">
             ${isToday ? '🔴 DNES' : (isPast ? '⚠️ PO TERMÍNU' : fmtDate(m.date))} v ${esc(m.time || '09:00')}
           </div>
@@ -6936,7 +6940,7 @@ function renderToday() {
       const isPast = p.termin < today;
       const isToday = p.termin === today;
       return `
-        <div style="background:#fff; border:1px solid ${isPast ? '#fca5a5' : '#bfdbfe'}; border-radius:9px; padding:9px 11px; cursor:pointer;" onclick="openProjectModal('${esc(p.id)}')">
+        <div style="background:#fff; border:1px solid ${isPast ? '#fca5a5' : '#bfdbfe'}; border-radius:9px; padding:9px 11px; cursor:pointer;" onclick="openProjectModal('${escJs(p.id)}')">
           <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
             <span style="font-weight:800; font-size:12.5px; color:${isPast || isToday ? 'var(--danger)' : 'var(--primary)'};">
               ${isToday ? '🔴 DNES' : (isPast ? `⚠️ Po termínu (${fmtDate(p.termin)})` : `📅 ${fmtDate(p.termin)}`)}
@@ -6957,7 +6961,7 @@ function renderToday() {
     expEl.innerHTML = expiringAtts.slice(0, 6).map(a => {
       const exp = getAttExpiryInfo(a);
       return `
-        <div style="background:#fff; border:1px solid #fde68a; border-radius:9px; padding:9px 11px; cursor:pointer;" onclick="openEditAttModal('${esc(a.id)}')">
+        <div style="background:#fff; border:1px solid #fde68a; border-radius:9px; padding:9px 11px; cursor:pointer;" onclick="openEditAttModal('${escJs(a.id)}')">
           <div style="display:flex; justify-content:space-between; gap:6px; align-items:center; flex-wrap:wrap;">
             <span class="exp-pill ${exp ? exp.cls : 'exp-soon'}">${exp ? exp.label : fmtDate(a.validUntil)}</span>
             ${a.castka ? `<strong style="font-size:13px;">${fmtOfferMoneyBoth(a)}</strong>` : ''}
@@ -6974,7 +6978,7 @@ function renderToday() {
     slpEl.innerHTML = `<div class="meta-line">Žádné aktivní projekty bez pohybu 14+ dnů.</div>`;
   } else {
     slpEl.innerHTML = sleeping30.slice(0, 6).map(({ p, idle }) => `
-      <div style="background:#fff; border:1px solid #fed7aa; border-radius:9px; padding:9px 11px; cursor:pointer;" onclick="openProjectModal('${esc(p.id)}')">
+      <div style="background:#fff; border:1px solid #fed7aa; border-radius:9px; padding:9px 11px; cursor:pointer;" onclick="openProjectModal('${escJs(p.id)}')">
         <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
           <span style="font-weight:800; font-size:12px; color:#c2410c;">💤 ${idle} dnů bez pohybu</span>
           <strong style="font-size:13px;">${fmtMoney(p.castka)}</strong>
@@ -7518,13 +7522,13 @@ async function runAiCommand() {
   let html = '';
   if (firms.length) {
     html += `<div class="meta-line" style="font-weight:800; color:var(--primary);">🏗 Zákazníci (${firms.length})</div>` + firms.map(f => {
-      const safeF = esc(f).replace(/'/g, "\\'");
+      const safeF = escJs(f);
       return `<div class="card" style="padding:9px 11px; cursor:pointer;" onclick="closeAiModal(); openCustomerDetailModal('${safeF}')"><strong>${esc(f)}</strong><div class="meta-line">Klepnutím otevřeš detail a úpravy na místě</div></div>`;
     }).join('');
   }
   if (projs.length) {
     html += `<div class="meta-line" style="font-weight:800; color:var(--text); margin-top:4px;">📋 Projekty / Nabídky (${projs.length})</div>` + projs.map(p =>
-      `<div class="card" style="padding:9px 11px; cursor:pointer;" onclick="closeAiModal(); openProjectModal('${esc(p.id)}')"><strong>${esc(p.zakaznik)}${p.stavba ? ' – ' + esc(p.stavba) : ''}</strong><div class="meta-line">${esc(p.nabidka)} • ${fmtMoney(p.castka)} • ${esc(p.status)}</div></div>`
+      `<div class="card" style="padding:9px 11px; cursor:pointer;" onclick="closeAiModal(); openProjectModal('${escJs(p.id)}')"><strong>${esc(p.zakaznik)}${p.stavba ? ' – ' + esc(p.stavba) : ''}</strong><div class="meta-line">${esc(p.nabidka)} • ${fmtMoney(p.castka)} • ${esc(p.status)}</div></div>`
     ).join('');
   }
   out.innerHTML = html;
@@ -7788,7 +7792,7 @@ function renderEntityDetailModal() {
         <h3 style="margin:0; color:var(--primary);">🏢 Údaje a web stavební firmy</h3>
         <div style="display:flex; gap:6px;">
           ${webInfo
-            ? `<a class="btn btn-sm" href="${esc(webInfo.url)}" target="_blank" rel="noopener">🌐 Web</a>`
+            ? `<a class="btn btn-sm" href="${esc(formatWebUrl(webInfo.url))}" target="_blank" rel="noopener">🌐 Web</a>`
             : `<a class="btn btn-sm" href="https://www.google.com/search?q=${encodeURIComponent(key)}" target="_blank" rel="noopener">🔎 Web</a>`
           }
           <a class="btn btn-sm" href="https://www.google.com/search?q=${encodeURIComponent(key + ' recenze platby')}&" target="_blank" rel="noopener">⭐ Recenze</a>
@@ -7819,7 +7823,7 @@ function renderEntityDetailModal() {
             <div style="display:flex; gap:5px; align-items:center;">
               ${c.phone ? `<a class="btn btn-sm" style="min-height:28px; padding:3px 7px;" href="tel:${esc(c.phone.replace(/\s+/g,''))}">📞</a>` : ''}
               ${c.email ? `<a class="btn btn-sm" style="min-height:28px; padding:3px 7px;" href="mailto:${esc(c.email)}">✉️</a>` : ''}
-              <button type="button" class="btn btn-sm btn-danger" style="min-height:28px; padding:3px 8px;" onclick="unlinkCustomerContactFromDetail('${esc(c.id)}')" title="Odebrat kontakt z firmy">✕ Smazat</button>
+              <button type="button" class="btn btn-sm btn-danger" style="min-height:28px; padding:3px 8px;" onclick="unlinkCustomerContactFromDetail('${escJs(c.id)}')" title="Odebrat kontakt z firmy">✕ Smazat</button>
             </div>
           </div>
         `).join('') + `</div>`;
@@ -7831,7 +7835,7 @@ function renderEntityDetailModal() {
     profBox.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
         <h3 style="margin:0; color:var(--primary);">👤 Spárovaný kontakt z iPadu</h3>
-        <button type="button" class="btn btn-sm btn-primary" onclick="openContactPicker('rep', '${esc(key).replace(/'/g, "\\'")}')">🔗 ${c ? 'Změnit kontakt' : 'Přiřadit kontakt'}</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="openContactPicker('rep', '${escJs(key)}')">🔗 ${c ? 'Změnit kontakt' : 'Přiřadit kontakt'}</button>
       </div>
       ${c ? `
         <div style="background:#fff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -7859,7 +7863,7 @@ function renderEntityDetailModal() {
       <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:9px 11px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
           <span style="font-size:12px; font-weight:800; color:var(--primary);">#${notes.length - i} • ${esc(n.noteType)} • ${fmtDate(n.date)}</span>
-          <button type="button" class="btn btn-sm btn-danger" style="min-height:28px; padding:2px 7px;" onclick="deleteEntityDetailNote('${esc(n.id)}')">✕</button>
+          <button type="button" class="btn btn-sm btn-danger" style="min-height:28px; padding:2px 7px;" onclick="deleteEntityDetailNote('${escJs(n.id)}')">✕</button>
         </div>
         ${n.subject ? `<div style="font-weight:700; margin-top:2px;">${esc(n.subject)}</div>` : ''}
         <div style="font-size:13.5px; white-space:pre-wrap; margin-top:3px;">${esc(n.text)}</div>
@@ -7896,7 +7900,7 @@ function renderEntityDetailModal() {
     mtgEl.innerHTML = relMtgs.map(m => {
       const mfgTags = (m.mfgNames || []).map(mn => `<span class="mfg-tag">🏭 ${esc(mn)}</span>`).join('');
       return `
-      <div style="background:#fff; border:1px solid #99f6e4; border-radius:10px; padding:10px 12px; cursor:pointer; display:flex; flex-direction:column; gap:5px;" onclick="closeEntityDetailModal(); openMeetingModal('${esc(m.id)}')">
+      <div style="background:#fff; border:1px solid #99f6e4; border-radius:10px; padding:10px 12px; cursor:pointer; display:flex; flex-direction:column; gap:5px;" onclick="closeEntityDetailModal(); openMeetingModal('${escJs(m.id)}')">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
           <div>
             <div style="font-weight:800; color:var(--teal); font-size:13.5px;">📅 ${fmtDate(m.date)} v ${esc(m.time || '09:00')} (${m.duration || 60} min)</div>
@@ -7910,8 +7914,8 @@ function renderEntityDetailModal() {
         ${m.notes ? `<div style="font-size:13.5px; color:var(--text); background:#f0fdfa; border:1px solid #ccfbf1; border-radius:8px; padding:7px 9px; white-space:pre-wrap; line-height:1.4;">📝 ${esc(m.notes)}</div>` : ''}
         ${m.nextStep ? `<div class="meta-line" style="color:var(--primary); font-weight:700;">➡️ ${esc(m.nextStep)}</div>` : ''}
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:2px;" onclick="event.stopPropagation()">
-          <button type="button" class="btn btn-sm btn-teal" onclick="closeEntityDetailModal(); openMeetingModal('${esc(m.id)}')">✎ Otevřít / upravit zápis</button>
-          <button type="button" class="btn btn-sm btn-success" onclick="exportMeetingICSById('${esc(m.id)}')">📅 .ics</button>
+          <button type="button" class="btn btn-sm btn-teal" onclick="closeEntityDetailModal(); openMeetingModal('${escJs(m.id)}')">✎ Otevřít / upravit zápis</button>
+          <button type="button" class="btn btn-sm btn-success" onclick="exportMeetingICSById('${escJs(m.id)}')">📅 .ics</button>
         </div>
       </div>
     `;
@@ -7945,7 +7949,7 @@ function renderEntityDetailModal() {
   } else {
     const shownEdProjs = edShowAll ? filteredProjs : filteredProjs.slice(0, 40);
     projEl.innerHTML = shownEdProjs.map(p => `
-      <div style="background:#fff; border:1px solid var(--border); border-radius:9px; padding:9px 11px; cursor:pointer; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;" onclick="closeEntityDetailModal(); openProjectModal('${esc(p.id)}')">
+      <div style="background:#fff; border:1px solid var(--border); border-radius:9px; padding:9px 11px; cursor:pointer; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;" onclick="closeEntityDetailModal(); openProjectModal('${escJs(p.id)}')">
         <div style="min-width:0;">
           <div style="font-weight:700; color:var(--primary);">${esc(p.stavba || p.zakaznik || p.nabidka)}</div>
           <div class="meta-line">${isFirm ? (p.prodejce ? '👔 ' + esc(p.prodejce) + ' • ' : '') : (esc(p.zakaznik) + ' • ')}Nabídka ${esc(p.nabidka)} • ${fmtDate(p.datum)}</div>
@@ -7978,14 +7982,14 @@ function renderEdAttachments() {
   if (!list.length) { el.innerHTML = `<div class="meta-line">${all.length ? 'Žádná příloha tohoto typu.' : 'Zatím žádné nabídky ani přílohy.'}</div>`; return; }
   el.innerHTML = list.map(a => {
     const p = a.projectId ? projects.find(x => x.id === a.projectId) : null;
-    return `<div style="background:#fff; border:1px solid #fde68a; border-radius:9px; padding:9px 11px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;" onclick="closeEntityDetailModal(); openEditAttModal('${esc(a.id)}')">
+    return `<div style="background:#fff; border:1px solid #fde68a; border-radius:9px; padding:9px 11px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;" onclick="closeEntityDetailModal(); openEditAttModal('${escJs(a.id)}')">
       <div style="min-width:0;">
         <div style="font-weight:700;">${fileIcon(a.fileName, a.mimeType)} ${esc(a.title)}</div>
         <div class="meta-line">${esc(a.type)} • ${fmtDate(a.date)}${a.castka ? ' • <strong>' + fmtMoney(a.castka) + '</strong>' : ''}</div>
       </div>
       <div style="display:flex; gap:5px; flex-wrap:wrap;" onclick="event.stopPropagation()">
-        ${p ? `<button type="button" class="link-pill" onclick="closeEntityDetailModal(); openProjectModal('${esc(p.id)}')">📋 ${esc(p.stavba || p.zakaznik || p.nabidka)}</button>` : ''}
-        ${a.hasFile ? `<button type="button" class="btn btn-sm btn-primary" onclick="openAttachmentFile('${esc(a.id)}')">👁 Otevřít</button>` : ''}
+        ${p ? `<button type="button" class="link-pill" onclick="closeEntityDetailModal(); openProjectModal('${escJs(p.id)}')">📋 ${esc(p.stavba || p.zakaznik || p.nabidka)}</button>` : ''}
+        ${a.hasFile ? `<button type="button" class="btn btn-sm btn-primary" onclick="openAttachmentFile('${escJs(a.id)}')">👁 Otevřít</button>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -8239,7 +8243,7 @@ function renderCustomers() {
         </div>
         <div style="max-height:135px; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:5px; padding-right:2px;">
           ${firmMeetings.map(m => `
-            <div style="background:#fff; border:1px solid #ccfbf1; border-radius:7px; padding:6px 8px; cursor:pointer;" onclick="openMeetingModal('${esc(m.id)}')">
+            <div style="background:#fff; border:1px solid #ccfbf1; border-radius:7px; padding:6px 8px; cursor:pointer;" onclick="openMeetingModal('${escJs(m.id)}')">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
                 <span style="font-size:12px; font-weight:800; color:var(--teal);">📅 ${fmtDate(m.date)} ${esc(m.time || '')} – ${esc(m.title)}</span>
                 <span style="font-size:11px; color:var(--primary); font-weight:700; flex-shrink:0;">✎ Upravit</span>
@@ -8255,7 +8259,7 @@ function renderCustomers() {
     const closed = f.won + f.failed;
     const conv = closed > 0 ? ((f.won / closed) * 100).toFixed(0) : null;
     const primaryC = matchedContacts[0] || {};
-    const safeNameJs = esc(f.name).replace(/'/g, "\\'");
+    const safeNameJs = escJs(f.name);
 
     const contactsHtml = matchedContacts.length ? `
       <div style="display:flex; flex-direction:column; gap:4px; margin:2px 0;" onclick="event.stopPropagation()">
@@ -8287,7 +8291,7 @@ function renderCustomers() {
         </div>
         <div class="meta-line">Objem: <strong>${fmtMoney(f.totalSum)}</strong> • Aktivní: <strong style="color:var(--primary)">${fmtMoney(f.activeSum)}</strong></div>
         <div class="meta-line">Vyhráno (HT): <strong style="color:var(--success)">${fmtMoney(f.htSum)}</strong>${conv !== null ? ` • Konverze: <strong>${conv} %</strong>` : ''}</div>
-        ${webInfo ? `<div class="meta-line" onclick="event.stopPropagation()">🌐 <a href="${esc(webInfo.url)}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700; text-decoration:none;">${esc(webInfo.label)}</a>${webInfo.auto ? ' <span style="opacity:0.7;">(z e-mailu)</span>' : ''}</div>` : ''}
+        ${webInfo ? `<div class="meta-line" onclick="event.stopPropagation()">🌐 <a href="${esc(formatWebUrl(webInfo.url))}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700; text-decoration:none;">${esc(webInfo.label)}</a>${webInfo.auto ? ' <span style="opacity:0.7;">(z e-mailu)</span>' : ''}</div>` : ''}
         ${meta.note ? `<div class="meta-line" style="color:var(--text);">📝 ${esc(meta.note).slice(0, 120)}${meta.note.length > 120 ? '…' : ''}</div>` : ''}
         ${contactsHtml}
         ${firmMeetingsHtml}
@@ -8295,14 +8299,14 @@ function renderCustomers() {
         <div class="card-actions" onclick="event.stopPropagation()">
           <button class="btn btn-sm btn-primary" onclick="jumpToFirmProjects('${safeNameJs}')">📋 Projekty (${f.count})</button>
           ${webInfo
-            ? `<a class="btn btn-sm" href="${esc(webInfo.url)}" target="_blank" rel="noopener">🌐 Web</a>`
+            ? `<a class="btn btn-sm" href="${esc(formatWebUrl(webInfo.url))}" target="_blank" rel="noopener">🌐 Web</a>`
             : `<a class="btn btn-sm" href="https://www.google.com/search?q=${encodeURIComponent(f.name)}" target="_blank" rel="noopener">🔎 Najít web</a>`
           }
           <button class="btn btn-sm" style="border-color:#93c5fd; color:var(--primary); background:#eff6ff;" onclick="openEntityNotesModal('firm', '${safeNameJs}', '${safeNameJs}', '')">📝 Poznámka${getEntityNotesCountLabel('firm', f.name)}</button>
           <button class="btn btn-sm btn-primary" onclick="openQuickTaskModal('firm', '${safeNameJs}', '${safeNameJs}', '${safeNameJs}')">+ Úkol</button>
           <button class="btn btn-sm btn-teal" onclick="openQuoteForFirm('${safeNameJs}')">💼 Nabídka</button>
           <button class="btn btn-sm" onclick="openCust360('${safeNameJs}')">📈 360°</button>
-          <button class="btn btn-sm btn-teal" onclick="openNewMeetingModal({ firmName: '${safeNameJs}', title: 'Schůzka: ${safeNameJs}', contactName: '${esc(primaryC.name || '').replace(/'/g, "\\'")}', phone: '${esc(primaryC.phone || '')}', email: '${esc(primaryC.email || '')}' })">🤝 Schůzka</button>
+          <button class="btn btn-sm btn-teal" onclick="openNewMeetingModal({ firmName: '${safeNameJs}', title: 'Schůzka: ${safeNameJs}', contactName: '${escJs(primaryC.name || '')}', phone: '${escJs(primaryC.phone || '')}', email: '${escJs(primaryC.email || '')}' })">🤝 Schůzka</button>
           <button class="btn btn-sm" onclick="openCustomerModal('${safeNameJs}')" title="Upravit web a info o firmě">✎</button>
         </div>
       </div>
@@ -8410,7 +8414,7 @@ function renderCustomerModalContacts() {
       <div style="display:flex; gap:5px; align-items:center;">
         ${c.phone ? `<a class="btn btn-sm" style="min-height:30px; padding:4px 8px;" href="tel:${esc(c.phone.replace(/\s+/g,''))}">📞</a>` : ''}
         ${c.email ? `<a class="btn btn-sm" style="min-height:30px; padding:4px 8px;" href="mailto:${esc(c.email)}">✉️</a>` : ''}
-        <button type="button" class="btn btn-sm btn-danger" style="min-height:30px; padding:4px 8px;" onclick="unlinkCustomerContact('${esc(c.id)}')" title="Odebrat kontakt z této firmy">✕</button>
+        <button type="button" class="btn btn-sm btn-danger" style="min-height:30px; padding:4px 8px;" onclick="unlinkCustomerContact('${escJs(c.id)}')" title="Odebrat kontakt z této firmy">✕</button>
       </div>
     </div>
   `).join('');
@@ -8559,13 +8563,13 @@ function renderManufacturers() {
         ${contactsHtml}
         ${renderLastEntityNotePreview('mfg', m.id)}
         <div class="card-actions">
-          <button class="btn btn-sm btn-purple" onclick="jumpToMfgProjects('${esc(m.name)}')">📋 Projekty (${s.count})</button>
-          <button class="btn btn-sm btn-primary" onclick="openEntityNotesModal('mfg', '${esc(m.id)}', '${esc(m.name)}', '${esc(m.name)}')">📝 Poznámka${getEntityNotesCountLabel('mfg', m.id)}</button>
+          <button class="btn btn-sm btn-purple" onclick="jumpToMfgProjects('${escJs(m.name)}')">📋 Projekty (${s.count})</button>
+          <button class="btn btn-sm btn-primary" onclick="openEntityNotesModal('mfg', '${escJs(m.id)}', '${escJs(m.name)}', '${escJs(m.name)}')">📝 Poznámka${getEntityNotesCountLabel('mfg', m.id)}</button>
           ${m.web ? `<a class="btn btn-sm" href="${esc(formatWebUrl(m.web))}" target="_blank" rel="noopener" title="Otevřít web výrobce">🌐 Web</a>` : `<a class="btn btn-sm" href="https://www.google.com/search?q=${encodeURIComponent(m.name)}" target="_blank" rel="noopener" title="Vyhledat web výrobce">🔎 Web</a>`}
-          <button class="btn btn-sm btn-primary" onclick="openQuickTaskModal('mfg', '${esc(m.id)}', '${esc(m.name).replace(/'/g, "\'")}', '${esc(m.name).replace(/'/g, "\'")}')">+ Úkol</button>
-          <button class="btn btn-sm btn-teal" onclick="openNewMeetingModal({ title: 'Schůzka: ${esc(m.name)}', mfgName: '${esc(m.name)}', contactName: '${esc(primaryC.name || '')}', phone: '${esc(primaryC.phone || '')}', email: '${esc(primaryC.email || '')}' })">🤝 Schůzka</button>
-          <button class="btn btn-sm" onclick="openContactPicker('mfg_card', '${esc(m.id)}')" title="Přidat dalšího zástupce z Kontaktů">➕ Kontakt</button>
-          <button class="btn btn-sm" onclick="openMfgModal('${esc(m.id)}')" title="Upravit výrobce a kraje zástupců">✎</button>
+          <button class="btn btn-sm btn-primary" onclick="openQuickTaskModal('mfg', '${escJs(m.id)}', '${escJs(m.name)}', '${escJs(m.name)}')">+ Úkol</button>
+          <button class="btn btn-sm btn-teal" onclick="openNewMeetingModal({ title: 'Schůzka: ${escJs(m.name)}', mfgName: '${escJs(m.name)}', contactName: '${escJs(primaryC.name || '')}', phone: '${escJs(primaryC.phone || '')}', email: '${escJs(primaryC.email || '')}' })">🤝 Schůzka</button>
+          <button class="btn btn-sm" onclick="openContactPicker('mfg_card', '${escJs(m.id)}')" title="Přidat dalšího zástupce z Kontaktů">➕ Kontakt</button>
+          <button class="btn btn-sm" onclick="openMfgModal('${escJs(m.id)}')" title="Upravit výrobce a kraje zástupců">✎</button>
         </div>
       </div>
     `;
@@ -8700,7 +8704,7 @@ function renderReps() {
 
   grid.innerHTML = list.map(r => {
     const c = getContactForRep(r.code);
-    const safeCodeJs = esc(r.code).replace(/'/g, "\\'");
+    const safeCodeJs = escJs(r.code);
     return `
       <div class="card" style="cursor:pointer;" onclick="openRepDetailModal('${safeCodeJs}')">
         <div class="card-head">
@@ -8715,13 +8719,13 @@ function renderReps() {
         ${c && c.email ? `<div class="meta-line">✉️ ${esc(c.email)}</div>` : ''}
         ${renderLastEntityNotePreview('rep', r.code)}
         <div class="card-actions" onclick="event.stopPropagation()">
-          <button class="btn btn-sm btn-primary" onclick="jumpToRepProjects('${esc(r.code)}')">📋 Projekty</button>
-          <button class="btn btn-sm" style="border-color:#93c5fd; color:var(--primary); background:#eff6ff;" onclick="openEntityNotesModal('rep', '${esc(r.code)}', '${esc(r.code)}${c ? ' – ' + esc(c.name) : ''}', '')">📝 Poznámka${getEntityNotesCountLabel('rep', r.code)}</button>
-          <button class="btn btn-sm btn-primary" onclick="openQuickTaskModal('rep', '${esc(r.code).replace(/'/g, "\'")}', '${esc((r.code + (c ? ' – ' + c.name : '')).replace(/'/g, "\'"))}', '')">+ Úkol</button>
-          <button class="btn btn-sm btn-teal" onclick="openNewMeetingModal({ title: 'Schůzka: ${esc(r.code)}', repCode: '${esc(r.code)}', contactName: '${esc(c ? c.name : '')}', phone: '${esc(c ? c.phone : '')}', email: '${esc(c ? c.email : '')}' })">🤝 Schůzka</button>
+          <button class="btn btn-sm btn-primary" onclick="jumpToRepProjects('${escJs(r.code)}')">📋 Projekty</button>
+          <button class="btn btn-sm" style="border-color:#93c5fd; color:var(--primary); background:#eff6ff;" onclick="openEntityNotesModal('rep', '${escJs(r.code)}', '${escJs(r.code)}${c ? ' – ' + escJs(c.name) : ''}', '')">📝 Poznámka${getEntityNotesCountLabel('rep', r.code)}</button>
+          <button class="btn btn-sm btn-primary" onclick="openQuickTaskModal('rep', '${escJs(r.code)}', '${escJs(r.code + (c ? ' – ' + c.name : ''))}', '')">+ Úkol</button>
+          <button class="btn btn-sm btn-teal" onclick="openNewMeetingModal({ title: 'Schůzka: ${escJs(r.code)}', repCode: '${escJs(r.code)}', contactName: '${escJs(c ? c.name : '')}', phone: '${escJs(c ? c.phone : '')}', email: '${escJs(c ? c.email : '')}' })">🤝 Schůzka</button>
           ${c && c.phone ? `<a class="btn btn-sm" href="tel:${esc(c.phone.replace(/\s+/g,''))}">📞</a>` : ''}
           ${c && c.email ? `<a class="btn btn-sm" href="mailto:${esc(c.email)}">✉️</a>` : ''}
-          <button class="btn btn-sm" onclick="openContactPicker('rep', '${esc(r.code)}')">🔗</button>
+          <button class="btn btn-sm" onclick="openContactPicker('rep', '${escJs(r.code)}')">🔗</button>
         </div>
       </div>
     `;
@@ -8775,7 +8779,7 @@ function renderProjectMeetingsSection(projId) {
     return;
   }
   listEl.innerHTML = pMtgs.map(m => `
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#fff; padding:9px 11px; border-radius:9px; border:1px solid #99f6e4; cursor:pointer;" onclick="closeProjectModal(); openMeetingModal('${esc(m.id)}')">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#fff; padding:9px 11px; border-radius:9px; border:1px solid #99f6e4; cursor:pointer;" onclick="closeProjectModal(); openMeetingModal('${escJs(m.id)}')">
       <div>
         <div style="font-weight:700; color:var(--teal);">📅 ${fmtDate(m.date)} v ${esc(m.time || '09:00')} – ${esc(m.title)}</div>
         <div class="meta-line">${esc(m.status)}${m.location ? ' • 📍 ' + esc(m.location) : ''}${m.notes ? ' • 📝 ' + esc(m.notes).slice(0, 60) : ''}</div>
@@ -8789,7 +8793,7 @@ function renderProjectMfgSection(p) {
   const wrap = document.getElementById('projectMfgToggles');
   wrap.innerHTML = manufacturers.map(m => {
     const sel = editingProjectMfgs.includes(m.name);
-    return `<button type="button" class="mfg-toggle ${sel ? 'selected' : ''}" onclick="toggleProjectMfg('${esc(m.name)}')">${sel ? '✓ ' : '+ '}${esc(m.name)}</button>`;
+    return `<button type="button" class="mfg-toggle ${sel ? 'selected' : ''}" onclick="toggleProjectMfg('${escJs(m.name)}')">${sel ? '✓ ' : '+ '}${esc(m.name)}</button>`;
   }).join('');
 
   const cBox = document.getElementById('projectMfgContacts');
@@ -8815,7 +8819,7 @@ function renderProjectMfgSection(p) {
         </div>
         <div style="display:flex; gap:6px;">
           ${r.phone ? `<a class="btn btn-sm" href="tel:${esc(r.phone.replace(/\s+/g,''))}">📞 Volat</a>` : ''}
-          ${r.email ? `<button type="button" class="btn btn-sm btn-purple" onclick="sendMfgEmailFromProject('${esc(m.id)}', ${ri})">✉️ E-mail</button>` : ''}
+          ${r.email ? `<button type="button" class="btn btn-sm btn-purple" onclick="sendMfgEmailFromProject('${escJs(m.id)}', ${ri})">✉️ E-mail</button>` : ''}
         </div>
       </div>
     `).join('');
@@ -9189,25 +9193,25 @@ function renderContacts() {
   loadMoreBtn.classList.toggle('hidden', list.length <= contactsLimit);
   grid.innerHTML = list.slice(0, contactsLimit).map(c => `
     <div class="card">
-      <div class="card-head" style="cursor:pointer;" onclick="openContactModal('${esc(c.id)}')">
+      <div class="card-head" style="cursor:pointer;" onclick="openContactModal('${escJs(c.id)}')">
         <div>
           <div class="card-title">${esc(c.name) || 'Bez jména'}</div>
           ${c.org ? `<div class="card-sub">${esc(c.org)}</div>` : ''}
         </div>
-        <button class="btn btn-sm" onclick="event.stopPropagation(); openContactModal('${esc(c.id)}')">✎</button>
+        <button class="btn btn-sm" onclick="event.stopPropagation(); openContactModal('${escJs(c.id)}')">✎</button>
       </div>
       ${c.phone ? `<div class="meta-line">📞 ${esc(c.phone)}</div>` : ''}
       ${c.email ? `<div class="meta-line">✉️ ${esc(c.email)}</div>` : ''}
       ${c.note ? `<div class="meta-line">${esc(c.note)}</div>` : ''}
       ${renderLastEntityNotePreview('contact', c.id)}
       <div class="card-actions">
-        <button class="btn btn-sm btn-primary" onclick="openNewProjectFromContact('${esc(c.id)}')">+ Nový projekt</button>
-        <button class="btn btn-sm" style="border-color:#93c5fd; color:var(--primary); background:#eff6ff;" onclick="openEntityNotesModal('contact', '${esc(c.id)}', '${esc(c.name || c.org)}', '')">📝 Poznámka${getEntityNotesCountLabel('contact', c.id)}</button>
-        <button class="btn btn-sm btn-primary" onclick="openQuickTaskModal('contact', '${esc(c.id)}', '${esc(c.name || c.org).replace(/'/g, "\'")}', '${esc(c.org || '').replace(/'/g, "\'")}')">+ Úkol</button>
-        <button class="btn btn-sm btn-teal" onclick="openNewMeetingFromContact('${esc(c.id)}')">🤝 Schůzka</button>
+        <button class="btn btn-sm btn-primary" onclick="openNewProjectFromContact('${escJs(c.id)}')">+ Nový projekt</button>
+        <button class="btn btn-sm" style="border-color:#93c5fd; color:var(--primary); background:#eff6ff;" onclick="openEntityNotesModal('contact', '${escJs(c.id)}', '${escJs(c.name || c.org)}', '')">📝 Poznámka${getEntityNotesCountLabel('contact', c.id)}</button>
+        <button class="btn btn-sm btn-primary" onclick="openQuickTaskModal('contact', '${escJs(c.id)}', '${escJs(c.name || c.org)}', '${escJs(c.org || '')}')">+ Úkol</button>
+        <button class="btn btn-sm btn-teal" onclick="openNewMeetingFromContact('${escJs(c.id)}')">🤝 Schůzka</button>
         ${c.phone ? `<a class="btn btn-sm" href="tel:${esc(c.phone.replace(/\s+/g,''))}">📞</a>` : ''}
         ${c.email ? `<a class="btn btn-sm" href="mailto:${esc(c.email)}">✉️</a>` : ''}
-        ${c.org ? `<button class="btn btn-sm" onclick="filterByCompany('${esc(c.org)}')">📋 Nabídky</button>` : ''}
+        ${c.org ? `<button class="btn btn-sm" onclick="filterByCompany('${escJs(c.org)}')">📋 Nabídky</button>` : ''}
       </div>
     </div>
   `).join('');
@@ -9525,7 +9529,7 @@ function renderContactPicker() {
         const c = getContactForRep(code);
         const already = pickerMode === 'porada' ? editingPoradaParticipants.some(x => x.id === 'REP_' + code) : (norm(document.getElementById('f-prodejce')?.value || '') === norm(code));
         return `
-          <div class="card" style="cursor:pointer; padding:10px 12px; ${already ? 'border-color:var(--teal); background:var(--teal-bg);' : ''}" onclick="pickRepForPorada('${esc(code)}')">
+          <div class="card" style="cursor:pointer; padding:10px 12px; ${already ? 'border-color:var(--teal); background:var(--teal-bg);' : ''}" onclick="pickRepForPorada('${escJs(code)}')">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <div class="card-title" style="font-size:14.5px;">👔 ${esc(code)} ${c ? '– ' + esc(c.name) : ''}</div>
               ${already ? '<span class="badge st-Naplánováno">✓ Vybrán</span>' : '<span class="meta-line">+ Přidat</span>'}
@@ -9545,7 +9549,7 @@ function renderContactPicker() {
     html += list.map(c => {
       const already = pickerMode === 'porada' && editingPoradaParticipants.some(x => x.id === 'C_' + c.id);
       return `
-        <div class="card" style="cursor:pointer; padding:10px 12px; ${already ? 'border-color:var(--primary); background:var(--primary-light);' : ''}" onclick="pickContact('${esc(c.id)}')">
+        <div class="card" style="cursor:pointer; padding:10px 12px; ${already ? 'border-color:var(--primary); background:var(--primary-light);' : ''}" onclick="pickContact('${escJs(c.id)}')">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <div class="card-title" style="font-size:14.5px;">${esc(c.name || c.org)} ${c.name && c.org ? `(${esc(c.org)})` : ''}</div>
             ${pickerMode === 'porada' ? (already ? '<span class="badge st-Aktivní">✓ Vybrán</span>' : '<span class="meta-line">+ Přidat</span>') : ''}
@@ -10029,12 +10033,12 @@ function renderStats() {
     const renderBWPanel = (title, cat, bw) => `
       <div class="bw-panel">
         <div class="bw-panel-title">${title}</div>
-        <div class="bw-row" onclick="${bw.best ? `jumpToStatsEntity('${cat}', '${esc(bw.best.key).replace(/'/g, "\\'")}')` : ''}">
+        <div class="bw-row" onclick="${bw.best ? `jumpToStatsEntity('${cat}', '${escJs(bw.best.key)}')` : ''}">
           <div class="bw-tag" style="color:var(--success);">🏆 Nejvíc se dařilo</div>
           <div class="bw-name">${bw.best ? esc(bw.best.label) : '—'}${bw.best && bw.best.sub ? ` <span style="font-weight:500; font-size:12.5px; color:var(--muted);">(${esc(bw.best.sub)})</span>` : ''}</div>
           <div class="bw-sub">${formatMetricSummary(bw.best, metric)}</div>
         </div>
-        <div class="bw-row worst" onclick="${bw.worst ? `jumpToStatsEntity('${cat}', '${esc(bw.worst.key).replace(/'/g, "\\'")}')` : ''}">
+        <div class="bw-row worst" onclick="${bw.worst ? `jumpToStatsEntity('${cat}', '${escJs(bw.worst.key)}')` : ''}">
           <div class="bw-tag" style="color:var(--danger);">📉 Nejhůř se dařilo</div>
           <div class="bw-name">${bw.worst ? esc(bw.worst.label) : '—'}${bw.worst && bw.worst.sub ? ` <span style="font-weight:500; font-size:12.5px; color:var(--muted);">(${esc(bw.worst.sub)})</span>` : ''}</div>
           <div class="bw-sub">${formatMetricSummary(bw.worst, metric)}</div>
@@ -10094,7 +10098,7 @@ function renderStats() {
     const medal = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : `${i + 1}.`));
     const convColor = r.convClosed >= 35 ? 'var(--success)' : (r.convClosed >= 15 ? 'var(--warning)' : 'var(--danger)');
     return `
-      <tr class="row-item" onclick="jumpToStatsEntity('${statsCategory}', '${esc(r.key).replace(/'/g, "\\'")}')">
+      <tr class="row-item" onclick="jumpToStatsEntity('${statsCategory}', '${escJs(r.key)}')">
         <td style="font-weight:800;">${medal}</td>
         <td>
           <div class="cust-name">${esc(r.label)}</div>
@@ -10284,35 +10288,35 @@ function renderCalendar() {
     if (ev.type === 'att_expiry') {
       return `
         <div class="card" style="flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; border-left:4px solid #f59e0b;">
-          <div style="cursor:pointer;" onclick="openEditAttModal('${esc(ev.id)}')">
+          <div style="cursor:pointer;" onclick="openEditAttModal('${escJs(ev.id)}')">
             <div style="font-weight:800; color:var(--warning);">⏰ ${fmtDate(ev.date)} • Platnost nabídky (přílohy)</div>
             <div style="font-weight:700; margin-top:2px;">${esc(ev.title)}</div>
             <div class="meta-line">${esc(ev.sub)}</div>
           </div>
-          <button class="btn btn-sm btn-success" onclick="downloadICS('${esc(ev.title)}', '${esc(ev.date)}', '09:00', 30, '', '${esc(ev.sub)}')">+ Do Kalendáře (.ics)</button>
+          <button class="btn btn-sm btn-success" onclick="downloadICS('${escJs(ev.title)}', '${escJs(ev.date)}', '09:00', 30, '', '${escJs(ev.sub)}')">+ Do Kalendáře (.ics)</button>
         </div>
       `;
     }
     if (ev.type === 'meeting') {
       return `
         <div class="card" style="flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; border-left:4px solid var(--teal);">
-          <div style="cursor:pointer;" onclick="openMeetingModal('${esc(ev.id)}')">
+          <div style="cursor:pointer;" onclick="openMeetingModal('${escJs(ev.id)}')">
             <div style="font-weight:800; color:var(--teal);">🤝 ${fmtDate(ev.date)} v ${esc(ev.time)} • Schůzka</div>
             <div style="font-weight:700; margin-top:2px;">${esc(ev.title)}</div>
             <div class="meta-line">${esc(ev.sub)}</div>
           </div>
-          <button class="btn btn-sm btn-success" onclick="exportMeetingICSById('${esc(ev.id)}')">+ Do Kalendáře (.ics)</button>
+          <button class="btn btn-sm btn-success" onclick="exportMeetingICSById('${escJs(ev.id)}')">+ Do Kalendáře (.ics)</button>
         </div>
       `;
     }
     return `
       <div class="card" style="flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; border-left:4px solid var(--primary);">
-        <div style="cursor:pointer;" onclick="openProjectModal('${esc(ev.id)}')">
+        <div style="cursor:pointer;" onclick="openProjectModal('${escJs(ev.id)}')">
           <div style="font-weight:800; color:var(--primary);">📅 ${fmtDate(ev.date)} ${ev.type === 'expiring' ? '(platnost nabídky)' : '(termín projektu)'}</div>
           <div style="font-weight:700; margin-top:2px;">${esc(ev.title)}</div>
           <div class="meta-line">${esc(ev.sub)}</div>
         </div>
-        <button class="btn btn-sm btn-success" onclick="downloadICS('CRM: ${esc(ev.title)}', '${esc(ev.date)}', '09:00', 30, '', '${esc(ev.sub)}')">+ Do Kalendáře (.ics)</button>
+        <button class="btn btn-sm btn-success" onclick="downloadICS('CRM: ${escJs(ev.title)}', '${escJs(ev.date)}', '09:00', 30, '', '${escJs(ev.sub)}')">+ Do Kalendáře (.ics)</button>
       </div>
     `;
   }).join('');
@@ -11104,10 +11108,10 @@ const KW=[[/celkem\s*(?:bez|b\.?)\s*dph|bez\s*dph\s*celkem|cena\s*celkem\s*bez|n
 window._priceFromLines=lines=>{const txt=lines.join('\n'),eur=(txt.match(/€|\bEUR\b|\bEuro\b/gi)||[]).length,czk=(txt.match(/Kč|\bCZK\b|\bKc\b/gi)||[]).length;let best=null;
  for(const L of lines)for(const[re,w]of KW){const m=re.exec(L);if(m){const ns=(L.slice(m.index+m[0].length).match(/\d[\d\s\u00a0.,]*\d|\d/g)||[]).map(num).filter(v=>v>0);if(ns.length&&(!best||w>=best.w))best={w,v:ns[ns.length-1]};break;}}
  return best?{amount:best.v,cur:eur>czk?'EUR':'CZK'}:{err:'cena nenalezena'};};
-let _pdf;const loadPdf=()=>_pdf||(_pdf=new Promise((ok,ko)=>{if(window.pdfjsLib)return ok(window.pdfjsLib);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfjsLib);};s.onerror=ko;document.head.appendChild(s);}));
+let _pdf;const loadPdf=()=>_pdf||(_pdf=new Promise((ok,ko)=>{if(window.pdfjsLib)return ok(window.pdfjsLib);const s=document.createElement('script');s.integrity='sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e';s.crossOrigin='anonymous';s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfjsLib);};s.onerror=ko;document.head.appendChild(s);}));
 async function scanAtt(a){const r=await dbGet('file_'+a.id);if(!r||!r.buffer)return{err:'bez souboru'};const nm=(r.name||a.fileName||'').toLowerCase(),lines=[];
  try{if(/\.(xlsx|xlsm|xls|csv)$/.test(nm)){const wb=XLSX.read(new Uint8Array(r.buffer),{type:'array'});for(const sn of wb.SheetNames)for(const row of XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''}))lines.push(row.map(String).join(' | '));}
-  else if(/\.pdf$/.test(nm)){const lib=await loadPdf(),doc=await lib.getDocument({data:new Uint8Array(r.buffer.slice(0))}).promise;for(let i=1;i<=doc.numPages;i++){const tc=await(await doc.getPage(i)).getTextContent();let y=null,cur='';for(const it of tc.items){const yy=Math.round(it.transform[5]);if(y!==null&&Math.abs(yy-y)>3){lines.push(cur);cur='';}y=yy;cur+=it.str+' ';}if(cur)lines.push(cur);}}
+  else if(/\.pdf$/.test(nm)){const lib=await loadPdf(),doc=await lib.getDocument({data:new Uint8Array(r.buffer.slice(0)),isEvalSupported:false}).promise;for(let i=1;i<=doc.numPages;i++){const tc=await(await doc.getPage(i)).getTextContent();let y=null,cur='';for(const it of tc.items){const yy=Math.round(it.transform[5]);if(y!==null&&Math.abs(yy-y)>3){lines.push(cur);cur='';}y=yy;cur+=it.str+' ';}if(cur)lines.push(cur);}}
   else return{err:'typ souboru'};}catch(e){return{err:'chyba čtení'};}
  return _priceFromLines(lines);}
 window.scanOffers=async manual=>{const todo=attachments.filter(a=>a.hasFile&&!(Number(a.castka)>0)&&(manual||!a.scanned));if(!todo.length){if(manual)showToast('Všechny nabídky už mají cenu, nebo nemají soubor.');return;}
@@ -11184,14 +11188,14 @@ window.openMailImport=()=>{const ov=modal(`<h3 style="margin:0">📧 Vložit e-m
   emails.unshift(rec);await persistEmails();ov.remove();renderAll();showToast('E-mail uložen'+(pr?' k projektu.':firm?' k zákazníkovi.':'.'));};};
 window.openMailList=()=>{const ov=modal(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h3 style="margin:0">📧 E-maily (${emails.length})</h3><button type="button" class="btn btn-primary" id="el-new">+ Vložit e-mail</button></div><input id="el-q" type="text" placeholder="Hledat (předmět, odesílatel, zákazník, projekt)…"><div id="el-list" style="display:flex;flex-direction:column;gap:7px;"></div><div style="text-align:right"><button type="button" class="btn" id="el-x">Zavřít</button></div>`);
  const draw=()=>{const q=nrm($('el-q').value),L=emails.filter(e=>!q||nrm([e.subject,e.from,e.firm,e.body,(projects.find(p=>p.id===e.projectId)||{}).stavba].join(' ')).includes(q));
-  $('el-list').innerHTML=L.length?L.map(e=>{const pr=projects.find(p=>p.id===e.projectId);return `<div style="background:#fff;border:1px solid var(--border);border-radius:9px;padding:9px 11px;"><div style="font-weight:700">${esc(e.subject||'(bez předmětu)')}</div><div class="meta-line">${fmtDate(e.date)} • ${esc(e.from||'')} ${e.firm?'• 🏗 '+esc(e.firm):''}</div><div style="white-space:pre-wrap;font-size:13px;margin:4px 0;">${esc((e.body||'').slice(0,220))}</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${pr?`<button type="button" class="btn btn-sm" onclick="document.getElementById('el-x').click();openProjectModal('${esc(pr.id)}')">📋 ${esc(pr.stavba||pr.nabidka||'projekt')}</button>`:''}<button type="button" class="btn btn-sm btn-danger" onclick="delEmail('${esc(e.id)}')">🗑</button></div></div>`;}).join(''):'<div class="meta-line">Zatím žádné e-maily.</div>';};
+  $('el-list').innerHTML=L.length?L.map(e=>{const pr=projects.find(p=>p.id===e.projectId);return `<div style="background:#fff;border:1px solid var(--border);border-radius:9px;padding:9px 11px;"><div style="font-weight:700">${esc(e.subject||'(bez předmětu)')}</div><div class="meta-line">${fmtDate(e.date)} • ${esc(e.from||'')} ${e.firm?'• 🏗 '+esc(e.firm):''}</div><div style="white-space:pre-wrap;font-size:13px;margin:4px 0;">${esc((e.body||'').slice(0,220))}</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${pr?`<button type="button" class="btn btn-sm" onclick="document.getElementById('el-x').click();openProjectModal('${escJs(pr.id)}')">📋 ${esc(pr.stavba||pr.nabidka||'projekt')}</button>`:''}<button type="button" class="btn btn-sm btn-danger" onclick="delEmail('${escJs(e.id)}')">🗑</button></div></div>`;}).join(''):'<div class="meta-line">Zatím žádné e-maily.</div>';};
  window._elDraw=draw;draw();$('el-q').oninput=draw;$('el-x').onclick=()=>ov.remove();$('el-new').onclick=()=>{ov.remove();openMailImport();};};
 window.delEmail=async id=>{if(!confirm('Smazat tento e-mail z CRM? (Poznámky u zákazníka zůstanou.)'))return;emails=emails.filter(e=>e.id!==id);await persistEmails();if(window._elDraw)window._elDraw();};
 // e-maily v detailu projektu + kód do předmětu
 function projMailBox(id){const pr=projects.find(x=>x.id===id),anchor=$('projCompareOffersBtn');if(!pr||!anchor)return;const host=anchor.closest('.box');if(!host)return;let b=$('proj-mail-box');
  if(!b){b=document.createElement('div');b.id='proj-mail-box';b.className='box';b.style.cssText='border-color:#bfdbfe;';host.insertAdjacentElement('afterend',b);}
  const L=emails.filter(e=>e.projectId===id);
- b.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><h3 style="margin:0;">📧 E-maily k projektu (${L.length})</h3><span style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" onclick="location.href='mailto:?subject='+encodeURIComponent('${esc(pCode(pr))}')">✉️ Nový e-mail s kódem ${esc(pCode(pr))}</button><button type="button" class="btn btn-sm btn-primary" onclick="openMailImport()">+ Vložit e-mail</button></span></div>`+(L.length?L.map(e=>`<div style="padding:6px 0;border-top:1px solid var(--border);"><b>${esc(e.subject||'(bez předmětu)')}</b><div class="meta-line">${fmtDate(e.date)} • ${esc(e.from||'')}</div></div>`).join(''):'<div class="meta-line">Zatím žádné e-maily. Kód projektu do předmětu zajistí automatické přiřazení odpovědí.</div>');}
+ b.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><h3 style="margin:0;">📧 E-maily k projektu (${L.length})</h3><span style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" onclick="location.href='mailto:?subject='+encodeURIComponent('${escJs(pCode(pr))}')">✉️ Nový e-mail s kódem ${esc(pCode(pr))}</button><button type="button" class="btn btn-sm btn-primary" onclick="openMailImport()">+ Vložit e-mail</button></span></div>`+(L.length?L.map(e=>`<div style="padding:6px 0;border-top:1px solid var(--border);"><b>${esc(e.subject||'(bez předmětu)')}</b><div class="meta-line">${fmtDate(e.date)} • ${esc(e.from||'')}</div></div>`).join(''):'<div class="meta-line">Zatím žádné e-maily. Kód projektu do předmětu zajistí automatické přiřazení odpovědí.</div>');}
 const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_op.apply(this,arguments);try{projMailBox(id);}catch(e){}return r;};
 })();
 
@@ -11264,14 +11268,14 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
  window.trNewLink=async()=>{const u=(prompt('Odkaz (https://…):')||'').trim();if(!u)return;const n=(prompt('Název odkazu:',u)||u).trim();T.items.push({id:uid('TRI'),folderId:cur,kind:'link',name:n,url:u,date:todayISO()});await save();draw();};
  window.trDelItem=async id=>{const i=T.items.find(x=>x.id===id);if(!i||!confirm('Smazat „'+i.name+'“?'))return;if(i.fileId)await dbDelete('file_'+i.fileId);T.items=T.items.filter(x=>x.id!==id);await save();draw();};
  window.trOpenItem=async id=>{const i=T.items.find(x=>x.id===id);if(!i)return;
-  if(i.kind==='link'){window.open(i.url,'_blank');return;}
+  if(i.kind==='link'){const lu=formatWebUrl(i.url);if(lu)window.open(lu,'_blank');return;}
   const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:9500;background:#fff;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)';
   const close=()=>{if(viewUrl){URL.revokeObjectURL(viewUrl);viewUrl=null;}v.remove();};
   v.innerHTML='<div style="display:flex;gap:10px;align-items:center;padding:10px 14px;background:#f1f5f9;border-bottom:1px solid #e2e8f0"><b style="flex:1">'+esc(i.name)+'</b><span id="trv-dl"></span><button class="btn" id="trv-x">✕ Zavřít</button></div><div id="trv-b" style="flex:1;overflow:auto;min-height:0"></div>';
   document.body.appendChild(v);v.querySelector('#trv-x').onclick=close;const b=v.querySelector('#trv-b');
   if(i.kind==='note'){b.innerHTML='<div style="padding:20px;white-space:pre-wrap;font-size:17px;line-height:1.5">'+esc(i.text||'')+'</div>';return;}
   const r=await dbGet('file_'+i.fileId);if(!r||!r.buffer){b.innerHTML='<div class="trhint" style="padding:30px">Soubor se v paměti nenašel.</div>';return;}
-  viewUrl=URL.createObjectURL(new Blob([r.buffer],{type:r.type}));const t=r.type||'';
+  const t=r.type||'',vt=/^(image|video|audio)\//.test(t)?t:/pdf/.test(t)?'application/pdf':/text/.test(t)?'text/plain;charset=utf-8':'application/octet-stream';viewUrl=URL.createObjectURL(new Blob([r.buffer],{type:vt}));
   v.querySelector('#trv-dl').innerHTML='<a class="btn" href="'+viewUrl+'" download="'+esc(i.fileName||i.name)+'">⬇️ Stáhnout</a>';
   if(/^image/.test(t))b.innerHTML='<img src="'+viewUrl+'" style="max-width:100%;display:block;margin:auto">';
   else if(/^video/.test(t))b.innerHTML='<video src="'+viewUrl+'" controls playsinline style="width:100%;max-height:100%"></video>';
@@ -12176,10 +12180,10 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    <div><label style="font-size:11px;font-weight:700;color:#64748b">DATUM</label><input id="sk-t" type="date" value="${todayISO()}" style="${oi}"></div>
    <div><label style="font-size:11px;font-weight:700;color:#64748b">POZNÁMKA</label><input id="sk-n" style="${oi}"></div></div>
    <div style="margin-top:10px;display:flex;gap:8px"><button class="btn btn-primary" onclick="sklSave()">Uložit pohyb</button><button class="btn" onclick="sklForm()">Zrušit</button></div></div>`:''}
-  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px">${show.map(it=>{const free=it.on-it.res,lw=low(it),mn=stk().min[it.key];return `<div class="card" style="padding:14px;border:2px solid ${lw?'#f59e0b':'#e2e8f0'};border-radius:14px;background:#fff"><div onclick="sklOpen('${E(it.key).replace(/'/g,"\\'")}')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${E(it.desc)}</b>${lw?'<span style="color:#b45309;font-weight:800;font-size:12px">⚠️ DOCHÁZÍ</span>':''}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px">${show.map(it=>{const free=it.on-it.res,lw=low(it),mn=stk().min[it.key];return `<div class="card" style="padding:14px;border:2px solid ${lw?'#f59e0b':'#e2e8f0'};border-radius:14px;background:#fff"><div onclick="sklOpen('${escJs(it.key)}')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${E(it.desc)}</b>${lw?'<span style="color:#b45309;font-weight:800;font-size:12px">⚠️ DOCHÁZÍ</span>':''}</div>
    <div style="font-size:30px;font-weight:800;margin:4px 0;color:${it.on<0?'#b91c1c':'#0f172a'}">${fq(it.on)} <span style="font-size:15px;font-weight:600;color:#64748b">${E(it.unit)} skladem</span></div>
    <div style="font-size:13.5px;color:#475569;line-height:1.7">Rezervováno: <b>${fq(it.res)}</b> · Na cestě: <b>${fq(it.inc)}</b><br>Volné k prodeji: <b style="color:${free<0?'#b91c1c':'#0f766e'}">${fq(free)}</b></div></div>
-   <div style="margin-top:8px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:#64748b">Upozornit pod <input inputmode="decimal" value="${mn==null?'':E(mn)}" placeholder="0" style="width:80px;min-height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:2px 6px" onchange="sklMin('${E(it.key).replace(/'/g,"\\'")}',this.value)"> ${E(it.unit)}</div>
+   <div style="margin-top:8px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:#64748b">Upozornit pod <input inputmode="decimal" value="${mn==null?'':E(mn)}" placeholder="0" style="width:80px;min-height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:2px 6px" onchange="sklMin('${escJs(it.key)}',this.value)"> ${E(it.unit)}</div>
    ${sOpen===it.key?`<div style="margin-top:10px;border-top:1px solid #e2e8f0;padding-top:8px;font-size:13px">${stk().moves.filter(m=>m.key===it.key).sort((a,b)=>String(b.date).localeCompare(a.date)).map(m=>`<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0"><span>${E(dcz(m.date))} · ${E(m.kind)}${m.orderNo?' · '+E(m.orderNo):''}${m.note?' · '+E(m.note):''}</span><b style="color:${m.qty<0?'#b91c1c':'#15803d'}">${m.qty>0?'+':''}${fq(m.qty)}${/Korekce|Počáteční|Poškození/.test(m.kind)?` <a style="cursor:pointer;color:#94a3b8" onclick="sklDel('${m.id}')">✕</a>`:''}</b></div>`).join('')||'Bez pohybů'}</div>`:''}</div>`;}).join('')||'<div style="color:#64748b;padding:30px;text-align:center;grid-column:1/-1">Sklad je prázdný. Zadej počáteční stav, nebo přijmi první nákup od dodavatele.</div>'}</div>`;
  };
  window.sklLow=()=>{sLow=!sLow;renderSklad();};window.sklForm=()=>{sForm=!sForm;renderSklad();};window.sklOpen=k=>{sOpen=sOpen===k?'':k;renderSklad();};
@@ -12567,24 +12571,24 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   const segs=[...new Set(P.map(p=>p.segment).filter(Boolean))];
   {const b=document.getElementById('badge-pipeline');if(b)b.textContent=P.filter(p=>!lost(p)&&!WON.includes(fz(p))).length;}
   const noStep=open.filter(p=>!p.krok&&!p.termin).length;
-  el.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><h2 style="margin:0;flex:1;min-width:200px">🧭 Pipeline</h2><button class="pill ${seg===''?'active':''}" onclick="pipeSeg('')">Vše</button>${segs.map(s=>`<button class="pill ${seg===s?'active':''}" onclick="pipeSeg('${E(s)}')">${E(s)}</button>`).join('')}<button class="btn btn-sm" onclick="pipeLost()">${showLost?'Skrýt':'Ukázat'} prohrané (${P.filter(lost).length})</button></div>
+  el.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><h2 style="margin:0;flex:1;min-width:200px">🧭 Pipeline</h2><button class="pill ${seg===''?'active':''}" onclick="pipeSeg('')">Vše</button>${segs.map(s=>`<button class="pill ${seg===s?'active':''}" onclick="pipeSeg('${escJs(s)}')">${E(s)}</button>`).join('')}<button class="btn btn-sm" onclick="pipeLost()">${showLost?'Skrýt':'Ukázat'} prohrané (${P.filter(lost).length})</button></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:14px"><div class="card" style="padding:10px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#fff">Otevřené obchody: <b>${open.length}</b> · hodnota <b>${kc(sumO)}</b></div><div class="card" style="padding:10px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#fff">Vážená hodnota (podle fáze): <b style="color:#0f766e">${kc(sumW)}</b></div><div class="card" style="padding:10px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#fff">Vyhráno / v realizaci: <b>${won.length}</b> · ${kc(won.reduce((a,p)=>a+n(p.castka),0))}</div>${noStep?`<div class="card" style="padding:10px 14px;border:2px solid #f59e0b;border-radius:12px;background:#fffbeb">⚠️ Bez dalšího kroku: <b>${noStep}</b></div>`:''}</div>
   <div style="font-size:12.5px;color:#64748b;margin-bottom:10px">Šipkami ◀ ▶ posouváš obchod mezi fázemi. Písmeno A/B/C je orientační kvalita leadu (kontakt, web, částka, segment, další krok). Pravděpodobnosti: ${FZ.map(f=>f[0]+' '+f[1]+' %').join(' · ')}.</div>
   <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;align-items:flex-start">${FZ.map(([f,pr])=>{const L=act.filter(p=>fz(p)===f).sort((a,b)=>String(a.termin||'9999').localeCompare(String(b.termin||'9999')));
    return `<div style="min-width:265px;width:265px;background:#f1f5f9;border-radius:14px;padding:8px;flex:none"><div style="font-weight:800;padding:4px 6px">${E(f)} <span style="font-weight:600;color:#64748b">(${L.length})</span></div><div style="font-size:12px;color:#64748b;padding:0 6px 6px">${kc(L.reduce((a,p)=>a+n(p.castka),0))} · ${pr} %</div>${L.map(p=>card(p,f)).join('')||'<div style="color:#94a3b8;font-size:13px;padding:10px 6px">—</div>'}</div>`;}).join('')}</div>
-  ${showLost?`<h3>Prohrané / nerealizované</h3>${P.filter(lost).map(p=>`<div class="card" style="padding:10px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;margin-bottom:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b style="flex:1;min-width:200px">${E(p.zakaznik)}</b><span style="color:#b91c1c">${E(p.prohra||'důvod neuveden')}</span><button class="btn btn-sm" onclick="pipeReopen('${E(p.id)}')">↩ Obnovit</button></div>`).join('')||'Žádné.'}`:''}`;
+  ${showLost?`<h3>Prohrané / nerealizované</h3>${P.filter(lost).map(p=>`<div class="card" style="padding:10px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;margin-bottom:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b style="flex:1;min-width:200px">${E(p.zakaznik)}</b><span style="color:#b91c1c">${E(p.prohra||'důvod neuveden')}</span><button class="btn btn-sm" onclick="pipeReopen('${escJs(p.id)}')">↩ Obnovit</button></div>`).join('')||'Žádné.'}`:''}`;
  };
  function card(p,f){const st=p.termin,over=st&&st<todayISO(),ago=daysAgo(p.lastActivity),g=grade(p),i=rank(f);
   return `<div class="card" style="background:#fff;border-radius:12px;padding:10px;margin-bottom:8px;border:1px solid #e2e8f0"><div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:14px">${E(p.zakaznik)}</b><span title="Orientační kvalita leadu" style="font-weight:800;color:${gcol[g]}">${g}</span></div>
    ${p.stavba?`<div style="font-size:12.5px;color:#64748b">${E(p.stavba).slice(0,70)}</div>`:''}${n(p.castka)?`<div style="margin-top:4px;font-weight:700">${kc(n(p.castka))}</div>`:''}${!n(p.castka)&&n(p.hodnotaStavby)?`<div style="margin-top:4px;font-size:12px;color:#64748b">🏗️ Stavba ${kc(n(p.hodnotaStavby))}</div>`:''}${!n(p.castka)&&n(p.hodnotaZakazky)?`<div style="margin-top:4px;font-size:12px;color:#64748b">🏛 Zakázka ${kc(n(p.hodnotaZakazky))}</div>`:''}
    <div style="margin-top:6px;font-size:13px;color:${(p.krok||st)?(over?'#b91c1c':'#334155'):'#b45309'}">${(p.krok||st)?'➜ '+E(p.krok||'krok bez popisu')+(st?' · '+E(new Date(st).toLocaleDateString('cs-CZ')):''):'⚠️ Chybí další krok'}</div>
    ${ago!==null&&ago>14?`<div style="font-size:12px;color:#94a3b8">${ago} dní bez aktivity</div>`:''}
-   <div style="display:flex;gap:4px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-sm" ${i>0?'':'disabled style="opacity:.35"'} onclick="pipeMove('${E(p.id)}',-1)">◀</button><button class="btn btn-sm" ${i<FZ.length-1?'':'disabled style="opacity:.35"'} onclick="pipeMove('${E(p.id)}',1)">▶</button><button class="btn btn-sm" onclick="openProjectModal('${E(p.id)}')">✎ Upravit</button><button class="btn btn-sm" style="color:#b91c1c" onclick="pipeLoss('${E(p.id)}')">✖</button></div></div>`;}
+   <div style="display:flex;gap:4px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-sm" ${i>0?'':'disabled style="opacity:.35"'} onclick="pipeMove('${escJs(p.id)}',-1)">◀</button><button class="btn btn-sm" ${i<FZ.length-1?'':'disabled style="opacity:.35"'} onclick="pipeMove('${escJs(p.id)}',1)">▶</button><button class="btn btn-sm" onclick="openProjectModal('${escJs(p.id)}')">✎ Upravit</button><button class="btn btn-sm" style="color:#b91c1c" onclick="pipeLoss('${escJs(p.id)}')">✖</button></div></div>`;}
  window.pipeSeg=s=>{seg=s;renderPipeline();};window.pipeLost=()=>{showLost=!showLost;renderPipeline();};
  window.pipeMove=async(id,d)=>{const p=projects.find(x=>x.id===id);if(!p)return;const i=rank(fz(p))+d;if(i<0||i>=FZ.length)return;await crmSetFaze(id,FZ[i][0]);};
  window.pipeReopen=async id=>{const p=projects.find(x=>x.id===id);p.status='Aktivní';p.lastActivity=todayISO();await persistProjects();renderAll();renderPipeline();};
  window.pipeLoss=id=>{let ov=document.getElementById('pipe-loss');if(ov)ov.remove();const p=projects.find(x=>x.id===id);ov=document.createElement('div');ov.id='pipe-loss';ov.style.cssText='position:fixed;inset:0;z-index:9700;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px';
-  ov.innerHTML=`<div style="background:#fff;border-radius:16px;padding:18px;max-width:440px;width:100%"><h3 style="margin:0 0 10px">✖ ${E(p.zakaznik)} – proč obchod padl?</h3><label style="font-size:12px;font-weight:700;color:#64748b">DŮVOD (POVINNÝ)</label><select id="pl-r" style="width:100%;min-height:44px;font-size:16px;margin:4px 0 10px;border:1px solid #cbd5e1;border-radius:8px"><option value="">— vyber —</option>${REASONS.map(r=>`<option>${E(r)}</option>`).join('')}</select><label style="font-size:12px;font-weight:700;color:#64748b">POZNÁMKA</label><input id="pl-n" style="width:100%;min-height:44px;font-size:16px;margin:4px 0 12px;border:1px solid #cbd5e1;border-radius:8px;padding:0 8px;box-sizing:border-box"><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="document.getElementById('pipe-loss').remove()">Zrušit</button><button class="btn btn-primary" onclick="pipeLossSave('${E(id)}')">Uložit jako prohraný</button></div></div>`;document.body.appendChild(ov);};
+  ov.innerHTML=`<div style="background:#fff;border-radius:16px;padding:18px;max-width:440px;width:100%"><h3 style="margin:0 0 10px">✖ ${E(p.zakaznik)} – proč obchod padl?</h3><label style="font-size:12px;font-weight:700;color:#64748b">DŮVOD (POVINNÝ)</label><select id="pl-r" style="width:100%;min-height:44px;font-size:16px;margin:4px 0 10px;border:1px solid #cbd5e1;border-radius:8px"><option value="">— vyber —</option>${REASONS.map(r=>`<option>${E(r)}</option>`).join('')}</select><label style="font-size:12px;font-weight:700;color:#64748b">POZNÁMKA</label><input id="pl-n" style="width:100%;min-height:44px;font-size:16px;margin:4px 0 12px;border:1px solid #cbd5e1;border-radius:8px;padding:0 8px;box-sizing:border-box"><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="document.getElementById('pipe-loss').remove()">Zrušit</button><button class="btn btn-primary" onclick="pipeLossSave('${escJs(id)}')">Uložit jako prohraný</button></div></div>`;document.body.appendChild(ov);};
  window.pipeLossSave=async id=>{const r=document.getElementById('pl-r').value;if(!r)return alert('Vyber důvod, ať se z toho něco naučíš.');const p=projects.find(x=>x.id===id);p.status='Prohraná';p.prohra=r;const nt=document.getElementById('pl-n').value.trim();if(nt)p.duvod=(p.duvod?p.duvod+' | ':'')+nt;p.lastActivity=todayISO();await persistProjects();document.getElementById('pipe-loss').remove();renderAll();renderPipeline();};
  /* problémy pro panel Dnes */
  window.crmPipeIssues=()=>{const it=[],td=todayISO(),P=(window.projects||projects).filter(p=>!lost(p)&&!WON.includes(fz(p)));
@@ -12637,12 +12641,12 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   const kp=(l,v,c)=>`<div style="${card};margin:0;flex:1;min-width:150px"><div style="font-size:12px;color:#64748b;font-weight:700">${l}</div><div style="font-size:21px;font-weight:800;color:${c||'#0f172a'}">${v}</div></div>`;
   /* seznam projektů – klepnutím projekt označíš, nabídka se pak tvoří k němu */
   const prow=p=>{const qn=Qs.filter(q=>q.projectId===p.id).length,fz=window.crmFaze?crmFaze(p):'';
-   return `<div class="c360-prow" data-pid="${E(p.id)}" onclick="c360Pick('${E(p.id)}')" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px;border:2px solid #e2e8f0;border-radius:12px;margin-top:8px;cursor:pointer;background:#fff">
+   return `<div class="c360-prow" data-pid="${E(p.id)}" onclick="c360Pick('${escJs(p.id)}')" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px;border:2px solid #e2e8f0;border-radius:12px;margin-top:8px;cursor:pointer;background:#fff">
     <span class="c360-dot" style="width:22px;height:22px;border-radius:50%;border:2px solid #94a3b8;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:#fff"></span>
     <div style="flex:1;min-width:200px"><div style="font-weight:700;font-size:15px">${E(p.stavba||p.nabidka||'Projekt')}</div>
      <div style="font-size:12.5px;color:#64748b">${fz?'Fáze: '+E(fz)+' · ':''}${p.castka?kc(n(p.castka))+' · ':''}${p.termin?'Krok do '+E(dcz(p.termin))+' · ':''}Nabídek: <b>${qn}</b>${p.tenderId?' · 🏛 Tendr':''}</div></div>
-    <button type="button" class="btn btn-sm" onclick="event.stopPropagation();c360OpenProj('${E(p.id)}')">✏️ Detail</button>
-    ${qn?`<button type="button" class="btn btn-sm" onclick="event.stopPropagation();document.getElementById('c360-ov').remove();openQuoteForProject('${E(p.id)}')">💼 Otevřít nabídku</button>`:''}
+    <button type="button" class="btn btn-sm" onclick="event.stopPropagation();c360OpenProj('${escJs(p.id)}')">✏️ Detail</button>
+    ${qn?`<button type="button" class="btn btn-sm" onclick="event.stopPropagation();document.getElementById('c360-ov').remove();openQuoteForProject('${escJs(p.id)}')">💼 Otevřít nabídku</button>`:''}
    </div>`;};
   m.innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">${kp('OBRAT BEZ DPH',kc(obr),'#0f766e')}${kp('MARŽE',kc(mar)+(obr?' · '+Math.round(mar/obr*100)+' %':''))}${kp('ZAPLACENO',kc(paid))}${kp('K ÚHRADĚ',kc(rem),rem>0.5?'#b45309':'#15803d')}</div>
   <div style="${card}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px;font-size:14px;line-height:1.7">Projekty: <b>${P.length}</b> · Nabídky: <b>${Qs.length}</b> · Objednávky: <b>${O.length}</b> · Schůzky: <b>${M.length}</b><br>Poslední kontakt/obchod: <b>${last?dcz(last.d):'—'}</b>${steps.length?`<br>Další krok: <b>${E(steps[0].krok||'')}</b> ${steps[0].termin?'('+dcz(steps[0].termin)+')':''}`:''}${P[0]&&(P[0].email||P[0].telefon)?`<br>${E(P[0].email||'')} ${E(P[0].telefon||'')}`:''}</div><button class="btn" onclick="openMailTpl('cust',window.c360CurName())">✉ E-maily</button><button class="btn btn-teal" id="c360-qbtn" onclick="c360NewQuote()">💼 Nová nabídka</button></div></div>
@@ -12713,7 +12717,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   <div style="${card}"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Pohledávky</h3><button class="btn btn-sm" onclick="repCsv('r')">⬇ CSV</button></div><div style="margin:6px 0;font-size:14px">K úhradě po fakturách celkem: <b style="color:${recT>0.5?'#b45309':'#15803d'}">${kc(recT)}</b>${advOpen.length?` · nezaplacené zálohovky: <b>${advOpen.length}</b> (${kc(advOpen.reduce((a,x)=>a+n(x.a.amount),0))})`:''}</div>
    ${Object.entries(B).map(([k,L])=>row(k+' ('+L.length+')',kc(L.reduce((a,x)=>a+x.r,0)))).join('')}
    ${Object.values(B).flat().sort((a,b)=>b.dd-a.dd).slice(0,8).map(x=>`<div onclick="document.getElementById('rep-ov').remove();oNavTo('${x.o.id}')" style="cursor:pointer;padding:6px 0;border-top:1px solid #f1f5f9;font-size:13px;color:${x.dd>0?'#b91c1c':'#334155'}">${E(x.o.party)} · ${E(x.o.invNo)} · splatnost ${E(dcz(x.o.dueDate))}${x.dd>0?' ('+x.dd+' dní po)':''} · <b>${kc(x.r)}</b></div>`).join('')}</div>
-  <div style="${card}"><h3 style="margin:0 0 6px">Nejlepší zákazníci ${ryear}</h3>${top.map(([k,v])=>`<div onclick="document.getElementById('rep-ov').remove();openCust360('${E(k).replace(/'/g,"\\'")}')" style="cursor:pointer">${row(E(k)+' <span style="color:#64748b;font-weight:400">('+v.c+' obj.)</span>',kc(v.r)+' · marže '+kc(v.mg))}</div>`).join('')||'<div style="color:#64748b">Zatím žádné objednávky.</div>'}</div>
+  <div style="${card}"><h3 style="margin:0 0 6px">Nejlepší zákazníci ${ryear}</h3>${top.map(([k,v])=>`<div onclick="document.getElementById('rep-ov').remove();openCust360('${escJs(k)}')" style="cursor:pointer">${row(E(k)+' <span style="color:#64748b;font-weight:400">('+v.c+' obj.)</span>',kc(v.r)+' · marže '+kc(v.mg))}</div>`).join('')||'<div style="color:#64748b">Zatím žádné objednávky.</div>'}</div>
   <div style="${card}"><h3 style="margin:0 0 6px">Konverze</h3>${row('Obchody ve hře (bez prohraných)',act.length)}${FZ.slice(1,6).map((f,i)=>row('Došly do fáze „'+f[0]+'“ a dál',reach(i+1)+' · '+pct(reach(i+1),act.length))).join('')}${row('Nabídky odeslané / přijaté',qSent+' / '+qAcc+' · '+pct(qAcc,qSent))}${row('Prohrané / nerealizované',lostP.length)}
    ${Object.keys(reasons).length?`<div style="margin-top:8px;font-size:13px;color:#475569"><b>Proč obchody padají:</b> ${Object.entries(reasons).sort((a,b)=>b[1]-a[1]).map(([k,v])=>E(k)+' ('+v+')').join(' · ')}</div>`:''}</div>
   <div style="${card}"><h3 style="margin:0 0 6px">🧹 Kvalita dat</h3>${issue('možných duplicit zákazníků (podobný název)',dups,x=>E(x.join(' ≈ ')))}${issue('aktivních obchodů bez e-mailu i telefonu',noC,p=>`<a style="cursor:pointer;color:#7c3aed" onclick="document.getElementById('rep-ov').remove();openProjectModal('${p.id}')">${E(p.zakaznik)}</a>`)}${issue('aktivních obchodů bez částky (vážená pipeline je pak nulová)',noA,p=>`<a style="cursor:pointer;color:#7c3aed" onclick="document.getElementById('rep-ov').remove();openProjectModal('${p.id}')">${E(p.zakaznik)}</a>`)}${issue('projektů bez segmentu',noSeg)}${issue('objednávek bez napojení na projekt',ordNoP,o=>E(o.no))}${issue('odeslaných nabídek bez e-mailu zákazníka',qNoMail,q=>E(q.no))}${(dups.length+noC.length+noA.length+noSeg.length+ordNoP.length+qNoMail.length)?'':'<div style="color:#15803d">✓ Data vypadají v pořádku.</div>'}</div>`;
@@ -12983,7 +12987,7 @@ window.tdFile=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;const tx=
 window.tdPaste=async()=>{let raw='';try{raw=await navigator.clipboard.readText();}catch(e){}
  if(!raw)raw=prompt('Vlož sem obsah schránky (podrž prst → Vložit):','')||'';if(raw)importRaw(raw);};
 window.tdGetLoaded=async id=>{try{await load();}catch(e){}return T.find(x=>x.id===id)||null;};
-window.tdSafari=u=>{if(!u)return;const ios=/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document;if(ios&&/^https?:\/\//.test(u)){location.href='x-safari-'+u;}else window.open(u,'_blank');};
+window.tdSafari=u=>{u=safeWebUrl(u);if(!u){showToast('Odkaz není webová adresa (https://…).');return;}const ios=/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document;if(ios&&/^https?:\/\//.test(u)){location.href='x-safari-'+u;}else window.open(u,'_blank');};
 function goTab(){if(typeof switchTab==='function')switchTab('tendry');}
 
 /* ---------- přehled ---------- */
@@ -13022,12 +13026,12 @@ window.renderTendry=async()=>{await load();const el=$('tab-tendry');if(!el)retur
  $('td-list').innerHTML=a.length?a.map(card).join(''):`<div class="box meta-line" style="text-align:center;padding:26px">Žádné tendry v tomto filtru. Na stránce zakázky klepni na Sdílet → „Do Soky-bet CRM“ a tady na 📋 Vložit ze schránky.</div>`;};
 function srcHtml(){const all=SRC.concat(tdMySrc.map(x=>Object.assign({g:'Moje zdroje',my:1},x))),groups=[...new Set(all.map(x=>x.g))];
  return `<div class="box" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>🔎 Kde hledat zakázky</b><button type="button" class="btn btn-sm" onclick="tdAddSrc()">＋ Přidat vlastní web</button></div>
- ${groups.map(g=>`<div style="margin-top:8px"><div class="meta-line" style="font-weight:800;margin-bottom:4px">${E(g)}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${all.filter(x=>x.g===g).map(x=>{const i=all.indexOf(x);return `<span style="display:inline-flex;gap:2px"><button type="button" class="btn btn-sm ${x.emb?'btn-primary':''}" title="${E(x.d||x.u)}" onclick="tdSrc(${i})">${x.emb?'🏛 ':''}${E(x.n)}</button>${x.my?`<button type="button" class="btn btn-sm" title="Odebrat" onclick="tdDelSrc('${E(x.u)}')">✕</button>`:''}</span>`;}).join('')}</div></div>`).join('')}
+ ${groups.map(g=>`<div style="margin-top:8px"><div class="meta-line" style="font-weight:800;margin-bottom:4px">${E(g)}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${all.filter(x=>x.g===g).map(x=>{const i=all.indexOf(x);return `<span style="display:inline-flex;gap:2px"><button type="button" class="btn btn-sm ${x.emb?'btn-primary':''}" title="${E(x.d||x.u)}" onclick="tdSrc(${i})">${x.emb?'🏛 ':''}${E(x.n)}</button>${x.my?`<button type="button" class="btn btn-sm" title="Odebrat" onclick="tdDelSrc('${escJs(x.u)}')">✕</button>`:''}</span>`;}).join('')}</div></div>`).join('')}
  <div class="meta-line" style="margin-top:6px">Klepnutím otevřeš web přímo tady v CRM. Najetím/podržením uvidíš popis.</div></div>`;}
 function webHtml(){return `<div class="box" style="margin-bottom:12px;padding:8px">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b>🌐 ${E(tdWeb.n)}</b>
-  <span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm" id="td-back" onclick="tdWebBack()" style="min-width:64px">◀ Zpět</button><button type="button" class="btn btn-sm" id="td-fwd" onclick="tdWebFwd()" style="min-width:64px">Vpřed ▶</button><button type="button" class="btn btn-sm" onclick="tdWebReload()">⌂ Domů</button><button type="button" class="btn btn-sm" onclick="tdSafari('${E(tdWeb.u)}')">↗ Otevřít v Safari</button><button type="button" class="btn btn-sm" onclick="tdWebClose()">✕ Zavřít</button></span></div>
- <iframe id="td-frame" src="${E(tdWeb.u)}" onload="tdFrameLoad()" style="width:100%;height:72vh;border:1px solid #cbd5e1;border-radius:10px;background:#fff" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm" id="td-back" onclick="tdWebBack()" style="min-width:64px">◀ Zpět</button><button type="button" class="btn btn-sm" id="td-fwd" onclick="tdWebFwd()" style="min-width:64px">Vpřed ▶</button><button type="button" class="btn btn-sm" onclick="tdWebReload()">⌂ Domů</button><button type="button" class="btn btn-sm" onclick="tdSafari('${escJs(tdWeb.u)}')">↗ Otevřít v Safari</button><button type="button" class="btn btn-sm" onclick="tdWebClose()">✕ Zavřít</button></span></div>
+ <iframe id="td-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals" src="${E(safeWebUrl(tdWeb.u))}" onload="tdFrameLoad()" style="width:100%;height:72vh;border:1px solid #cbd5e1;border-radius:10px;background:#fff" referrerpolicy="no-referrer-when-downgrade"></iframe>
  <div class="meta-line" style="margin-top:6px">Když zůstane okno prázdné, web zobrazení uvnitř jiné aplikace nepovoluje – použij ↗ Otevřít v Safari. Pro vložení zakázky do CRM ji otevři v Safari (↗ nebo tlačítkem „Otevřít“ u zakázky), dej Sdílet → Do Soky-bet CRM a pak 📋 Vložit ze schránky.</div></div>`;}
 window.tdSrc=i=>{const all=SRC.concat(tdMySrc.map(x=>Object.assign({g:'Moje zdroje',my:1},x)));if(tdWeb&&tdWeb.u===all[i].u){tdWebReload();const f=$('td-frame');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});return;}tdWeb=all[i];LS_set('soky_td_web',tdWeb.u);renderTendry().then(()=>{const f=$('td-frame');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});});};
 window.tdWebClose=()=>{tdWeb=null;LS_set('soky_td_web','');renderTendry();};
@@ -13046,7 +13050,7 @@ window.tdAddSrc=async()=>{let u=(prompt('Adresa webu (např. profil zadavatele n
 window.tdDelSrc=async u=>{if(!confirm('Odebrat tento web?'))return;tdMySrc=tdMySrc.filter(x=>x.u!==u);await dbSet('tenderSources',tdMySrc);renderTendry();};
 function LS_set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function card(t){const [bg,fg]=leftColor(t),n=docs(t).length;
- return `<div class="box" style="padding:12px 14px;cursor:pointer" onclick="tdOpen('${E(t.id)}')">
+ return `<div class="box" style="padding:12px 14px;cursor:pointer" onclick="tdOpen('${escJs(t.id)}')">
   <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap">
    <div style="flex:1;min-width:240px">
     <div style="font-size:12px;color:var(--muted);font-weight:700">${E(t.vz||'bez čísla')} • ${E(t.druh||'')} ${t.rezim?'• '+E(t.rezim):''}</div>
@@ -13105,11 +13109,11 @@ window.tdOpen=async id=>{await load();const t=T.find(x=>x.id===id);if(!t)return;
     <span style="background:${bg};color:${fg};border-radius:999px;padding:3px 10px;font-weight:800;font-size:12.5px">⏰ ${fmtL(t.lhuta)} • ${leftTxt(t.lhuta)}</span></div>
    <button type="button" class="btn" onclick="tdClose()">✕</button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
-   ${t.url?`<button type="button" class="btn btn-sm" onclick="tdSafari('${E(t.url)}')">🌐 Zakázka na webu</button>`:''}
-   ${t.rawText?`<button type="button" class="btn btn-sm" onclick="tdShowRaw('${E(t.id)}')">📄 Text ze stránky</button>`:''}
-   ${t.projectId&&projects.some(p=>p.id===t.projectId)?`<button type="button" class="btn btn-sm" style="background:#0f766e;color:#fff;border-color:#0f766e" onclick="tdClose();openQuoteForProject('${E(t.projectId)}')">💼 Nabídka${t.vitez?' pro '+E(t.vitez):''}</button>`:''}
-   ${t.profilUrl?`<button type="button" class="btn btn-sm" onclick="tdSafari('${E(t.profilUrl)}')">🏢 Profil zadavatele / dokumenty</button>`:''}
-   ${t.projectId&&projects.some(p=>p.id===t.projectId)?`<button type="button" class="btn btn-sm btn-primary" onclick="tdOpenProj('${E(t.id)}')">📋 Projekt v Projektech</button>`:`<button type="button" class="btn btn-sm btn-primary" onclick="tdMakeProject('${E(t.id)}')">➕ Založit projekt</button>`}
+   ${t.url?`<button type="button" class="btn btn-sm" onclick="tdSafari('${escJs(t.url)}')">🌐 Zakázka na webu</button>`:''}
+   ${t.rawText?`<button type="button" class="btn btn-sm" onclick="tdShowRaw('${escJs(t.id)}')">📄 Text ze stránky</button>`:''}
+   ${t.projectId&&projects.some(p=>p.id===t.projectId)?`<button type="button" class="btn btn-sm" style="background:#0f766e;color:#fff;border-color:#0f766e" onclick="tdClose();openQuoteForProject('${escJs(t.projectId)}')">💼 Nabídka${t.vitez?' pro '+E(t.vitez):''}</button>`:''}
+   ${t.profilUrl?`<button type="button" class="btn btn-sm" onclick="tdSafari('${escJs(t.profilUrl)}')">🏢 Profil zadavatele / dokumenty</button>`:''}
+   ${t.projectId&&projects.some(p=>p.id===t.projectId)?`<button type="button" class="btn btn-sm btn-primary" onclick="tdOpenProj('${escJs(t.id)}')">📋 Projekt v Projektech</button>`:`<button type="button" class="btn btn-sm btn-primary" onclick="tdMakeProject('${escJs(t.id)}')">➕ Založit projekt</button>`}
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
    ${F.map(inp).join('')}
@@ -13120,7 +13124,7 @@ window.tdOpen=async id=>{await load();const t=T.find(x=>x.id===id);if(!t)return;
    <div style="grid-column:1/-1;font-weight:800">🏆 Výsledek – kdo vyhrál (= potenciální odběratel materiálu)</div>
    <label style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--muted)">Vítěz / zhotovitel<input id="tdf-vitez" value="${E(t.vitez||'')}" list="td-firms" style="min-height:40px;font-size:15px"></label>
    <label style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--muted)">Vítězná cena (Kč)<input id="tdf-vitezCena" type="number" value="${E(t.vitezCena||'')}" style="min-height:40px;font-size:15px"></label>
-   ${t.rawText?`<div style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm" onclick="tdPick('${E(t.id)}','firm')">🔎 Najít firmy ve stažené stránce</button><button type="button" class="btn btn-sm" onclick="tdPick('${E(t.id)}','money')">🔎 Najít částky</button></div><div id="td-pick" style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap"></div>`:''}
+   ${t.rawText?`<div style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm" onclick="tdPick('${escJs(t.id)}','firm')">🔎 Najít firmy ve stažené stránce</button><button type="button" class="btn btn-sm" onclick="tdPick('${escJs(t.id)}','money')">🔎 Najít částky</button></div><div id="td-pick" style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap"></div>`:''}
    <div class="meta-line" style="grid-column:1/-1">Na NEN bývá vítěz až v záznamu „Oznámení o výběru“ (dole v Evidenci uveřejnění) – otevři ho a nasdílej taky, CRM ho přidá k tomuto tendru.</div>
    <datalist id="td-firms">${[...new Set(projects.map(p=>p.zakaznik).filter(Boolean))].slice(0,400).map(f=>`<option value="${E(f)}">`).join('')}</datalist>
   </div>
@@ -13128,24 +13132,24 @@ window.tdOpen=async id=>{await load();const t=T.find(x=>x.id===id);if(!t)return;
   <label style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--muted)">Poznámka<textarea id="tdf-poznamka" rows="3" style="font-size:15px">${E(t.poznamka||'')}</textarea></label>
   <div style="border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>📎 Dokumentace v CRM (${docs(t).length})</b>
-    <label class="btn btn-sm btn-primary" style="cursor:pointer">📂 Nahrát dokumenty<input type="file" multiple style="display:none" onchange="tdUpload('${E(t.id)}',this)"></label></div>
+    <label class="btn btn-sm btn-primary" style="cursor:pointer">📂 Nahrát dokumenty<input type="file" multiple style="display:none" onchange="tdUpload('${escJs(t.id)}',this)"></label></div>
    <div id="td-docs" style="display:flex;flex-direction:column;gap:6px;margin-top:8px">${docsHtml(t)}</div>
-   ${(t.docLinks||[]).length?`<div style="margin-top:10px;border-top:1px dashed #cbd5e1;padding-top:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>🔗 Soubory nalezené na stránce (${t.docLinks.length})</b><button type="button" class="btn btn-sm" onclick="tdGrabAll('${E(t.id)}')">⬇️ Stáhnout vše do CRM</button></div>
-    ${t.docLinks.map((l,i)=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0"><span style="font-size:13px;word-break:break-all">${E(l.t)}</span><button type="button" class="btn btn-sm" onclick="tdGrab('${E(t.id)}',${i})">⬇️</button></div>`).join('')}</div>`:''}
+   ${(t.docLinks||[]).length?`<div style="margin-top:10px;border-top:1px dashed #cbd5e1;padding-top:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>🔗 Soubory nalezené na stránce (${t.docLinks.length})</b><button type="button" class="btn btn-sm" onclick="tdGrabAll('${escJs(t.id)}')">⬇️ Stáhnout vše do CRM</button></div>
+    ${t.docLinks.map((l,i)=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0"><span style="font-size:13px;word-break:break-all">${E(l.t)}</span><button type="button" class="btn btn-sm" onclick="tdGrab('${escJs(t.id)}',${i})">⬇️</button></div>`).join('')}</div>`:''}
    <div class="meta-line" style="margin-top:6px">Dokumenty se ukládají jen v iPadu a najdeš je i v záložce 📎 Nabídky & Přílohy (typ „${DOC_TYPE}“).</div>
   </div>
   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-   <button type="button" class="btn btn-danger" onclick="tdDelete('${E(t.id)}')">🗑 Smazat tendr</button>
-   <span style="display:flex;gap:8px"><button type="button" class="btn" onclick="tdClose()">Zavřít</button><button type="button" class="btn btn-primary" onclick="tdSave('${E(t.id)}')">💾 Uložit</button></span>
+   <button type="button" class="btn btn-danger" onclick="tdDelete('${escJs(t.id)}')">🗑 Smazat tendr</button>
+   <span style="display:flex;gap:8px"><button type="button" class="btn" onclick="tdClose()">Zavřít</button><button type="button" class="btn btn-primary" onclick="tdSave('${escJs(t.id)}')">💾 Uložit</button></span>
   </div></div>`;
  ov.onclick=()=>tdClose();document.body.appendChild(ov);};
-function docsHtml(t){const d=docs(t);return d.length?d.map(a=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;background:#f8fafc;border-radius:8px;padding:6px 8px"><span style="font-size:13.5px;word-break:break-all">📄 ${E(a.fileName||a.title)} <span class="meta-line">${a.size?fmtSize(a.size):''}</span></span><span style="display:flex;gap:4px;flex-shrink:0"><button type="button" class="btn btn-sm btn-primary" onclick="openAttachmentFile('${E(a.id)}')">👁</button><button type="button" class="btn btn-sm" onclick="downloadAttachmentFile('${E(a.id)}')">⬇️</button><button type="button" class="btn btn-sm btn-danger" onclick="tdDelDoc('${E(t.id)}','${E(a.id)}')">✕</button></span></div>`).join(''):'<div class="meta-line">Zatím žádné dokumenty.</div>';}
+function docsHtml(t){const d=docs(t);return d.length?d.map(a=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;background:#f8fafc;border-radius:8px;padding:6px 8px"><span style="font-size:13.5px;word-break:break-all">📄 ${E(a.fileName||a.title)} <span class="meta-line">${a.size?fmtSize(a.size):''}</span></span><span style="display:flex;gap:4px;flex-shrink:0"><button type="button" class="btn btn-sm btn-primary" onclick="openAttachmentFile('${escJs(a.id)}')">👁</button><button type="button" class="btn btn-sm" onclick="downloadAttachmentFile('${escJs(a.id)}')">⬇️</button><button type="button" class="btn btn-sm btn-danger" onclick="tdDelDoc('${escJs(t.id)}','${escJs(a.id)}')">✕</button></span></div>`).join(''):'<div class="meta-line">Zatím žádné dokumenty.</div>';}
 function readForm(t){F.forEach(([k])=>{const e=$('tdf-'+k);if(e)t[k]=e.value.trim();});['status','role','vitez','vitezCena','poznamka','popis'].forEach(k=>{const e=$('tdf-'+k);if(e)t[k]=e.value.trim();});}
 window.tdPick=(id,kind)=>{const t=T.find(x=>x.id===id);const box=$('td-pick');if(!t||!box)return;const L=String(t.rawText||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);let c=[];
  if(kind==='firm'){const zn=norm(t.zadavatel||'').slice(0,12);c=[...new Set(L.filter(l=>/(s\.\s?r\.\s?o\.?|spol\.|a\.\s?s\.?|k\.\s?s\.|v\.\s?o\.\s?s\.|družstvo|SE)\b|s\.r\.o|a\.s\./i.test(l)&&l.length<120&&(!zn||!norm(l).includes(zn))))].slice(0,15);}
  else{L.forEach((l,i)=>{const m=/(\d{1,3}(?:[ \u00a0.]\d{3})+(?:,\d{1,2})?|\d{5,}(?:,\d{1,2})?)\s*(Kč|CZK)?/.exec(l);if(m&&(m[2]||/cen|hodnot|kč/i.test((L[i-1]||'')+l))&&!/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}/.test(l)){c.push({v:m[1].replace(/[\s\u00a0.]/g,'').replace(/,\d+$/,''),lab:(L[i-1]||'').slice(0,40)+': '+m[0]});}});c=c.slice(0,15);}
  if(!c.length){box.innerHTML='<span class="meta-line">Ve stažené stránce nic takového není. Otevři stránku s výsledkem (např. Oznámení o výběru) a nasdílej ji do CRM.</span>';return;}
- box.innerHTML=c.map((x,i)=>kind==='firm'?`<button type="button" class="btn btn-sm" onclick="document.getElementById('tdf-vitez').value=this.textContent">${E(x)}</button>`:`<button type="button" class="btn btn-sm" title="${E(x.lab)}" onclick="document.getElementById('tdf-vitezCena').value='${E(x.v)}'">${E(x.lab)}</button>`).join('');};
+ box.innerHTML=c.map((x,i)=>kind==='firm'?`<button type="button" class="btn btn-sm" onclick="document.getElementById('tdf-vitez').value=this.textContent">${E(x)}</button>`:`<button type="button" class="btn btn-sm" title="${E(x.lab)}" onclick="document.getElementById('tdf-vitezCena').value='${escJs(x.v)}'">${E(x.lab)}</button>`).join('');};
 window.tdShowRaw=id=>{const t=T.find(x=>x.id===id);if(!t||!t.rawText)return;const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px';
  ov.innerHTML=`<div style="background:#fff;border-radius:14px;width:min(820px,100%);height:85vh;display:flex;flex-direction:column;padding:12px;gap:8px" onclick="event.stopPropagation()"><div style="display:flex;justify-content:space-between;align-items:center"><b>📄 Text ze stránky zakázky</b><button type="button" class="btn btn-sm">✕</button></div><div class="meta-line">Co tu není, to zkratka ze stránky nedostala (např. sbalené sekce). Odsud můžeš údaje zkopírovat do polí.</div><textarea readonly style="flex:1;width:100%;font-size:13px">${E(t.rawText)}</textarea></div>`;
  ov.onclick=()=>ov.remove();ov.querySelector('button').onclick=()=>ov.remove();document.body.appendChild(ov);};
