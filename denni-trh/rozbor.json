@@ -1,26 +1,24 @@
 {
- "updated": "2026-12-29T01:00:00+01:00",
+ "updated": "2026-12-29T06:44:56+01:00",
  "den": "2026-12-29",
- "nadpis": "Trhy čekají na další zdražení peněz v USA",
- "shrnuti": "Americké akcie v pondělí zůstaly skoro na místě, technologie mírně klesly. Hlavní je, že v USA nejspíš dál porostou úroky. To brzdí akcie, zlato i bitcoin a posiluje dolar.",
+ "nadpis": "Úder na Kubu a spor o čipy trhy jen lehce zchladily",
+ "shrnuti": "Americké akcie v pondělí mírně klesly, index S&P 500 o 0,16 %. Náladu zhoršil americký úder na Kubu a chystané omezení vývozu čipů do Číny. V úterý ráno se už asijské burzy zvedly. Koruna je k euru nejslabší od března, a to hodnotu zahraničních akcií v korunách zvyšuje.",
  "temata": [
   {
-   "n": "Úroky v USA nejspíš znovu porostou",
-   "co": "Trh dává asi 80% šanci, že americká centrální banka 27. ledna zvedne sazby na 4,25 až 4,5 %. Ceny tam rostou skoro dvakrát rychleji, než banka chce.",
-   "dopad": "Vyšší úroky tlačí dolů hlavně drahé technologické akcie a zlato. Tvým americkým akciím ale pomáhá silnější dolar.",
+   "n": "Americký úder na Kubu",
+   "co": "USA v pondělí zasáhly vojenské cíle v Havaně. Nejvíc klesly firmy s výletními loděmi, celý trh jen málo. V úterý ráno asijské burzy rostly, protože Kuba hned neodpověděla.",
+   "dopad": "Zatím malý pokles, žádná panika. Kdyby se spor rozhořel, akcie by nejspíš klesly i s fondem.",
    "smer": -1,
    "k": [
-    "msft",
-    "aapl",
-    "amd",
-    "nvda",
-    "gold"
+    "spx",
+    "ndx",
+    "etf"
    ]
   },
   {
    "n": "Omezení vývozu čipů do Číny",
-   "co": "V USA začal platit nový zákon o vývozu technologií. Čína slíbila odpověď a výrobci čipů v Asii i USA klesali.",
-   "dopad": "Riziko pro výrobce čipů. Když Čína odpoví tvrdě, může to s nimi zahýbat.",
+   "co": "Zákon má začít platit kolem Nového roku i bez podpisu prezidenta Trumpa. Čína pohrozila odpovědí. Výrobci čipů v USA nejdřív klesali, do večera ale ztrátu smazali a Broadcom i AMD skončily v plusu.",
+   "dopad": "Pro výrobce čipů je to dál riziko. Záleží hlavně na tom, jak tvrdě Čína odpoví.",
    "smer": -1,
    "k": [
     "amd",
@@ -32,9 +30,22 @@
    ]
   },
   {
-   "n": "Ropa: napětí ve světě proti přebytku",
-   "co": "Po americkém úderu na Kubě ropa krátce vyskočila a zase klesla. Goldman Sachs čeká, že letošních zhruba 90 dolarů za barel spadne ke konci roku 2027 pod 80.",
-   "dopad": "Levnější ropa by ubrala ropným firmám. Nový konflikt by jim naopak pomohl.",
+   "n": "Úroky v USA mají dál růst",
+   "co": "Trh čeká, že americká centrální banka v roce 2027 zvedne sazby ještě aspoň dvakrát. Stát si tam na deset let půjčuje zhruba za 5 % ročně. Ve středu vyjde zápis z jejího prosincového jednání.",
+   "dopad": "Vyšší úroky brzdí hlavně drahé technologické akcie a zlato. Silnější dolar naopak zvedá cenu amerických akcií v korunách.",
+   "smer": -1,
+   "k": [
+    "msft",
+    "aapl",
+    "amzn",
+    "meta",
+    "gold"
+   ]
+  },
+  {
+   "n": "Ropa zlevnila i přes napětí",
+   "co": "Ropa Brent v pondělí klesla o 0,6 % zhruba na 90 dolarů za barel. Trh čeká, že jí bude přebytek.",
+   "dopad": "Levnější ropa časem ubírá zisk ropným firmám. Nový konflikt by ji ale mohl rychle zdražit.",
    "smer": -1,
    "k": [
     "omv",
@@ -44,27 +55,27 @@
    ]
   },
   {
-   "n": "Bitcoin a zlato klesají",
-   "co": "Bitcoin ztratil za den skoro 3 %. Zároveň se po dlouhé době pohnuly bitcoiny zkrachovalé burzy Mt. Gox za 1,66 miliardy dolarů. Zlatu škodí silný dolar.",
-   "dopad": "Strategie bitcoin ani zlato teď nedrží.",
-   "smer": -1,
+   "n": "Česko: slabší koruna, Praha rostla",
+   "co": "Euro stojí 24,53 Kč, nejvíc od března. Podle Komerční banky za to může nervozita po úderu na Kubu a silný dolar. Pražská burza přidala 0,55 %, ČEZ 1,7 %.",
+   "dopad": "Fond a zahraniční akcie mají díky slabší koruně v korunách vyšší hodnotu. Až koruna zase posílí, část toho zmizí.",
+   "smer": 1,
    "k": [
-    "btc",
-    "eth",
-    "gold"
+    "etf",
+    "px",
+    "cez",
+    "erste",
+    "kb"
    ]
   },
   {
-   "n": "Česko: sazby stojí, ceny zrychlí",
-   "co": "ČNB nechala 17. prosince sazbu na 4 %. Inflace má v únoru vystoupat asi na 3,7 %. Na příští rok čeká banka kurz kolem 24,3 Kč za euro.",
-   "dopad": "Hypotéky nejspíš hned nezlevní. Silnější koruna by v korunách ubrala z hodnoty zahraničních akcií i fondu.",
+   "n": "Hypotéky trochu zlevnily",
+   "co": "Průměrná nabídka na začátku prosince klesla na 5,81 % po osmi měsících zdražování. Je to ale o 0,9 procentního bodu víc než před rokem. Sazba ČNB je 4 %.",
+   "dopad": "U půjčky 3,5 milionu Kč na 25 let klesla splátka asi o 319 Kč měsíčně. Na další zlevnění nemají odborníci jednotný názor.",
    "smer": 0,
    "k": [
-    "cez",
     "kb",
-    "erste",
     "moneta",
-    "etf"
+    "erste"
    ]
   }
  ],
@@ -464,12 +475,12 @@
   },
   "oc": {
    "kup": 9,
-   "drz": 8,
+   "drz": 7,
    "prod": 1,
-   "cil": 143.47,
-   "cena": 130.56,
+   "cil": 143.5,
+   "cena": 130.98,
    "mena": "USD",
-   "den": "2026-12-14",
+   "den": "2026-12-28",
    "zdroj": {
     "n": "MarketBeat",
     "u": "https://www.marketbeat.com/stocks/NYSE/OC/forecast/"
@@ -515,40 +526,161 @@
     "n": "MarketScreener",
     "u": "https://www.marketscreener.com/quote/stock/ALLIANZ-SE-436843/consensus/"
    }
+  },
+  "omv": {
+   "kup": null,
+   "drz": null,
+   "prod": null,
+   "verdikt": "drzet",
+   "cil": 69.74,
+   "cena": 67.0,
+   "mena": "EUR",
+   "den": "2026-12-18",
+   "zdroj": {
+    "n": "MarketScreener",
+    "u": "https://www.marketscreener.com/quote/stock/OMV-AG-6492022/consensus/"
+   }
+  },
+  "holn": {
+   "kup": null,
+   "drz": null,
+   "prod": null,
+   "verdikt": "spis koupit",
+   "cil": 83.26,
+   "cena": 76.72,
+   "mena": "CHF",
+   "den": "2026-12-11",
+   "zdroj": {
+    "n": "MarketScreener",
+    "u": "https://uk.marketscreener.com/quote/stock/HOLCIM-LTD-2956274/consensus/"
+   }
+  },
+  "sie": {
+   "kup": null,
+   "drz": null,
+   "prod": null,
+   "verdikt": "spis koupit",
+   "cil": 306.87,
+   "cena": 255.75,
+   "mena": "EUR",
+   "den": "2026-12-21",
+   "zdroj": {
+    "n": "MarketScreener",
+    "u": "https://www.marketscreener.com/quote/stock/SIEMENS-AG-56358595/consensus/"
+   }
+  },
+  "dte": {
+   "kup": null,
+   "drz": null,
+   "prod": null,
+   "verdikt": "koupit",
+   "cil": 34.76,
+   "cena": 29.17,
+   "mena": "EUR",
+   "den": "2026-12-23",
+   "zdroj": {
+    "n": "MarketScreener",
+    "u": "https://www.marketscreener.com/quote/stock/DEUTSCHE-TELEKOM-AG-444661/consensus/"
+   }
+  },
+  "ads": {
+   "kup": null,
+   "drz": null,
+   "prod": null,
+   "verdikt": "spis koupit",
+   "cil": 197.84,
+   "cena": 164.85,
+   "mena": "EUR",
+   "den": "2026-12-11",
+   "zdroj": {
+    "n": "MarketScreener",
+    "u": "https://ca.marketscreener.com/quote/stock/ADIDAS-AG-6714534/consensus/"
+   }
+  },
+  "eoan": {
+   "kup": null,
+   "drz": null,
+   "prod": null,
+   "verdikt": "spis koupit",
+   "cil": 21.07,
+   "cena": 19.61,
+   "mena": "EUR",
+   "den": "2026-12-10",
+   "zdroj": {
+    "n": "MarketScreener",
+    "u": "https://www.marketscreener.com/quote/stock/EON-SE-3818998/consensus/"
+   }
+  },
+  "rwe": {
+   "kup": null,
+   "drz": null,
+   "prod": null,
+   "verdikt": "koupit",
+   "cil": 71.09,
+   "cena": 61.0,
+   "mena": "EUR",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketScreener",
+    "u": "https://ca.marketscreener.com/quote/stock/RWE-AG-436529/consensus/"
+   }
+  },
+  "sika": {
+   "kup": null,
+   "drz": null,
+   "prod": null,
+   "verdikt": "spis koupit",
+   "cil": 212.63,
+   "cena": 195.5,
+   "mena": "CHF",
+   "den": "2026-12-28",
+   "zdroj": {
+    "n": "MarketScreener",
+    "u": "https://ca.marketscreener.com/quote/stock/SIKA-AG-60857052/consensus/"
+   }
+  },
+  "novn": {
+   "kup": 2,
+   "drz": 1,
+   "prod": 1,
+   "cil": 166.0,
+   "cena": 152.55,
+   "mena": "USD",
+   "den": "2026-12-24",
+   "zdroj": {
+    "n": "TipRanks",
+    "u": "https://www.tipranks.com/stocks/nvs/forecast"
+   }
   }
  },
  "zdroje": [
   {
-   "n": "Babypips: přehled trhů 28. 12.",
-   "u": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-28"
+   "n": "Yahoo Finance: americké burzy 28. 12.",
+   "u": "https://finance.yahoo.com/markets/live/stock-market-today-monday-december-28-dow-sp-500-nasdaq-cuba-strike-143308358.html"
   },
   {
-   "n": "Forbes: výhled sazeb v USA",
-   "u": "https://www.forbes.com/sites/simonmoore/2026/12/23/markets-expect-fed-to-hike-again-on-jan-28/"
+   "n": "The Company Chronicle: čipy a Kuba",
+   "u": "https://thecompanychronicle.com/story/stocks-close-chip-index-rises-cuba-china-curbs-december-28-2026"
   },
   {
-   "n": "FinanceFeeds: odhady bank",
+   "n": "Investing.com: Asie 29. 12.",
+   "u": "https://za.investing.com/news/stock-market-news/asia-stocks-rebound-as-investors-shrug-off-us-strikes-on-cuba-chip-curbs-4645165"
+  },
+  {
+   "n": "ČTK: pražská burza a koruna 28. 12.",
+   "u": "https://www.ceskenoviny.cz/zpravy/prazska-burza-po-vanocnich-svatcich-rostla-koruna-oslabila-vuci-euru-i-dolaru/2920347"
+  },
+  {
+   "n": "ČTK: hypotéky v prosinci",
+   "u": "https://www.ceskenoviny.cz/zpravy/hypoindex-prumerna-sazba-hypotek-v-prosinci-klesla-na-581-/2912835"
+  },
+  {
+   "n": "Investing.com: tipy bank na rok 2027",
+   "u": "https://www.investing.com/news/stock-market-news/5-big-analyst-ai-moves-micron-and-tesla-downgraded-2027-top-picks-unveiled-5083619"
+  },
+  {
+   "n": "FinanceFeeds: odhady bank (z minulého rozboru)",
    "u": "https://financefeeds.com/stock-market-forecast-2027-sp-500-targets-wall-street/"
-  },
-  {
-   "n": "Beinsure: výhled a rizika",
-   "u": "https://beinsure.com/news/2027-stock-market-outlook-wall-street-sees-gains/"
-  },
-  {
-   "n": "Goldman Sachs: ropa",
-   "u": "https://www.goldmansachs.com/insights/articles/oil-is-estimated-to-ease-in-2027-as-suppliers-adapt-to-hormuz-disruption"
-  },
-  {
-   "n": "ČNB: prognóza",
-   "u": "https://www.cnb.cz/cs/menova-politika/prognoza/"
-  },
-  {
-   "n": "Kurzy.cz: prosincové jednání ČNB",
-   "u": "https://zpravy.kurzy.cz/886320-cnb-sazby-nezmenila-proinflacni-rizika-pretrvavaji-tematicke-reporty/"
-  },
-  {
-   "n": "Aktiencheck: tipy bank na rok 2027",
-   "u": "https://aktiencheck.de/en/artikel/beste-aktien-2027"
   }
  ],
  "tipy": {
