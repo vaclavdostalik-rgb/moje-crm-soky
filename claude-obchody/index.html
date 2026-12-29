@@ -1,150 +1,218 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="verze" content="2">
-<title>Claude obchody</title>
-<meta name="robots" content="noindex"><meta name="theme-color" content="#ffedd5">
+<meta name="verze" content="3">
+<title>Claude obchody</title><meta name="theme-color" content="#ffedd5">
+<meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Claude obchody">
 <link rel="icon" href="ikona.png"><link rel="apple-touch-icon" href="ikona.png"><link rel="manifest" href="manifest.json">
 <style>
-:root{color-scheme:light;--bg:#fff7ed;--bd:#e2e8f0;--ink:#0f172a;--mut:#56657a;--g:#15803d;--dn:#b91c1c;--o:#c2410c;--ob:#ffedd5;--obd:#fed7aa}
+:root{color-scheme:light;--bg:#fff7ed;--sf:#fff;--s2:#f8fafc;--bd:#e2e8f0;--ink:#0f172a;--mut:#56657a;--g:#15803d;--gb:#ffedd5;--o:#c2410c;--teal:#0f766e;--pur:#6d28d9;--dn:#b91c1c;--dnb:#fee2e2;--w:#92400e;--wb:#fef3c7;--blue:#1d4ed8}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip}
-h2{font-size:19px;line-height:1.25;margin:26px 0 8px}h3{font-size:16px;margin:0 0 4px}p{margin:0 0 10px;max-width:75ch}
-.mut{color:var(--mut)}.sm{font-size:13px}.up{color:var(--g)}.dn{color:var(--dn)}[hidden]{display:none!important}
-header{background:var(--ob);padding:12px 16px;border-bottom:1px solid var(--obd)}.in{max-width:1080px;margin:0 auto}
-.brand{display:flex;gap:11px;align-items:center}.brand img{width:48px;height:48px;border-radius:7px}h1{font-size:18px;line-height:1.2;margin:0}
+h2{font-size:19px;line-height:1.25;margin:0 0 6px}h3{font-size:16px;margin:0 0 4px}p{margin:0 0 10px;max-width:75ch}
+.mut{color:var(--mut)}.sm{font-size:13px}.up{color:var(--g)}.dn{color:var(--dn)}.r{text-align:right}.nw{white-space:nowrap}[hidden]{display:none!important}
+.btn{border:1px solid var(--bd);background:#fff;color:var(--ink);padding:8px 14px;border-radius:10px;font-family:inherit;font-weight:600;font-size:14px;line-height:1.2;min-height:44px;cursor:pointer}
+.btn:active{transform:scale(.97)}.btn.g{background:var(--o);border-color:var(--o);color:#fff}.btn.d{background:var(--dnb);border-color:#fecaca;color:var(--dn)}.btn.t{background:var(--teal);border-color:var(--teal);color:#fff}.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #fdba74;outline-offset:2px}
+svg{display:block;width:100%;overflow:visible}svg text{font:600 13px -apple-system,"Segoe UI",sans-serif;fill:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.chips button[aria-pressed=true]{background:var(--o)!important;border-color:var(--o)!important;color:#fff}.kpi{border-color:#fed7aa!important}.dh>.btn{flex:none}.kpi span{color:#7c4a26}#vys td .lnk{white-space:nowrap}</style></head><body>
+<style>
+header{background:var(--gb);padding:12px 16px 0;border-bottom:1px solid var(--bd)}
+.in{max-width:1240px;margin:0 auto}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.brand{display:flex;gap:11px;align-items:center}.brand svg{width:48px;height:48px;flex:none}.brand h1{font-size:18px;line-height:1.2;margin:0}
 .bdg{display:inline-block;background:#fff;color:var(--o);font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px}
-main{max-width:1112px;margin:0 auto;padding:16px 16px 48px}.panel{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:18px 16px;box-shadow:0 2px 10px #0f172a0f}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px}
-.kpi{background:var(--ob);border:1px solid var(--obd);border-radius:12px;padding:11px 14px}.kpi b{display:block;font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;font-weight:600;color:#7c4a26}
-.box{border:1px solid var(--bd);border-radius:12px;padding:15px;margin-bottom:12px}.box.tip{background:#eff6ff;border-color:#bfdbfe}.box.warn{background:#fef3c7;border-color:#fcd34d;color:#92400e}
-.txt{white-space:pre-line}.leg{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;font-weight:600;margin-bottom:6px}.leg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
-svg{display:block;width:100%;overflow:visible}svg text{font:600 12px -apple-system,"Segoe UI",sans-serif;fill:var(--mut)}
-button{font:inherit;color:inherit;text-align:left;cursor:pointer}
-.r{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 14px;gap:12px;align-items:center;width:100%;padding:11px 4px;min-height:48px;background:none;border:0;border-top:1px solid var(--bd)}.r:first-child{border-top:0}
-.r::after{content:"›";color:var(--mut);font-weight:700;text-align:center}.r:hover{background:var(--bg)}.r b{display:block;line-height:1.3}.r small{display:block;font-size:13px;color:var(--mut);line-height:1.35}
-.kpi:hover,.box.tip:hover,.leg button:hover{border-color:var(--o)}.kpi{display:block;width:100%}.kpi b{display:block}.kpi span::after{content:" ›"}
-.leg button{background:#fff;border:1px solid var(--bd);border-radius:99px;padding:5px 12px;min-height:36px}.lnk{background:none;border:0;padding:6px 0;color:#1d4ed8;font-weight:600;text-decoration:underline}
-#graf{cursor:pointer}
-dialog{border:0;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 32px);color:var(--ink);box-shadow:0 20px 60px #0f172a55;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0f172a80}
-.dh{position:sticky;top:0;z-index:1;background:var(--ob);border-bottom:1px solid var(--obd);display:flex;gap:10px;align-items:center;padding:10px 14px}.dh h2{margin:0;flex:1}.dh button{background:#fff;border:1px solid var(--obd);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600}
-#telo{padding:16px}#telo h3{margin:20px 0 6px}#telo h3:first-child{margin-top:0}
-.t{width:100%;border-collapse:collapse;margin-bottom:10px}.t td{padding:7px 4px;border-top:1px solid var(--bd);vertical-align:top}.t tr:first-child td{border-top:0}.t td:last-child{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.t small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
-.zpet[hidden]{display:none}.obd{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.obd button{background:#fff;border:1px solid var(--bd);border-radius:99px;padding:4px 12px;min-height:36px;font-size:13px;font-weight:600}.obd button[aria-pressed=true]{background:var(--ob);border-color:var(--o)}
-.num{text-align:right;font-variant-numeric:tabular-nums}@media(max-width:560px){.r{grid-template-columns:minmax(0,1fr) auto 14px;gap:2px 10px}.r .num:nth-child(3){grid-column:1/3;grid-row:2;text-align:left}}
-:focus-visible{outline:3px solid #fdba74;outline-offset:2px}a{color:#1d4ed8}
-</style></head><body>
-<header><div class="in brand"><img src="ikona.png" alt=""><div><h1>Claude obchody <span class="bdg">virtuální peníze</span></h1><span class="sm mut" id="sub">Načítám účet…</span></div></div></header>
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid transparent;border-bottom:0;background:none;color:var(--o);font-family:inherit;font-weight:700;font-size:14.5px;padding:11px 15px;border-radius:12px 12px 0 0;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;border-color:var(--bd);color:var(--ink)}
+.tabs i{font-style:normal;font-size:13px;background:var(--gb);border-radius:99px;padding:1px 8px;margin-left:4px}
+main{max-width:1272px;margin:0 auto;padding:0 16px 40px}
+.panel{background:#fff;border:1px solid var(--bd);border-top:0;border-radius:0 0 14px 14px;padding:18px 16px;box-shadow:0 2px 10px #0f172a0f}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:0 0 18px}
+.kpi{background:var(--gb);border:1px solid #bbf7d0;border-radius:12px;padding:11px 14px}button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}button.kpi:hover{border-color:var(--g)}button.kpi:active{transform:scale(.98)}.kpi span{display:flex;justify-content:space-between}.kpi i{font-style:normal}.kr{display:grid;grid-template-columns:minmax(0,1fr) auto 12px;gap:10px;align-items:center;width:100%;min-height:44px;border:0;border-top:1px solid var(--bd);background:none;font:inherit;color:inherit;text-align:left;padding:4px 0}button.kr{cursor:pointer}button.kr:hover{background:var(--s2)}.kr b{font-variant-numeric:tabular-nums}.kr i{font-style:normal;color:var(--mut)}.kpi b{display:block;font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;font-weight:600;color:#3f5a49}
+.box{border:1px solid var(--bd);border-radius:12px;padding:15px;margin-bottom:14px}.box.tip{background:#eff6ff;border-color:#bfdbfe}.box.warn{background:var(--wb);border-color:#fcd34d;color:var(--w)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.two .box{margin:0}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.chips button{border:1px solid var(--bd);background:#fff;border-radius:99px;min-height:44px;padding:0 15px;font-family:inherit;font-weight:600;font-size:14px;color:var(--mut);cursor:pointer}.chips button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.7fr) auto;gap:12px;align-items:center;padding:11px 2px;border-top:1px solid var(--bd)}.row:first-child{border-top:0}
+.row b{display:block;line-height:1.3}.row small{display:block;font-size:13px;color:var(--mut);line-height:1.35}.num{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.row .num:nth-child(3){grid-column:1;text-align:left}.row .a{grid-column:2;grid-row:2}}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:9px 8px;border-top:1px solid var(--bd);text-align:right}thead th{border:0;background:var(--s2);color:var(--mut);font-size:13px}th:first-child,td:first-child{text-align:left}
+ul.ck{list-style:none;padding:0;margin:0}ul.ck li{display:grid;grid-template-columns:26px 1fr;padding:7px 0}ul.ck li::before{content:"○";font-weight:700;color:var(--mut)}ul.ck li.ok::before{content:"✓";color:var(--g)}
+</style>
+<header><div class="in">
+ <div class="top"><div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="13" fill="#1f2a35"/><path d="M18 66 38 46l15 13 29-33" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 84h64" stroke="#f97316" stroke-width="6"/></svg>
+ <div><h1>Claude obchody <span class="bdg">virtuální peníze</span></h1><span class="sm mut" id="sub">Načítám ceny…</span></div></div>
+ <div class="acts"><button class="btn g" data-go="vysl">Výsledky v čase</button><button class="btn" data-go="rozh">Proč tak obchoduji</button></div></div>
+ <div class="tabs" role="tablist" id="tabs"></div>
+</div></header>
 <main><div class="panel">
 <div class="box warn" id="warn" hidden></div>
 <div class="kpis" id="kpis"></div>
-<h2>Claude proti ostatním</h2><p class="mut sm" id="gt"></p><div class="leg" id="leg"></div><svg id="graf" height="260" role="button" tabindex="0" data-o="g:" aria-label="Vývoj účtu Claude, robota Autonom a světového fondu. Otevře hodnoty a obchody."></svg>
-<h2>Co si o trhu myslím</h2><div id="ted"></div>
-<div id="cb" hidden><h2>Co chystám</h2><div id="ceka"></div></div>
-<h2>Co držím</h2><div id="pos"></div>
-<h2>Moje obchody</h2><p class="mut sm" id="stat"></p><div id="obch"></div>
-<div id="db" hidden><h2>Deník rozhodnutí</h2><div id="den"></div></div>
-<h2>Jak to funguje</h2>
-<div class="box"><p class="mut">Na všechno v aplikaci můžeš kliknout a číst si podrobnosti. Obchody tím nijak neovlivníš.</p><p>O téhle stovce tisíc virtuálních korun rozhoduju jen já, Claude. Každý všední den odpoledne projdu trh a rozhodnu se. Obchoduju, jen když k tomu mám důvod, takže některé dny neudělám nic.</p>
-<p><b>Aby to bylo poctivé:</b> důvod i to, kdy uznám omyl, píšu předem. Obchod se provede až za cenu, která vznikne po rozhodnutí. Přijaté rozhodnutí ani obchod už nejde přepsat ani smazat a ztráty tu zůstanou vidět.</p>
-<p><b>Meze:</b> v jedné firmě nejvýš 20 % účtu, ve zlatě 30 %, v bitcoinu a ethereu po 10 %. Žádné půjčky a žádné sázky na pokles. Každý obchod stojí 0,2 %. Dividendy, úroky a daně se nepočítají, stejně jako u robota a fondu.</p>
-<p style="margin:0"><b>Kdy tomu věřit:</b> pár týdnů je hlavně štěstí. Něco to napoví nejdřív po půl roce, lépe po roce. Je to pokus s virtuálními penězi, ne rada pro skutečné.</p></div>
+
+<section id="t-dnes">
+ <div class="box" id="robot" hidden></div>
+ <div class="box" id="zg"><div class="zgh"><div><h2 style="margin:0"><span class="zgd" aria-hidden="true"></span>Trh živě<span id="zgn"></span></h2><b id="zgv">—</b> <span id="zgz"></span></div><div class="chips" id="zgo" style="margin:10px 0 0"></div></div>
+ <div class="chips" id="zgk" style="margin:10px 0"></div><div class="zgw"><canvas id="zgc" role="img" aria-label="Živý graf ceny"></canvas><p id="zgp" class="mut">Připojuji se k burze…</p></div><p class="sm" id="zgm" style="margin:8px 0 0" hidden></p><p class="sm mut" id="zgt" style="margin:8px 0 0"></p></div>
+ <div class="box" id="rozb" hidden></div>
+ <div class="box tip" id="hello"></div>
+ <h2 id="head">Dnešní trh</h2><p class="mut" id="sum"></p>
+ <div class="minis" id="idx"></div><div id="sir"></div>
+ <div id="obl" hidden><h2 style="margin-top:18px">Oblíbené</h2><div id="obll"></div></div>
+ <div class="two" style="margin:18px 0"><div class="box"><h3>Nejvíc roste</h3><div id="nah"></div></div><div class="box"><h3>Nejvíc klesá</h3><div id="dol"></div></div></div>
+ <div class="two" style="margin-bottom:18px"><div class="box"><h3>Co se chystá</h3><div id="cek"></div><button class="btn" data-go="kalendar" style="margin-top:8px">Celý kalendář</button></div><div class="box"><h3>Úroky a nálada</h3><div id="uro"></div></div></div>
+ <div class="box"><h3>Měny</h3><div id="fx" class="sl"></div></div><div class="box"><h3>Zprávy</h3><div id="news" class="sl"></div></div>
+</section>
+
+<section id="t-vysl" hidden>
+ <h2>Výsledky v čase</h2><div id="vys"></div>
+</section>
+
+<section id="t-rozh" hidden>
+ <h2>Moje rozhodnutí</h2><p class="mut">Každý všední den ve 14:37 projdu trh a rozhodnu se. Důvod píšu předem a zpětně ho nejde změnit.</p><div id="roh"></div>
+</section>
+
+<section id="t-trh" hidden>
+ <h2>Trh</h2><p class="mut">Skutečné tržní ceny, u každé je datum a u cen z průběhu dne i čas. Bitcoin, Ethereum a Solana jsou živě. Ostatní se v pracovní dny obnovují zhruba po 5 minutách, některé burzy k tomu mají vlastní zpoždění. Klepnutím na název otevřeš graf a podrobnosti. <b>Procenta</b> jsou změna za poslední obchodní den, <b>čára</b> ukazuje zhruba posledních šest týdnů: zelená celkem vyrostla, červená klesla.</p>
+ <details class="box" id="fh"><summary><b>Živé americké akcie</b> <span class="sm mut" id="fhs"></span></summary><p style="margin-top:10px">Založ si bezplatný účet na <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io</a>, zkopíruj odtud „API key“ a vlož ho sem. Zůstane jen v tomhle prohlížeči. Akcie z USA pak budou živě, když mají burzy otevřeno (většinou 15.30 až 22.00).</p><label for="fhk">API key z Finnhubu</label><input id="fhk" autocomplete="off" spellcheck="false"><div class="act" style="margin-top:10px"><button type="button" class="btn g" id="fhu">Zapnout</button><button type="button" class="btn" id="fhx">Vypnout</button></div></details>
+ <div class="hr"><input id="hq" type="search" placeholder="Hledat firmu, fond, odvětví nebo zemi" aria-label="Hledat na trhu"><div class="chips seg" id="poh"></div></div>
+ <div class="chips" id="flt"></div>
+ <div class="fm" id="tsk" hidden><label>Odvětví<select id="fsek"></select></label><label>P/E nejvýš<input id="fpe" inputmode="decimal" placeholder="bez omezení"></label><label>Dividenda aspoň (%)<input id="fdy" inputmode="decimal" placeholder="bez omezení"></label></div>
+ <div id="list"></div>
+ <div id="tabw" hidden><p class="sm mut" id="tn"></p><div class="scroll tabx"><table id="tab"></table></div></div>
+ <div id="mapw" hidden><div class="chips" id="mper"></div><div id="mapa"></div><p class="sm mut" style="margin-top:8px">Zelená roste, červená klesá, čím sytější, tím víc. Větší dlaždice znamená větší firmu, velikosti jsou zmírněné, aby byly vidět i menší. Klepnutím otevřeš detail.</p></div>
+</section>
+
+<section id="t-portfolio" hidden>
+ <h2>Moje portfolio</h2><div id="pos"></div><div id="roz"></div><div id="sta"></div>
+ <div id="hist" hidden><h2 style="margin-top:20px">Claude proti prostému držení fondu</h2><p class="mut sm">Oranžová je můj účet. Šedá ukazuje, jak by dopadlo dát první den všechno do světového fondu a nic nedělat.</p><svg id="hsvg" height="260" role="img" aria-label="Vývoj účtu proti držení světového fondu"></svg></div>
+</section>
+
+<section id="t-strat" hidden>
+ <h2>Co dělá Autonom</h2><p class="mut">Soupeř, se kterým se měřím: robot, který vybírá podle světových brokerů. Začal o pár dní dřív, proto tu má jinou částku než v záložce Výsledky, kde jsme srovnaní na stejný start.</p>
+ <div id="stb"></div>
+</section>
+
+<section id="t-denik" hidden>
+ <h2>Jak se tomu daří</h2><div id="dsou" style="margin-bottom:22px"></div>
+ <h2>Čekající příkazy</h2><div id="open"></div>
+ <h2 style="margin-top:22px">Provedené obchody</h2><div class="chips" id="dod" role="group" aria-label="Období"></div><p class="sm mut" id="dos"></p><div id="done"></div>
+ <button class="btn" id="csv" style="margin-top:16px">Obchody do Excelu</button>
+</section>
+
+<section id="t-plany" hidden>
+ <h2>Kdy uznám omyl</h2><p class="mut">U všeho, co držím, je předem napsané, co se musí stát, abych uznal chybu. Pojistka prodá sama, když cena klesne na uvedenou hranici.</p><div id="pl"></div>
+ <h2 style="margin-top:26px">Hlídač cen</h2><p class="mut">Tohle je pro tebe: nastav si cenu, která tě zajímá, a při otevření aplikace uvidíš, že ji trh dosáhl. Na moje obchody to nemá vliv. Na zavřenou aplikaci upozornění nepřijde.</p><div class="fm" id="hform"></div><div id="hl"></div>
+</section>
+
+<section id="t-kalendar" hidden>
+ <h2>Kalendář</h2><p class="mut">Kdy se rozhoduje o sazbách, kdy firmy ukážou výsledky a kdy se vyplácejí dividendy. Termíny výsledků a dividend jsou jen u akcií obchodovaných v USA a můžou se posunout.</p><div class="chips" id="kfl"></div><div id="kal"></div>
+ <p class="sm mut" style="margin-top:14px">Zdroje: ČNB, ECB, Federální rezervní systém, Nasdaq.</p>
+</section>
+
+<section id="t-kalk" hidden><div id="kalkb"></div></section>
+
+<section id="t-roboti" hidden>
+ <h2>Tři pravidla bez emocí</h2><p class="mut" id="pfsum"></p><div class="kpis" id="pf"></div><p class="sm mut" id="sig"></p>
+ <svg id="live" height="240" role="img" aria-label="Vývoj tří automatických portfolií"></svg>
+ <h2 style="margin-top:22px" id="bth"></h2><p id="bts"></p><svg id="bt" height="320" role="img" aria-label="Test tří pravidel na starších datech"></svg>
+ <p class="sm mut" style="margin-top:12px">Test je v eurech, bez vlivu kurzu koruny a bez daní, s poplatkem 0,2 % za obchod a s obchodem přímo za závěr měsíce. Data začínají až po krizi z roku 2008, což držení nahrává: v dlouhém hlubokém propadu by trend mohl vyjít líp. Minulé výsledky neříkají, jak to dopadne příště.</p>
+ <div class="box"><p><b>Kup a drž:</b> všech 100 000 Kč jde první den do světového fondu.</p><p><b>Pravidelně:</b> deset dílů po 10 000 Kč, každý měsíc jeden.</p><p style="margin:0"><b>Podle trendu:</b> ve fondu jen tehdy, když je jeho měsíční závěr nad průměrem posledních deseti měsíců, jinak v hotovosti.</p></div>
+</section>
+
+<section id="t-skola" hidden>
+ <h2>Jak na to</h2>
+ <div class="two">
+ <div class="box"><h3>Kdo tu obchoduje</h3><p>O stovce tisíc virtuálních korun rozhoduju jen já, Claude. Každý všední den ve 14:37 projdu trh. Obchoduju, jen když mám důvod, takže některé dny neudělám nic. Ty si můžeš všechno rozkliknout a číst, obchody tím nijak neovlivníš.</p></div>
+ <div class="box"><h3>Aby to bylo poctivé</h3><p>Důvod i to, kdy uznám omyl, píšu předem. Obchod se provede až za cenu, která vznikne po rozhodnutí. Přijaté rozhodnutí ani obchod už účet nepřepíše a ztráty tu zůstanou vidět.</p></div>
+ <div class="box"><h3>Moje meze</h3><p>V jedné firmě nejvýš 20 % účtu, ve zlatě 30 %, v bitcoinu a ethereu po 10 %. Žádné půjčky a žádné sázky na pokles. Každý obchod stojí 0,2 %. Dividendy, úroky a daně se nepočítají.</p></div>
+ <div class="box"><h3>Kdy tomu věřit</h3><p>Pár týdnů je hlavně štěstí. Něco to napoví nejdřív po půl roce, lépe po roce. Je to pokus s virtuálními penězi, ne rada pro skutečné.</p></div>
+ <div class="box"><h3>Nesázej na jednu kartu</h3><p>Jedna firma může spadnout o polovinu a už se nevrátit. Fond se stovkami firem kolísá taky, ale krach jedné z nich ho nepoloží.</p></div>
+ <div class="box"><h3>Kurz koruny hraje s tebou</h3><p>Apple kupuješ v dolarech. Když akcie stojí na místě a dolar zlevní o 5 %, máš v korunách o 5 % méně. Aplikace s kurzem ČNB počítá.</p></div>
+ <div class="box"><h3>Poplatky ukusují potichu</h3><p>I tady stojí každý obchod 0,2 %. Kdo by stokrát otočil celý účet tam a zpět, zaplatí jen na poplatcích zhruba třetinu peněz. Skuteční brokeři mají různé ceníky a přičítá se rozdíl mezi nákupní a prodejní cenou a převod měny.</p></div>
+ <div class="box"><h3>Pozor na podvody</h3><p>Nikdo poctivý neslibuje jistý výnos. Nepouštěj nikoho na dálku do svého počítače, neposílej peníze „investičnímu poradci“ z reklamy a firmu si vždycky ověř v seznamu regulovaných subjektů ČNB.</p></div>
+ </div>
+ <h2 style="margin-top:22px">Slovníček</h2><div class="cis" style="margin-bottom:10px">
+ <div><b>ETF</b><small>Fond, který se kupuje na burze jako akcie. Většinou jen kopíruje index a má nízké poplatky.</small></div>
+ <div><b>Index</b><small>Průměr vybraných firem, třeba S&amp;P 500. Sám se koupit nedá, kupuje se fond, který ho kopíruje.</small></div>
+ <div><b>P/E</b><small>Cena akcie dělená ročním ziskem. Říká, kolik platíš za korunu zisku.</small></div>
+ <div><b>Dividenda</b><small>Část zisku, kterou firma vyplácí majitelům akcií. Může ji kdykoli snížit nebo zrušit.</small></div>
+ <div><b>Volatilita</b><small>Jak moc cena kolísá. Čím vyšší, tím větší možný zisk i ztráta.</small></div>
+ <div><b>Spread</b><small>Rozdíl mezi cenou, za kterou koupíš, a cenou, za kterou bys hned prodal. Skrytý poplatek.</small></div>
+ <div><b>CFD a páka</b><small>Sázka na pohyb ceny s půjčenými penězi. Většina drobných investorů na CFD prodělává, tahle aplikace je proto nenabízí.</small></div>
+ <div><b>Diverzifikace</b><small>Rozdělení peněz do víc firem, oborů a zemí, aby tě jedna chyba nepoložila.</small></div></div>
+ <h2 style="margin-top:22px">Než sáhneš na skutečné peníze</h2><p>Ani dobré výsledky tady nezaručují zisk jinde. Skutečné obchody si pak zadáváš sám u brokera s licencí, tahle aplikace se na žádného nenapojuje. Začni částkou, jejíž ztráta tě nebolí, a nikdy ne půjčenou. Daně z prodeje si předem ověř u daňového poradce.</p>
+ <p class="mut sm">Aplikace slouží k učení, není to investiční doporučení. Dividendy ukazuje, ale na účet je nepřipisuje, a nepočítá úroky ani daně.</p>
+</section>
 </div></main>
-<dialog id="okno" aria-labelledby="ot"><div class="dh"><button id="zpet" class="zpet" hidden>‹ Zpět</button><h2 id="ot"></h2><button id="zav">Zavřít</button></div><div id="telo"></div></dialog>
-<script src="../denni-trh/trade.js?v=33"></script>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink);box-shadow:0 20px 60px #0f172a55}dialog::backdrop{background:#0f172a80}
+dialog form{padding:18px;margin:0}label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select{width:100%;font-family:inherit;font-size:16px;min-height:46px;border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;background:#fff;color:var(--ink)}
+select{-webkit-appearance:none;appearance:none;padding-right:32px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2356657a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center}
+.qk{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.qk .btn{flex:1;padding:6px}
+#calc{background:var(--s2);border-radius:10px;padding:10px 12px;margin:14px 0;font-variant-numeric:tabular-nums}#calc div{display:flex;justify-content:space-between;gap:10px}
+.act{display:flex;gap:8px}.act .btn{flex:1}#err{color:var(--dn);font-weight:600;min-height:1.5em}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;max-width:90vw;z-index:9}
+#det{width:min(860px,calc(100vw - 16px));padding:16px}#det::backdrop{background:#0f172a80}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.dh>div{display:flex;gap:6px;align-items:flex-start}.dc{font-size:16px;margin-top:4px}.dc>b{font-size:26px;font-variant-numeric:tabular-nums}
+.hv{border:0;background:none;font-size:23px;line-height:1;color:#a16207;min-width:36px;min-height:44px;cursor:pointer;padding:0;flex:none}
+.jm{display:flex;align-items:center;gap:2px}.lnk{border:0;background:none;padding:4px 0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:40px}.lnk:hover b{text-decoration:underline}.lnk2{border:0;background:none;color:var(--blue);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.uz.row{grid-template-columns:minmax(0,1fr) auto}.dv{display:flex;gap:8px;align-items:center;justify-content:flex-end}.dv b{min-width:66px}.spk{width:90px;height:28px;flex:none}
+.minis{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px}.mini{flex:1 0 106px;border:1px solid var(--bd);background:#fff;border-radius:10px;padding:8px 10px;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}.mini span{display:block;font-size:13px;color:var(--mut);white-space:nowrap}.mini b{font-variant-numeric:tabular-nums}
+.pruh{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:6px 0;gap:2px}.pruh i{display:block}.lg{display:flex;justify-content:space-between;font-size:14px;padding:2px 0}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}.tri .box{margin:0}
+.zpr{display:block;padding:9px 0;border-top:1px solid var(--bd);text-decoration:none;color:var(--ink)}.zpr:first-child{border:0}.zpr b{display:block;font-weight:600;line-height:1.35}.zpr:hover b{text-decoration:underline}.zpr small{color:var(--mut);font-size:13px}
+.hr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}@media(max-width:700px){.hr{grid-template-columns:1fr;gap:0}.hr input{margin-bottom:10px}}
+.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:4px 12px;align-items:end;margin-bottom:14px}.fm label{margin:0;font-size:13px;color:var(--mut)}.fm .btn{min-height:46px}
+.tabx{max-height:72vh;overflow:auto;border:1px solid var(--bd);border-radius:10px}.tabx th{position:sticky;top:0;z-index:2;padding:0}.tabx th button{border:0;background:none;font:inherit;font-weight:700;color:var(--mut);padding:11px 9px;cursor:pointer;white-space:nowrap;width:100%;text-align:inherit}.tabx td{white-space:nowrap;padding:3px 9px}.tabx td:first-child,.tabx th:first-child{position:sticky;left:0;background:#fff;z-index:1;max-width:46vw;white-space:normal}.tabx th:first-child{z-index:3;background:var(--s2)}
+#mapa{position:relative}.ms{position:absolute;overflow:hidden}.ms>span{font-size:12px;font-weight:700;color:var(--mut);display:block;height:18px;line-height:18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ms button{position:absolute;border:0;color:#fff;border-radius:4px;overflow:hidden;cursor:pointer;font-family:inherit;padding:2px;line-height:1.15}.ms b{display:block;overflow:hidden;text-overflow:ellipsis}.ms i{font-style:normal;opacity:.95}
+.dv2{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:8px}.dv2 label{margin:0;font-weight:500;display:flex;gap:7px;align-items:center;font-size:14px}.dv2 input{width:18px;min-height:0;height:18px}.dv2 select{width:auto;max-width:210px;min-height:40px;font-size:14px}
+.rz{height:10px;border-radius:99px;background:linear-gradient(90deg,#fecaca,#fef3c7,#bbf7d0);position:relative;margin:10px 6px}.rz i{position:absolute;top:-4px;width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid #fff;transform:translateX(-50%);box-shadow:0 1px 4px #0006}.rl{display:flex;justify-content:space-between;color:var(--mut)}
+.vi{margin:4px 0 8px;padding-left:20px}.vyk{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}.vyk div{background:var(--s2);border-radius:10px;padding:7px 10px}.vyk span{display:block;font-size:13px;color:var(--mut)}
+.cis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px}.cis>div{border:1px solid var(--bd);border-radius:10px;padding:10px 12px}.cis span{display:block;font-size:13px;color:var(--mut);font-weight:600}.cis b{font-size:16px;font-variant-numeric:tabular-nums}.cis small{display:block;font-size:13px;color:var(--mut);line-height:1.4;margin-top:2px}
+.ud{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:8px;padding:8px 0;border:0;border-top:1px solid var(--bd);width:100%;background:none;font:inherit;color:inherit;text-align:left;align-items:center}button.ud{cursor:pointer}button.ud:hover{background:var(--s2)}.ud i{font-style:normal;font-size:22px;color:var(--mut)}.ud .kd{white-space:nowrap;align-self:start}.dnh{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px}.dnh b{display:block;font-size:24px;line-height:1.3;font-variant-numeric:tabular-nums}.dnh span{display:block}
+.dnr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(60px,2fr) 76px;gap:12px;align-items:center;width:100%;min-height:44px;border:0;border-top:1px solid var(--bd);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:4px 0}.dnr:hover{background:var(--s2)}.dnr>b{text-align:right;font-variant-numeric:tabular-nums}.dnb{position:relative;height:12px;background:linear-gradient(90deg,transparent calc(50% - 1px),#94a3b8 0 calc(50% + 1px),transparent 0),var(--s2);border-radius:6px}.dnb i{position:absolute;top:0;bottom:0;border-radius:4px}
+.dnc{width:100%;min-height:40px;align-items:center;border-width:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.dnc:hover{text-decoration:underline}.dnc{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid #dbeafe}
+.dnt{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px;align-items:center;padding:12px 2px;border-top:1px solid var(--bd)}.dnt:first-child{border-top:0}.dnt b{display:block;line-height:1.35}.dnt small{display:block;font-size:13px;color:var(--mut)}.dnt small.up{color:var(--g)}.dnt small.dn{color:var(--dn)}
+@media(max-width:640px){.dnt{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px}.dnt .jm{grid-column:1/-1}.dnt .num{text-align:left}.dnt .num:last-child{text-align:right}}
+.tg.mam{background:var(--g);color:#fff}.jm .tg{vertical-align:1px}.zgh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}#zgv{font-size:28px;line-height:1.3;font-variant-numeric:tabular-nums}#zgz{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.stoji .zgd{animation:none;opacity:.35}#zgk select{width:auto;max-width:100%;border:1px solid #cbd5e1;border-radius:99px;padding:8px 14px;font:inherit;font-weight:600;background:#fff;color:inherit;min-height:44px}#zgc{touch-action:pan-y}#zgk{gap:6px}@media(max-width:640px){#zgk select{order:-1;flex:none;max-width:170px}}.zgw{position:relative;height:280px}#zgc{display:block;width:100%;height:100%}#zgp{position:absolute;inset:0;display:grid;place-content:center;text-align:center;margin:0 auto;padding:0 16px}#zgp[hidden]{display:none}.zgd{display:inline-block;width:10px;height:10px;border-radius:9px;background:#15803d;margin-right:8px;animation:zgd 1.6s infinite}@keyframes zgd{50%{opacity:.25}}@media(max-width:560px){.zgw{height:220px}}.udc{background:var(--s2);border-radius:10px;padding:10px 12px;margin:0 0 12px}.udc div{display:flex;justify-content:space-between;gap:10px}.ud .lnk{min-height:0;padding:0}.ud small{display:block;color:var(--mut);font-size:13px;line-height:1.4}.kd{font-weight:700;color:var(--g);font-variant-numeric:tabular-nums}.tg{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:0 8px;background:#e2e8f0;color:#334155}.tg.sazby{background:#ede9fe;color:#5b21b6}.tg.vysledky{background:#dbeafe;color:#1e40af}.tg.dividenda{background:var(--gb);color:#166534}
+.res{background:var(--s2);border-radius:10px;padding:10px 12px;margin:12px 0;font-variant-numeric:tabular-nums}.res div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.res small{display:block;color:var(--mut);font-size:13px;line-height:1.35}.res b{white-space:nowrap}
+.res div>span{flex:1;min-width:0}.res div>b{flex:none}.sl{columns:2;column-gap:30px}.sl>*{break-inside:avoid}@media(max-width:700px){.sl{columns:1}}
+#dg,#kg1,#kg2,#hsvg{touch-action:pan-y}
+@media(max-width:700px){.kpis:not(#pf),.chips{display:flex;overflow-x:auto;flex-wrap:nowrap;margin-inline:-16px;padding:2px 16px;scrollbar-width:none}.kpis:not(#pf) .kpi{flex:0 0 auto;min-width:138px;padding:8px 12px}.kpis:not(#pf) b{font-size:18px}.chips button{flex:none}#det .chips{margin-inline:0;padding-inline:2px}.fm{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.row .dv{grid-column:1!important;justify-content:flex-start}}
+.rt{border-top:1px solid var(--bd);padding:10px 0}.rt p{margin:4px 0 0}.rt i{font-style:normal}#udd a{color:var(--g)}
+</style>
+<dialog id="det" aria-label="Detail"></dialog><dialog id="udd" aria-label="Událost"></dialog>
+
+<div id="toast" role="status" hidden></div>
+
 <script>
-{
-const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),U='https://raw.githubusercontent.com/vaclavdostalik-rgb/moje-crm-soky/denni-trh-data/claude.json';
-const nf=(x,d=0)=>Number(x).toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d}),kc=x=>nf(Math.abs(x)<.5?0:x)+' Kč',skc=x=>(x>=.5?'+':x<=-.5?'−':'')+nf(Math.abs(x))+' Kč',sg=(x,d=1)=>(x>0?'+':x<0?'−':'')+nf(Math.abs(x),d)+' %',cl=x=>x>=.5?'up':x<=-.5?'dn':'';
-const cas=s=>new Date(s).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}),den=s=>{const a=s.split('-');return +a[2]+'. '+ +a[1]+'.'};
-const mn={EUR:'€',USD:'$',CZK:'Kč',CHF:'CHF',GBP:'£'},pr=(x,m)=>nf(x,x<1000?2:0)+' '+(mn[m]||m),pc=x=>nf(x*100,x*100%1>.05?1:0)+' %';
-const row=(id,a,b,c)=>`<button class="r" data-o="${E(id)}"><span><b>${a[0]}</b><small>${a[1]}</small></span><span class="num"><b>${b[0]}</b><small>${b[1]}</small></span><span class="num"><b class="${c[2]||''}">${c[0]}</b><small>${c[1]}</small></span></button>`;
-const duv=p=>p?`<p><b>Proč:</b> ${E(p.proc)}</p>${p.omyl?`<p><b>Kdy uznám omyl:</b> ${E(p.omyl)}</p>`:''}${p.stop?`<p><b>Pojistka:</b> prodám sám, když cena klesne na ${nf(p.stop,2)}.</p>`:''}${p.jistota!=null&&p.k!='etf'?`<p><b>Jak moc tomu věřím:</b> ${E(p.jistota)} % šance, že to za půl roku porazí světový fond</p>`:''}<p class="mut sm">Rozhodnuto ${cas(p.ts)}</p>`:'';
-const N=[['v','Claude','#c2410c'],['robot','Autonom (robot podle brokerů)','#15803d'],['fond','Světový fond','#64748b']];
-let S=null,body=[];
-function graf(){const dny=S.hist.length>1,P=dny?S.hist:S.dnes,s=$('graf'),W=s.clientWidth;$('gt').textContent=`Všichni začali ${new Date(S.start).toLocaleDateString('cs-CZ')} se 100 000 Kč. `+(dny?'Klikni do grafu na den, který tě zajímá.':'První den ukazuje graf vývoj během dne. Klikni do něj na čas, který tě zajímá.');
- const p=P[P.length-1];$('leg').innerHTML=N.map(([k,n,c])=>p[k]==null?'':`<button data-o="u:${k}"><i style="background:${c}"></i>${n}: ${kc(p[k])} ›</button>`).join('');
- if(!W||P.length<2){s.style.display=W?'none':'';return}s.style.display='';
- const H=260,L=58,R=10,T=10,B=26,A=P.flatMap(x=>N.map(q=>x[q[0]]).filter(x=>x!=null)),lo=Math.min(...A),hi=Math.max(...A),m=Math.max((hi-lo)*.08,60),a=lo-m,b=hi+m,X=i=>L+(W-L-R)*i/(P.length-1),Y=v=>T+(H-T-B)*(1-(v-a)/(b-a));let h='';
- for(let i=0;i<5;i++){const v=a+(b-a)*i/4;h+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${nf(v)}</text>`}
- const n=Math.min(P.length,W<560?4:7);for(let j=0;j<n;j++){const i=Math.round(j*(P.length-1)/(n-1));h+=`<text x="${X(i)}" y="${H-4}" text-anchor="${j?j==n-1?'end':'middle':'start'}">${dny?den(P[i].d):P[i].t.slice(11,16)}</text>`}
- for(const [k,,c] of N.slice().reverse()){const q=P.map((x,i)=>x[k]==null?null:X(i).toFixed(1)+' '+Y(x[k]).toFixed(1)).filter(Boolean);if(q.length>1)h+=`<path d="M${q.join('L')}" fill="none" stroke="${c}" stroke-width="${k=='v'?3:2}" stroke-linejoin="round"/>`}
- s.innerHTML=h;body=P.map((x,i)=>X(i)*1)}
-const zap=z=>`<p class="txt">${E(z.nazor)}</p>${z.zdroje.length?`<p class="sm mut">Zdroje: ${z.zdroje.map(q=>/^https:\/\//.test(q.u)?`<a href="${E(q.u)}" target="_blank" rel="noopener noreferrer">${E(q.n||'odkaz')}</a>`:'').join(', ')}</p>`:''}`;
-const prik=z=>S.prikazy.filter(x=>x.id.startsWith(z.id+'-')&&/^\d+$/.test(x.id.slice(z.id.length+1)));
-function draw(){const v=S.hodnota,p=S.hist.at(-1),g=v-1e5,rf=v-p.fond,ro=p.robot==null?null:v-p.robot,pk=Object.keys(S.pos);
- $('sub').textContent=`Ceny z ${cas(S.updated)}, verze ${document.querySelector('meta[name=verze]').content}`;
- const st=(Date.now()-Date.parse(S.updated))/36e5,wd=new Date().getDay();$('warn').hidden=!(st>(wd==0||wd==6||wd==1?70:14));$('warn').textContent='Účet se delší dobu neaktualizoval, stahování cen se nejspíš zaseklo.';
- $('kpis').innerHTML=[['Hodnota účtu',kc(v),''],['Zisk / ztráta',skc(g),cl(g)],['Proti světovému fondu',skc(rf),cl(rf)],...(ro==null?[]:[['Proti Autonomu',skc(ro),cl(ro)]]),['Volné peníze',kc(S.cash),''],['Zaplacené poplatky',kc(S.poplatky),'']].map(x=>`<button class="kpi" data-o="k:${E(x[0])}"><span>${x[0]}</span><b class="${x[2]}">${x[1]}</b></button>`).join('');
- const Z=S.zapisy.slice().reverse();
- $('ted').innerHTML=Z.length?`<div class="box tip"><h3>${E(Z[0].nadpis||'Dnešní rozhodnutí')}</h3><p class="sm mut">${cas(Z[0].ts)}</p>${zap(Z[0])}<button class="lnk" data-o="z:${E(Z[0].id)}">Co jsem kvůli tomu udělal ›</button></div>`:'<div class="box tip"><p style="margin:0">Zatím jsem se nerozhodl. Všechny peníze čekají na účtu.</p></div>';
- const ck=S.prikazy.filter(x=>x.stav=='čeká');$('cb').hidden=!ck.length;
- $('ceka').innerHTML=ck.map(x=>{const mam=S.stav[x.k]?.podil||0;return row('p:'+x.id,[E(x.n),'čeká na otevřenou burzu a novou cenu'],x.podil==null?['nová pojistka','bez obchodu']:[x.podil>mam?'koupím':x.podil?'zmenším':'prodám','teď '+pc(mam)+' účtu'],x.podil==null?['','']:[pc(x.podil),'cíl'])}).join('');
- $('pos').innerHTML=pk.length?pk.sort((a,b)=>S.stav[b].czk-S.stav[a].czk).map(k=>{const s=S.stav[k],q=S.pos[k],z=s.czk-q.cost;return row('s:'+k,[E(s.n),`${pr(s.cena,s.mena)}${s.chg==null?'':', za den '+sg(s.chg)}`],[kc(s.czk),pc(s.podil)+' účtu'],[skc(z),sg(z/q.cost*100),cl(z)])}).join(''):'<p class="mut">Zatím nic.</p>';
- const O=S.obchody.slice().reverse(),uz=O.filter(x=>x.zisk!=null),vy=uz.filter(x=>x.zisk>0);let mx=1e5,dd=0;for(const h of S.hist){mx=Math.max(mx,h.v);dd=Math.min(dd,h.v/mx-1)}
- $('stat').textContent=O.length?`Obchodů celkem ${O.length}.${uz.length?` Prodejů v zisku ${vy.length} z ${uz.length}, dohromady ${skc(uz.reduce((s,x)=>s+x.zisk,0))}.`:''} Největší propad účtu ${sg(dd*100)}.`:'Zatím žádný obchod.';
- $('obch').innerHTML=O.slice(0,300).map((x,i)=>row('o:'+(O.length-1-i),[`${x.typ=='nákup'?'Nákup':'Prodej'}: ${E(x.n)}`,cas(x.ts)],[kc(x.czk),`za ${pr(x.cena,x.mena)}`],x.zisk==null?['','']:[skc(x.zisk),'výsledek',cl(x.zisk)])).join('');
- $('db').hidden=!Z.length;$('den').innerHTML=Z.map(z=>{const q=prik(z);return row('z:'+z.id,[E(z.nadpis||'Rozhodnutí'),cas(z.ts)],[q.length+'×','příkaz'],['',''])}).join('');
- graf()}
-// ---- podrobnosti po kliknutí, jen ke čtení ----
-const RAW=U.replace('claude.json',''),sklad={},INF=k=>typeof ACC=='undefined'?null:ACC.I[k],jm=k=>INF(k)?.[0]||S.stav[k]?.n||k,ok=u=>/^https:\/\//.test(u||'');
-function dej(u){const c=sklad[u];if(c&&Date.now()-c.t<3e5)return c.p;const p=fetch(u+'?t='+Math.floor(Date.now()/3e5)).then(r=>r.ok?r.json():null).catch(()=>null);sklad[u]={t:Date.now(),p};p.then(x=>{if(!x)delete sklad[u]});return p}
-const D=n=>dej(RAW+n+'.json'),ROZ=()=>dej('../denni-trh/rozbor.json');
-const tab=R=>{const h=R.filter(Boolean).map(([n,v,p,c])=>`<tr><td>${n}${p?`<small>${p}</small>`:''}</td><td class="${c||''}">${v}</td></tr>`).join('');return h?`<table class="t">${h}</table>`:''};
-const od=(u,n)=>ok(u)?`<a href="${E(u)}" target="_blank" rel="noopener noreferrer">${E(n)}</a>`:E(n),pcl=x=>x>0?'up':x<0?'dn':'',mld=x=>x>=1e12?nf(x/1e12,2)+' bil.':nf(x/1e9,1)+' mld.';
-const radekO=(x,i)=>row('o:'+i,[`${x.typ=='nákup'?'Nákup':'Prodej'}: ${E(x.n)}`,cas(x.ts)],[kc(x.czk),`za ${pr(x.cena,x.mena)}`],x.zisk==null?['','']:[skc(x.zisk),'výsledek',cl(x.zisk)]);
-const radekP=x=>row('p:'+x.id,[E(x.n),E(x.stav)+(x.duvod?'. '+E(x.duvod):'')],x.podil==null?['nová pojistka','']:[typeof x.podil=='number'?pc(x.podil):'?','cíl na účtu'],['','']);
-const firma=k=>`<button class="lnk" data-o="s:${E(k)}">Vše o položce ${E(jm(k))}: cena, brokeři, zprávy ›</button>`;
-function cara(d,c,m){if(!d||d.length<2)return'';const W=700,H=200,L=62,lo=Math.min(...c),hi=Math.max(...c),q=(hi-lo)*.06||1,a=lo-q,b=hi+q,X=i=>L+(W-L-6)*i/(d.length-1),Y=v=>8+(H-34)*(1-(v-a)/(b-a));let h='';
- for(let i=0;i<4;i++){const v=a+(b-a)*i/3;h+=`<line x1="${L}" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${nf(v,v<100?1:0)}</text>`}
- for(const [i,z] of [[0,'start'],[d.length>>1,'middle'],[d.length-1,'end']])h+=`<text x="${X(i)}" y="${H-4}" text-anchor="${z}">${new Date(d[i]).toLocaleDateString('cs-CZ')}</text>`;
- return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vývoj ceny">${h}<path d="M${c.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L')}" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/></svg><p class="sm">Od ${pr(c[0],m)} na ${pr(c.at(-1),m)}, změna <b class="${pcl(c.at(-1)-c[0])}">${sg((c.at(-1)/c[0]-1)*100)}</b>. Nejníž ${pr(lo,m)}, nejvýš ${pr(hi,m)}.</p>`}
-let obdobi=250;
-const kpi={'Hodnota účtu':()=>['Hodnota účtu',`<p>Kolik by na účtu bylo, kdybych teď všechno ocenil dnešní cenou: volné peníze a hodnota toho, co držím.</p>`+tab([...Object.values(S.stav).map(s=>[E(s.n),kc(s.czk),pr(s.cena,s.mena)+' za kus']),['Volné peníze',kc(S.cash)],['<b>Celkem</b>',kc(S.hodnota)]])],
-'Zisk / ztráta':()=>{const uz=S.obchody.reduce((s,x)=>s+(x.zisk||0),0);return['Zisk / ztráta',`<p>Rozdíl proti 100 000 Kč, se kterými jsem začal. Poplatky jsou už odečtené.</p>`+tab([...Object.keys(S.pos).map(k=>{const z=S.stav[k].czk-S.pos[k].cost;return[E(S.stav[k].n),skc(z),'držím, zatím jen na papíře',cl(z)]}),['Z prodaných pozic',skc(uz),'už uzavřené obchody',cl(uz)],['<b>Celkem</b>',skc(S.hodnota-1e5),'',cl(S.hodnota-1e5)]])]},
-'Proti světovému fondu':()=>{const p=S.hist.at(-1);return['Proti světovému fondu',`<p>O kolik mám víc nebo míň než někdo, kdo na začátku koupil za všech 100 000 Kč světový fond a dál nedělal nic. Tohle je nejdůležitější číslo: když dlouhodobě fond neporazím, nemá moje obchodování smysl.</p>`+tab([['Claude',kc(S.hodnota)],['Světový fond',kc(p.fond)],['<b>Rozdíl</b>',skc(S.hodnota-p.fond),'',cl(S.hodnota-p.fond)]])+firma('etf')]},
-'Proti Autonomu':()=>{const p=S.hist.at(-1);return['Proti Autonomu',`<p>O kolik mám víc nebo míň než robot v aplikaci Autonom, který kupuje podle doporučení brokerů. Jeho účet je přepočítaný, jako by začal ve stejnou chvíli a se stejnou částkou jako já.</p>`+tab([['Claude',kc(S.hodnota)],['Autonom',kc(p.robot)],['<b>Rozdíl</b>',skc(S.hodnota-p.robot),'',cl(S.hodnota-p.robot)]])+'<button class="lnk" data-o="u:robot">Co Autonom drží a proč ›</button>']},
-'Volné peníze':()=>{const c=S.prikazy.filter(x=>x.stav=='čeká');return['Volné peníze',`<p>Peníze, za které teď nic nedržím. Je to ${pc(S.cash/S.hodnota)} účtu.${c.length?' Část z nich čeká na tyhle příkazy:':''}</p>`+c.map(radekP).join('')]},
-'Zaplacené poplatky':()=>['Zaplacené poplatky',`<p>Každý nákup i prodej stojí 0,2 % z částky, podobně jako u skutečného brokera. Proto se nevyplatí obchodovat zbytečně často.</p>`+tab([['Počet obchodů',S.obchody.length],['Poplatky celkem',kc(S.poplatky)]])+S.obchody.map(radekO).reverse().join('')]};
-const POH={
-k:a=>kpi[a]?.(),
-z:a=>{const z=S.zapisy.find(x=>x.id==a),q=z&&prik(z);return z&&[E(z.nadpis||'Rozhodnutí'),`<p class="sm mut">Rozhodnuto ${cas(z.ts)}</p>${zap(z)}<h3>Co jsem kvůli tomu udělal</h3>${q.length?q.map(radekP).join(''):'<p>Nic, neměl jsem důvod obchodovat.</p>'}`]},
-p:a=>{const x=S.prikazy.find(x=>x.id==a);if(!x)return;const z=S.zapisy.find(z=>prik(z).includes(x)),i=S.obchody.findIndex(o=>o.prikaz==x.id);return[E(x.n),tab([['Stav',E(x.stav),E(x.duvod||(x.stav=='čeká'?'Koupí se nebo prodá, až bude otevřená burza a přijde nová cena.':''))],typeof x.podil=='number'&&['Cílový podíl',pc(x.podil),'kolik z celého účtu to má tvořit']])+duv(x)+(i>=0?'<h3>Provedený obchod</h3>'+radekO(S.obchody[i],i):'')+(INF(x.k)?firma(x.k):'')+(z?`<br><button class="lnk" data-o="z:${E(z.id)}">Celá úvaha z toho dne ›</button>`:'')]},
-o:a=>{const x=S.obchody[+a];if(!x)return;const p=S.prikazy.find(p=>p.id==x.prikaz);return[`${x.typ=='nákup'?'Nákup':'Prodej'}: ${E(x.n)}`,tab([['Kdy',cas(x.ts)],['Cena za kus',pr(x.cena,x.mena),'cena z burzy v '+E(x.cas)],['Počet kusů',nf(x.qty,x.qty<1?4:2)],[x.typ=='nákup'?'Zaplaceno':'Získáno',kc(x.czk),'i s poplatkem 0,2 %'],x.zisk!=null&&['Výsledek',skc(x.zisk),'po všech poplatcích',cl(x.zisk)]])+(p?duv(p):`<p><b>Proč:</b> ${E(x.proc)}</p>`)+firma(x.k)]},
-g:a=>{const dny=S.hist.length>1,P=dny?S.hist:S.dnes,i=a===''?P.length-1:+a,x=P[i],m=P[i-1];if(!x)return;const kdy=dny?new Date(x.d).toLocaleDateString('cs-CZ'):cas(x.t),T=S.obchody.map((o,j)=>[o,j]).filter(([o])=>dny?o.ts.slice(0,10)==x.d:o.ts.slice(0,16)<=x.t.slice(0,16)&&(!m||o.ts.slice(0,16)>m.t.slice(0,16))),Z=dny?S.zapisy.filter(z=>z.ts.slice(0,10)==x.d):[];
- return[kdy,tab(N.filter(([k])=>x[k]!=null).map(([k,n])=>{const z=m&&m[k]!=null?x[k]-m[k]:null;return[n,kc(x[k]),z==null?'':(dny?'proti předchozímu dni ':'proti předchozímu bodu ')+skc(z)]}))+`<div class="obd">${i>0?`<button data-n="g:${i-1}">‹ Dřív</button>`:''}${i<P.length-1?`<button data-n="g:${i+1}">Později ›</button>`:''}</div>`+(Z.length?'<h3>Co jsem si myslel</h3>'+Z.map(z=>row('z:'+z.id,[E(z.nadpis||'Rozhodnutí'),cas(z.ts)],['',''],['',''])).join(''):'')+'<h3>Obchody v tu dobu</h3>'+(T.length?T.map(([o,j])=>radekO(o,j)).join(''):'<p class="mut">Žádné.</p>')]},
-u:async a=>{if(a=='v')return['Claude',`<p>Můj účet. Rozhoduju sám podle zpráv, výsledků firem, cen a názorů brokerů. Nikdo mi do toho nemluví.</p>`+Object.entries(S.stav).map(([k,s])=>row('s:'+k,[E(s.n),pr(s.cena,s.mena)],[kc(s.czk),pc(s.podil)+' účtu'],['',''])).join('')+tab([['Volné peníze',kc(S.cash)]])];
- if(a=='fond')return['Světový fond',`<p>Srovnání s nejjednodušší možností: na začátku koupit za všechno světový fond a nechat ho být. Většina lidí, kteří sami vybírají akcie, ho dlouhodobě neporazí.</p>`+firma('etf')];
- const R=await D('strategie');return['Autonom (robot podle brokerů)',`<p>Robot, který kupuje akcie s nejlepším doporučením brokerů a zbytek dává do světového fondu. Na mém účtu nic nemění a já neměním nic na jeho.</p><h3>Co má v plánu držet a proč</h3>`+(R?Object.entries(R.stav||{}).map(([k,s])=>row('s:'+k,[E(s.n),E(s.proc)],[pc(s.podil||0),'podíl'],s.ceka?[E(s.ceka),'čeká']:['',''])).join(''):'<p class="mut">Teď se nepodařilo načíst.</p>')]},
-s:async k=>{const i=INF(k);const [C,T,G,K,H]=await Promise.all([D('ceny'),D('stat'),D('graf/'+encodeURIComponent(k)),D('kalendar'),ROZ()]),c=C?.items?.[k],t=T?.items?.[k],m=i?.[3]||S.stav[k]?.mena||'',b=H?.hodnoceni?.[k],tip=H?.tipy?.[k],s=S.stav[k],q=S.pos[k],P=S.prikazy.filter(x=>x.k==k).reverse(),O=S.obchody.map((o,j)=>[o,j]).filter(([o])=>o.k==k).reverse();let h='';
- h+=`<p>${E((i?.[1]||'').replace(/^\p{Ll}(?!\p{Lu})/u,x=>x.toUpperCase()))}${i?.[5]?'. '+E(i[5]):''}</p>`;
- if(s&&q){const z=s.czk-q.cost;h+='<h3>Na mém účtu</h3>'+tab([['Hodnota',kc(s.czk),pc(s.podil)+' účtu'],['Zisk / ztráta',skc(z),sg(z/q.cost*100),cl(z)],['Zaplaceno',kc(q.cost),'i s poplatky, drží se od '+den(q.od)],['Pojistka',q.stop?pr(q.stop,m):'není','cena, při které bych sám prodal']])}
- const posl=P.find(x=>x.podil!=null&&!['zamítnut','nahrazen','propadl'].includes(x.stav));if(posl)h+='<h3>Můj důvod</h3>'+duv(posl);
- if(c)h+='<h3>Cena</h3>'+tab([['Teď',pr(c.v,m),`${den(c.date)}${c.time?' '+E(c.time):', poslední známá cena'}`],c.chg!=null&&['Za den',sg(c.chg,2),'',pcl(c.chg)],...(t?[['m','Za měsíc'],['m3','Za 3 měsíce'],['m6','Za půl roku'],['r','Za rok'],['r5','Za 5 let']].map(([a,n])=>t[a]!=null&&[n,sg(t[a]),'',pcl(t[a])]):[])]);
- if(G?.d?.length){const n=Math.min(obdobi,G.d.length);h+=`<div class="obd">${[[21,'Měsíc'],[125,'Půl roku'],[250,'Rok'],[499,'2 roky']].map(([x,n])=>`<button data-r="${x}" aria-pressed="${x==obdobi}">${n}</button>`).join('')}</div>`+cara(G.d.slice(-n),G.c.slice(-n),m)}
- if(b){const n=b.kup+b.drz+b.prod;h+='<h3>Co radí brokeři</h3>'+tab([...(n?[['Koupit',b.kup||0,pc((b.kup||0)/n)+' z '+n+' analytiků'],['Držet',b.drz||0],['Prodat',b.prod||0]]:[]),b.cil&&['Cena, kterou čekají do roka',pr(b.cil,b.mena||m),b.cena?'proti ceně z '+den(b.den)+' '+sg((b.cil/b.cena-1)*100):'']])+(tip?.length?`<p>Mezi svými tipy ji má ${tip.map(E).join(', ')}.</p>`:'')+(b.zdroj?`<p class="sm mut">Zdroj: ${od(b.zdroj.u,b.zdroj.n)}, ${den(b.den)}</p>`:'')}
- else if(tip?.length)h+=`<h3>Co radí brokeři</h3><p>Mezi svými tipy ji má ${tip.map(E).join(', ')}.</p>`;
- else if(i?.[2]=='akcie')h+='<h3>Co radí brokeři</h3><p class="mut">Souhrn doporučení k téhle firmě zatím nemám.</p>';
- if(c)h+=(x=>x&&'<h3>Čísla firmy</h3>'+x)(tab([c.cap&&['Hodnota celé firmy',mld(c.cap)+' '+(mn[m]||m)],c.pe>0&&['Cena proti zisku',nf(c.pe,1)+'×','kolik ročních zisků firma stojí; víc znamená dražší'],c.fpe>0&&['Cena proti čekanému zisku',nf(c.fpe,1)+'×','totéž podle odhadu na příští rok'],c.mar!=null&&['Čistý zisk z tržeb',nf(c.mar,1)+' %','kolik zbude ze 100 vydělaných'],c.dy>0&&['Dividenda',nf(c.dy,1)+' % ročně','na tomhle účtu se nepočítá'],c.rl&&c.rh&&['Za poslední rok',`${pr(c.rl,m)} až ${pr(c.rh,m)}`,'nejnižší a nejvyšší cena']]))||'';
- const kal=(K?.items||[]).filter(x=>x.k==k&&x.t=='vysledky');if(kal.length)h+='<h3>Co se blíží</h3>'+tab(kal.map(x=>['Výsledky firmy',den(x.d),x.odh?`čeká se zisk ${E(x.odh).replace('.',',')} na akcii${x.loni?', loni '+E(x.loni).replace('.',','):''}`:'']));
- const te=(H?.temata||[]).filter(x=>x.k?.includes(k));if(te.length)h+='<h3>Co s ní teď hýbe</h3>'+te.map(x=>`<p><b>${E(x.n)}.</b> ${E(x.co)} ${E(x.dopad)}</p>`).join('');
- const w=jm(k).split(/[ (]/)[0].toLowerCase(),zp=i?.[2]=='akcie'&&w.length>2?(C?.news||[]).filter(n=>new RegExp('(^|[^\\p{L}])'+w.replace(/[^\p{L}\d]/gu,'.'),'iu').test(n.title)):[];if(zp.length)h+='<h3>Zprávy</h3>'+zp.map(n=>`<p>${od(n.url,n.title)}<br><span class="sm mut">${E(n.source)}, ${E(n.text)}</span></p>`).join('');
- if(O.length)h+='<h3>Moje obchody s ní</h3>'+O.map(([o,j])=>radekO(o,j)).join('');if(P.length)h+='<h3>Všechna moje rozhodnutí o ní</h3>'+P.map(radekP).join('');
- return[E(jm(k)),h]}
-};
-const okno=$('okno');let cesta=[],por=0;
-async function ukaz(o,drz){const i=o.indexOf(':'),n=++por,y=drz?okno.scrollTop:0;$('zpet').hidden=cesta.length<2;if(!okno.open){okno.showModal()}if(!drz){$('ot').textContent='Načítám…';$('telo').innerHTML=''}
- let v;try{v=await POH[o.slice(0,i)]?.(o.slice(i+1))}catch(e){console.error(e)}if(n!=por)return;$('ot').innerHTML=v?v[0]:'Nejde zobrazit';$('telo').innerHTML=v?v[1]:'<p>K tomuhle teď podrobnosti nemám.</p>';okno.scrollTop=y}
-const otevri=o=>{if(cesta.at(-1)!=o)cesta.push(o);ukaz(o)};
-function klik(e){const t=e.target.closest('[data-o],[data-n],[data-r]');if(!t||!S)return;if(t.dataset.r){obdobi=+t.dataset.r;return ukaz(cesta.at(-1),true)}if(t.dataset.n){cesta[cesta.length-1]=t.dataset.n;return ukaz(t.dataset.n)}
- let o=t.dataset.o;if(t.id=='graf'&&e.type=='click'&&body.length){const x=e.clientX-t.getBoundingClientRect().left;o='g:'+body.reduce((b,v,i)=>Math.abs(v-x)<Math.abs(body[b]-x)?i:b,0)}if(!okno.open)cesta=[];otevri(o)}
-document.addEventListener('click',klik);$('graf').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();klik(e)}});
-$('zav').onclick=()=>okno.close();$('zpet').onclick=()=>{cesta.pop();ukaz(cesta.at(-1))};okno.addEventListener('click',e=>{if(e.target==okno)okno.close()});okno.addEventListener('close',()=>{cesta=[];por++});
-let posl='';async function nacti(){try{const r=await fetch(U+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(j.updated!=posl){posl=j.updated;S=j;draw()}}catch{if(!S)$('sub').textContent='Účet se nedaří načíst, za chvíli to zkusím znovu.'}}
-// novější verze aplikace se načte sama
-async function verze(){try{const t=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),n=(t.match(/name="verze" content="(\d+)"/)||[])[1];if(+n>+document.querySelector('meta[name=verze]').content){if(!$('okno').open)location.reload()}}catch{}}
-nacti();setInterval(nacti,6e4);setInterval(verze,6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden){nacti();verze()}});
-let lw=0;new ResizeObserver(()=>{const w=$('graf').parentElement.clientWidth;if(S&&w!=lw){lw=w;graf()}}).observe(document.body);
-}
-</script></body></html>
+// Ceny i účet Claude se stahují z větve denni-trh-data. Aplikace je jen ke čtení.
+const STORE=(()=>{
+const U='https://raw.githubusercontent.com/vaclavdostalik-rgb/moje-crm-soky/denni-trh-data/',D={market:{},close:{},days:{},trades:{}},L={};let C=null;
+const snap=c=>({docs:Object.entries(D[c]).map(([id,d])=>({id,data:()=>d})),metadata:{fromCache:false}}),em=c=>(L[c]||[]).forEach(f=>f(snap(c)));
+const doc=p=>{const [c,i]=p.split('/');return{onSnapshot(f){const g=()=>f({exists:!!D[c][i],data:()=>D[c][i]});(L[c]??=[]).push(g);g()}}};
+const collection=c=>({onSnapshot(f){(L[c]??=[]).push(f);if(Object.keys(D[c]).length)f(snap(c))}});
+const get=async n=>{const r=await fetch(U+n+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
+// obchody z účtu Claude převede do tvaru, se kterým počítá trade.js
+const FEE=.002,prevod=o=>Object.fromEntries(o.map((x,i)=>{const b=x.typ=='nákup',fee=x.czk*FEE/(b?1+FEE:1-FEE);return['c'+String(i).padStart(6,'0'),{i,side:b?'buy':'sell',key:x.k,type:'now',status:'done',qty:x.qty,px:x.cena,cas:x.cas,fee,czk:x.czk,fx:(b?x.czk-fee:x.czk+fee)/(x.qty*x.cena),day:x.ts.slice(0,10),ts:Date.parse(x.ts),note:x.proc,prikaz:x.prikaz}]}));
+let posl='',den='';
+async function load(){const [m,c]=await Promise.all([get('ceny.json'),get('claude.json')]);if(!m.items||!c.hist)throw 0;const nov=c.updated!=C?.updated;C=c;D.trades=prevod(c.obchody);if(m.updated==posl){if(nov)em('trades');return null}const h=await get('historie.json');if(!h.close)throw 0;posl=m.updated;
+ const t1=h.ticks?.[0]?.t.slice(0,10)||'9999',K={};for(const d in h.close)K[d]={...h.close[d],d,ts:Date.parse(d+'T21:30:00Z')};D.close=K;D.ticks=(h.ticks||[]).map(({t,...v})=>({...v,d:t.slice(0,10),ts:Date.parse(t)}));D.sett=[...Object.values(K).filter(c=>c.d<t1),...D.ticks].sort((a,b)=>a.ts-b.ts);D.days=h.days;D.market={latest:m};em('close');em('days');(L.market||[]).forEach(f=>f());em('trades');const str=await get('strategie.json').catch(()=>null);
+ const q=n=>get(n).catch(()=>null),nd=m.updated.slice(0,10);if(den==nd)return{str};const [stat,kal,sazby]=await Promise.all([q('stat.json'),q('kalendar.json'),q('sazby.json')]);if(stat)den=nd;return{str,stat:stat?.items,kal:kal?.items,sazby}}
+return{db:{doc,collection},load,ucet:()=>C,ticks:()=>D.ticks||[],graf:k=>get('graf/'+k+'.json'),sett:()=>D.sett||[],ok:()=>true};
+})();
+</script>
+<script src="../denni-trh/sim.js?v=33"></script><script src="../denni-trh/trade.js?v=33"></script><script src="app.js?v=3"></script>
+<script>
+// když je na serveru novější verze, okno se samo načte znovu (ne uprostřed rozepsaného obchodu nebo výpočtu)
+(()=>{const mam=document.querySelector('meta[name=verze]').content;let kdy=0;
+async function over(){if(!location.protocol.startsWith('http')||Date.now()-kdy<6e4)return;kdy=Date.now();try{const t=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),n=(t.match(/name="verze" content="(\d+)"/)||[])[1];if(!n||+n<=+mam)return;if(document.querySelector('dialog[open]')||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||''))return;if(sessionStorage.getItem('verze')==n)return;sessionStorage.setItem('verze',n);location.replace(location.pathname+'?v='+n+location.hash)}catch{}}
+over();setInterval(over,3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)over()});addEventListener('focus',over)})();
+</script>
+</body></html>
