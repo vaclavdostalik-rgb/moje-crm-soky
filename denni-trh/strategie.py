@@ -4,7 +4,7 @@ jen když jsou nad průměrem 200 dní. Co zbude, jde do fondu. Pořadí akcií:
 30 % o kolik výš čekají cenu. Nutné je aspoň 60 % doporučení koupit, čekaný růst aspoň 5 %, cena nad průměrem 200 dní a nejvýš tři akcie z oboru.
 Výběr se dělá jednou za 28 dní, ať se zbytečně neobchoduje. Pojistka: co je ke konci obchodního dne 15 % pod nákupní cenou (nebo kdykoli 25 % pod ní),
 se hned prodá a peníze jdou do fondu. Fond pojistku nemá.
-Co už účet drží, zůstává, dokud patří mezi 25 nejlepších. Akcie koupená před méně než 28 dny se neprodává (kromě pojistky a obratu analytiků),
+Co už účet drží, zůstává, dokud patří mezi 25 nejlepších. Akcie koupená před méně než 28 dny se neprodává (kromě pojistky, obratu analytiků a přechodu na nová pravidla),
 jen se zmenší, když je o polovinu větší než cílový díl. Rozdíly pod 0,75 % účtu se nedorovnávají.
 Když u držené akcie začne převažovat „prodat“ a čekaná cena je pod dnešní, prodá se hned a peníze jdou do fondu.
 Obchody: jen za dnešní cenu a až se burza po otevření uklidní (Evropa od 10:00, USA od 16:30). Předtím se výběr jednou přepočítá
@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 OUT = sys.argv[1]
-START, FEE, VERZE = 100000, 0.002, 5
+START, FEE, VERZE = 100000, 0.002, 6
 DRZ_TOP, DRZ_DNI, VYBER_DNI, PRAH = 25, 28, 28, .0075
 STOP, NOUZE = .15, .25
 FOND, AKCIE, POCET, OBOR, NAVIC = .40, .40, 10, 3, {'gold': .10, 'btc': .10}
@@ -94,7 +94,7 @@ def rust(k):
 def cerstva(k):
     """Akcie koupená před méně než DRZ_DNI dny. U starších záznamů bez data se bere poslední nákup."""
     od = S['pos'][k].get('od') or max((o['d'] for o in S['obchody'] if o['k'] == k and o['typ'] == 'nákup'), default='2000-01-01')
-    return (datetime.fromisoformat(DNES) - datetime.fromisoformat(od)).days < DRZ_DNI
+    return not S.get('prechod') and (datetime.fromisoformat(DNES) - datetime.fromisoformat(od)).days < DRZ_DNI
 
 
 def nazor(k):
@@ -140,7 +140,7 @@ def vyber():
             w = round(S['pos'][k]['qty'] * czk(k) / hodnota(), 4)
             pridej(k, w if w <= 1.5 * AKCIE / POCET else AKCIE / POCET)
             duvod[k] = 'Koupeno nedávno. Nechávám ji aspoň 4 týdny, ať se neplatí zbytečné poplatky. Hlídá ji pojistka.'
-    for k in [k for k in poradi[:DRZ_TOP] if k in S['pos']] + poradi:
+    for k in [k for k in poradi[:DRZ_TOP] if k in S['pos'] and not S.get('prechod')] + poradi:
         if len(cil) >= POCET: break
         if k in cil or k in dnes_prodane or pocty.get(SEK.get(k), 0) >= OBOR: continue
         pridej(k, AKCIE / POCET)
@@ -156,6 +156,7 @@ if any(k not in C for k in ('etf', 'eurczk', 'usdczk', 'chfczk')) or len(ST) < 5
 if 'bench' not in S: S['bench'] = START / (1 + FEE) / czk('etf')
 posl = S.get('vyber', '')
 if S.get('verze') != VERZE or not posl or (NOW.weekday() < 5 and (NOW - datetime.fromisoformat(posl + 'T00:00:00').replace(tzinfo=NOW.tzinfo)).days >= VYBER_DNI):
+    if S.get('verze') != VERZE and posl: S['prechod'] = True  # nová pravidla: jednou se přejde rovnou na nejlepší podle brokerů
     v = vyber()
     if v:
         S['cil'], S['duvod'] = v
@@ -174,6 +175,9 @@ if S['ceka'] and S.get('overeno') != S['vyber'] and NOW.weekday() < 5 and C['etf
         stare = set(S['cil']); S['cil'], S['duvod'] = v
         S['ceka'], S['overeno'] = sorted(set(S['cil']) | set(S['pos'])), S['vyber']
         if stare != set(S['cil']): udalost('etf', 'termin', 'Výběr upravený podle dnešních cen: ' + ', '.join(I[k][0] for k in S['cil']) + '.')
+
+
+if S.get('overeno') == S['vyber']: S.pop('prechod', None)
 
 
 def rozdil(k): return S['cil'].get(k, 0) * hodnota() - (S['pos'][k]['qty'] * czk(k) if k in S['pos'] else 0)
