@@ -11613,7 +11613,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   const vr=n(q.vat),gross=q.lines.reduce((a,l)=>a+n(l.qty)*n(l.price),0),lineDisc=gross-t.sub,saveBase=lineDisc+t.disc,saveVat=saveBase*(1+vr/100);
   const rows=q.lines.map((l,i)=>`<tr><td>${i+1}</td><td><b>${E(l.desc)}</b>${l.note?`<div style="font-size:11.5px;color:#64748b;font-weight:400;margin-top:3px;line-height:1.35">${E(l.note)}</div>`:''}</td><td class="r">${f2(n(l.qty))}</td><td>${E(l.unit)}</td><td class="r">${f2(n(l.price))}</td>${hasD?`<td class="r">${n(l.disc)?f2(n(l.disc))+' %':''}</td>`:''}<td class="r">${f2(lineSum(l))}</td><td class="r">${f2(lineSum(l)*(1+vr/100))}</td></tr>`).join('');
   const txtH=q._txt?q._txt.map(b=>`<div class="note" style="margin-top:16px"><b>${E(b.h)}</b><br>${E(b.t)}</div>`).join(''):'';
-  const meta=[c.addr&&E(c.addr).replace(/\n/g,'<br>'),(c.ico?'IČO: '+E(c.ico):'')+(c.dic?' &nbsp; DIČ: '+E(c.dic):''),c.email&&E(c.email),c.tel&&E(c.tel),c.web&&E(c.web)].filter(Boolean).join('<br>');
+  const meta=[c.addr&&E(c.addr).replace(/\n/g,'<br>'),(c.ico?'IČO: '+E(c.ico):'')+(c.dic?' &nbsp; DIČ: '+E(c.dic):''),c.email&&E(c.email),c.tel&&E(c.tel),(c.web&&String(c.web).trim()!==String(c.name).trim()?c.web:'')&&E((c.web&&String(c.web).trim()!==String(c.name).trim()?c.web:''))].filter(Boolean).join('<br>');
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${E(q.no)}</title><style>
   @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#0f172a;margin:0;padding:28px;font-size:13px;line-height:1.45}
   .hd{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #0f766e;padding-bottom:14px}
@@ -11630,14 +11630,14 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   </style></head><body>
   <div class="hd"><div class="brand"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" width="66" height="66" viewBox="0 0 100 100"><rect width="100" height="100" rx="13" fill="#1f2a35"/><text x="50" y="63" text-anchor="middle" fill="#ffffff" font-family="Inter,-apple-system,Helvetica,Arial,sans-serif" font-size="43" font-weight="800" letter-spacing="-1">SB</text><rect x="17" y="76" width="22" height="6" fill="#2e8b57"/><rect x="39" y="76" width="22" height="6" fill="#1f6cb5"/><rect x="61" y="76" width="22" height="6" fill="#e07b1f"/></svg></div><div><div class="cn">${E(c.name)}</div><div class="cm">${meta}</div></div></div>
   <div class="dt"><h1>${E(q._title||(q._ord?(q._ord==='supp'?'OBJEDNÁVKA ZBOŽÍ':'PRODEJNÍ OBJEDNÁVKA'):'CENOVÁ NABÍDKA'))}</h1><div><b>č. ${E(q.no)}</b></div><div>${E(q._dlbl||'Datum')}: ${E(dcz(q.date))}</div>${q._hdr?q._hdr.map(s=>`<div>${E(s)}</div>`).join(''):q._ord?(q._exp?`<div>Požadované dodání: ${E(dcz(q._exp))}</div>`:''):`<div>Platnost do: ${E(validTo(q))}</div>`}</div></div>
-  <div class="two"><div class="bx"><div class="k">${q._ord==='supp'?'Odběratel':'Dodavatel'}</div><b>${E(c.name)}</b>${c.addr?'<br>'+E(c.addr).replace(/\n/g,'<br>'):''}${c.ico?'<br>IČO: '+E(c.ico):''}</div><div class="bx"><div class="k">${q._ord==='supp'?'Dodavatel':'Odběratel'}</div><b>${E(q.customer)}</b>${q._pi?'<br>'+E(q._pi).replace(/\n/g,'<br>'):''}</div></div>
+  <div class="two">${q._prov?`<div class="bx"><div class="k">${q._prov?'Příjemce provize (projektant)':q._ord==='supp'?'Dodavatel':'Odběratel'}</div><b>${E(q.customer)}</b>${q._pi?'<br>'+E(q._pi).replace(/\n/g,'<br>'):''}</div><div class="bx"><div class="k">${q._prov?'Plátce provize':q._ord==='supp'?'Odběratel':'Dodavatel'}</div><b>${E(c.name)}</b>${c.addr?'<br>'+E(c.addr).replace(/\n/g,'<br>'):''}${c.ico?'<br>IČO: '+E(c.ico):''}</div>`:`<div class="bx"><div class="k">${q._prov?'Plátce provize':q._ord==='supp'?'Odběratel':'Dodavatel'}</div><b>${E(c.name)}</b>${c.addr?'<br>'+E(c.addr).replace(/\n/g,'<br>'):''}${c.ico?'<br>IČO: '+E(c.ico):''}</div><div class="bx"><div class="k">${q._prov?'Příjemce provize (projektant)':q._ord==='supp'?'Dodavatel':'Odběratel'}</div><b>${E(q.customer)}</b>${q._pi?'<br>'+E(q._pi).replace(/\n/g,'<br>'):''}</div>`}</div>
   ${q.title?`<div style="margin-top:14px"><b>${q._ord?'Předmět objednávky':'Předmět nabídky'}:</b> ${E(q.title)}</div>`:''}
   ${q._txt?txtH:`  <table><thead><tr><th>#</th><th>Popis</th><th class="r">Množství</th><th>Jedn.</th><th class="r">Cena/jedn. bez DPH</th>${hasD?'<th class="r">Sleva</th>':''}<th class="r">Celkem bez DPH</th><th class="r">Celkem s DPH ${E(q.vat)} %</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="tot">${(lineDisc>0.005||n(q.discount))?`<div class="row"><span>Cena před slevami</span><span>${kc(gross)}</span></div>`:''}${lineDisc>0.005?`<div class="row"><span>Sleva na položkách</span><span>−${kc(lineDisc)}</span></div>`:''}${n(q.discount)?`<div class="row"><span>Další sleva ${E(q.discount)} %</span><span>−${kc(t.disc)}</span></div>`:''}<div class="row" style="border-top:1px solid #cbd5e1;margin-top:3px;padding-top:3px"><span><b>Cena celkem bez DPH</b></span><span><b>${kc(t.base)}</b></span></div><div class="row"><span>DPH ${E(q.vat)} %</span><span>${kc(t.vat)}</span></div><div class="row g"><span>Cena celkem s DPH</span><span>${kc(t.total)}</span></div>${q._paid!=null?`<div class="row"><span>Uhrazeno zálohou</span><span>−${kc(q._paid)}</span></div><div class="row g"><span>K úhradě</span><span>${kc(t.total-q._paid)}</span></div>`:''}</div>
   ${(saveBase>0.005&&!q._ord)?`<div class="sv"><b>Ušetříte ${kc(saveBase)} bez DPH</b> (${kc(saveVat)} s DPH)${gross?` &nbsp;·&nbsp; sleva celkem ${f2(saveBase/gross*100)} %`:''}</div>`:''}`}
   ${q.note?`<div class="note"><b>Poznámka a podmínky</b><br>${E(q.note)}</div>`:''}
   <div style="display:flex;justify-content:space-between;gap:20px"><div class="sg">${E(c.sign||'Za '+c.name)}</div>${q._recv?'<div class="sg">'+E(typeof q._recv==='string'?q._recv:'Zboží převzal (jméno, podpis, datum)')+'</div>':''}</div>
-  <div class="ft"><div>${c.bank?'Bankovní spojení: '+E(c.bank):''}</div><div style="text-align:right">${[c.email,c.tel,c.web].filter(Boolean).map(E).join(' · ')}</div></div>
+  <div class="ft"><div>${c.bank?'Bankovní spojení: '+E(c.bank):''}</div><div style="text-align:right">${[c.email,c.tel,(c.web&&String(c.web).trim()!==String(c.name).trim()?c.web:'')].filter(Boolean).map(E).join(' · ')}</div></div>
   </body></html>`;
  }
  function syncNote(){const q=Q.quotes.find(x=>x.id===cur),ta=document.getElementById('q-note');if(q&&ta&&typeof ta.value==='string'&&ta.value!==q.note&&ta.tagName==='TEXTAREA'){q.note=ta.value;save();}}
@@ -11677,7 +11677,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   const S=(v,s)=>({t:'s',v,s:s||0}),N=(v,s)=>({t:'n',v,s:s||2}),F=(f,v,s)=>({t:'n',f,v,s:s||2});
   const add=cells=>{R.push(cells);r++;return r;};
   add([S(c.name,4)]);
-  const meta=[c.addr&&c.addr.replace(/\n/g,', '),c.ico&&'IČO: '+c.ico,c.dic&&'DIČ: '+c.dic,c.email,c.tel,c.web].filter(Boolean).join(' | ');if(meta)add([S(meta)]);
+  const meta=[c.addr&&c.addr.replace(/\n/g,', '),c.ico&&'IČO: '+c.ico,c.dic&&'DIČ: '+c.dic,c.email,c.tel,(c.web&&String(c.web).trim()!==String(c.name).trim()?c.web:'')].filter(Boolean).join(' | ');if(meta)add([S(meta)]);
   add([]);add([S('CENOVÁ NABÍDKA č. '+q.no,4)]);
   add([S('Odběratel',1),S(q.customer)]);add([S('Předmět',1),S(q.title)]);add([S('Datum',1),S(dcz(q.date))]);add([S('Platnost do',1),S(validTo(q))]);add([]);
   const hdr=[S('#',5),S('Popis',5),S('Množství',5),S('Jedn.',5),S('Cena/jedn. Kč',5),S('Sleva %',5),S('Celkem Kč',5)];
@@ -11728,7 +11728,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   /* hlavička */
   x.fillStyle='#1f2a35';rr(M,y,84,84,11);x.fill();txt('SB',M+42,y+20,{sz:36,b:1,c:'#fff',al:'center'});['#2e8b57','#1f6cb5','#e07b1f'].forEach((c,i)=>{x.fillStyle=c;x.fillRect(M+14+i*19,y+64,i<2?19:18,5);});
   txt(c.name,M+104,y+4,{sz:36,b:1});
-  const meta=[c.addr&&c.addr.replace(/\n/g,', '),(c.ico?'IČO: '+c.ico:'')+(c.dic?'   DIČ: '+c.dic:''),[c.email,c.tel,c.web].filter(Boolean).join('  ·  ')].filter(s=>s&&s.trim());
+  const meta=[c.addr&&c.addr.replace(/\n/g,', '),(c.ico?'IČO: '+c.ico:'')+(c.dic?'   DIČ: '+c.dic:''),[c.email,c.tel,(c.web&&String(c.web).trim()!==String(c.name).trim()?c.web:'')].filter(Boolean).join('  ·  ')].filter(s=>s&&s.trim());
   meta.forEach((m,i)=>txt(m,M+104,y+48+i*24,{sz:18,c:'#475569'}));
   txt(q._title||(q._ord?(q._ord==='supp'?'OBJEDNÁVKA ZBOŽÍ':'PRODEJNÍ OBJEDNÁVKA'):'CENOVÁ NABÍDKA'),R,y,{sz:36,b:1,c:'#0f766e',al:'right'});
   txt('č. '+q.no,R,y+46,{sz:22,b:1,al:'right'});txt((q._dlbl||'Datum')+': '+dcz(q.date),R,y+76,{sz:20,al:'right'});if(q._hdr){q._hdr.forEach((s,i)=>txt(s,R,y+102+i*26,{sz:20,al:'right'}));}else if(q._ord){if(q._exp)txt('Požadované dodání: '+dcz(q._exp),R,y+102,{sz:20,al:'right'});}else txt('Platnost do: '+validTo(q),R,y+102,{sz:20,al:'right'});
@@ -11738,8 +11738,9 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   const sup=[c.name].concat(c.addr?c.addr.split('\n'):[]).concat(c.ico?['IČO: '+c.ico]:[]),cn1=wrap(q.customer,bw-32,22,1),cus=cn1.concat(q._pi?q._pi.split('\n').reduce((a,l)=>a.concat(wrap(l,bw-32,20,0)),[]):[]),sw_=q._ord==='supp';
   const bh=Math.max(sup.length,cus.length)*28+56;
   x.strokeStyle='#cbd5e1';x.lineWidth=2;rr(M,y,bw,bh,14);x.stroke();rr(M+bw+24,y,bw,bh,14);x.stroke();
-  txt(sw_?'ODBĚRATEL':'DODAVATEL',M+16,y+12,{sz:15,b:1,c:'#64748b'});txt(sw_?'DODAVATEL':'ODBĚRATEL',M+bw+40,y+12,{sz:15,b:1,c:'#64748b'});
-  sup.forEach((s,i)=>txt(s,M+16,y+40+i*28,{sz:i?20:22,b:!i}));cus.forEach((s,i)=>txt(s,M+bw+40,y+40+i*28,{sz:i<cn1.length?22:20,b:i<cn1.length}));
+  const pv_=!!q._prov,xS=pv_?M+bw+40:M+16,xC=pv_?M+16:M+bw+40;
+  txt(pv_?'PLÁTCE PROVIZE':sw_?'ODBĚRATEL':'DODAVATEL',xS,y+12,{sz:15,b:1,c:'#64748b'});txt(pv_?'PŘÍJEMCE PROVIZE (PROJEKTANT)':sw_?'DODAVATEL':'ODBĚRATEL',xC,y+12,{sz:15,b:1,c:'#64748b'});
+  sup.forEach((s,i)=>txt(s,xS,y+40+i*28,{sz:i?20:22,b:!i}));cus.forEach((s,i)=>txt(s,xC,y+40+i*28,{sz:i<cn1.length?22:20,b:i<cn1.length}));
   y+=bh+22;
   if(q.title){wrap((q._ord?'Předmět objednávky: ':'Předmět nabídky: ')+q.title,R-M,21,0).forEach(s=>{txt(s,M,y,{sz:21});y+=30;});y+=8;}
   if(q._txt){q._txt.forEach(b=>{const ls=String(b.t||'').split('\n').reduce((a,l)=>a.concat(wrap(l,R-M-24,21,0)),[]);if(y+ls.length*30+80>H-230)newPage();x.fillStyle='#0f766e';x.fillRect(M,y,5,ls.length*30+38);txt(b.h,M+20,y,{sz:22,b:1});y+=38;ls.forEach(s=>{txt(s,M+20,y,{sz:21});y+=30;});y+=26;});if(y>H-230)newPage();}else{
@@ -11776,7 +11777,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
   /* patičky */
   pages.forEach((p,i)=>{x=p.getContext('2d');x.textBaseline='top';x.strokeStyle='#cbd5e1';x.lineWidth=1;x.beginPath();x.moveTo(M,H-96);x.lineTo(R,H-96);x.stroke();
    if(c.bank)txt('Bankovní spojení: '+c.bank,M,H-84,{sz:17,c:'#475569'});
-   txt([c.email,c.tel,c.web].filter(Boolean).join('  ·  '),R,H-84,{sz:17,c:'#475569',al:'right'});
+   txt([c.email,c.tel,(c.web&&String(c.web).trim()!==String(c.name).trim()?c.web:'')].filter(Boolean).join('  ·  '),R,H-84,{sz:17,c:'#475569',al:'right'});
    txt(q.no+'  ·  strana '+(i+1)+'/'+pages.length,W/2,H-54,{sz:16,c:'#94a3b8',al:'center'});});
   return pages;
  }
@@ -11839,7 +11840,7 @@ const _op=window.openProjectModal;window.openProjectModal=function(id){const r=_
    {h:'Výpočet provize',t:vyp+`\n\nPROVIZE CELKEM: ${kc(c.amt)} (bez DPH)`},
    {h:'Podmínky výplaty',t:`Provize je splatná ${p.due||'po úhradě faktury zákazníkem'}, na základě faktury (daňového dokladu) vystavené projektantem na Soky-bet s.r.o. Pokud zákazník dodávku nezaplatí nebo ji zruší, nárok na provizi nevzniká. Konečná výše se řídí skutečně fakturovanou a uhrazenou dodávkou.`}];
   if(p.note)blocks.push({h:'Poznámka',t:p.note});
-  return Object.assign({},q,{no:q.no+'-P',_title:'PROVIZNÍ LIST',_ord:'supp',_hdr:['K nabídce č. '+q.no],customer:p.name||'Projektant',_pi:[p.ico?'IČO: '+p.ico:'',p.email||'',p.tel||''].filter(Boolean).join('\n'),title:'',note:'',lines:[],_txt:blocks,_recv:'Projektant (jméno, podpis, datum)'});}
+  return Object.assign({},q,{no:q.no+'-P',_title:'PROVIZNÍ LIST',_ord:'supp',_prov:1,_hdr:['K nabídce č. '+q.no],customer:p.name||'Projektant',_pi:[p.ico?'IČO: '+p.ico:'',p.email||'',p.tel||''].filter(Boolean).join('\n'),title:'',note:'',lines:[],_txt:blocks,_recv:'Projektant (jméno, podpis, datum)'});}
  function provCheck(){syncNote();const q=Q.quotes.find(x=>x.id===cur);if(!q)return null;const c=provCalc(q);if(!q.prov||!q.prov.name||!c||!c.amt){alert('Vyplň jméno projektanta a sazbu % nebo pevnou částku.');return null;}return q;}
  window.qProvPreview=()=>{const q=provCheck();if(!q)return;const d=provDoc(q);let pv=document.getElementById('q-pv');if(pv)pv.remove();
   pv=document.createElement('div');pv.id='q-pv';pv.style.cssText='position:fixed;inset:0;z-index:9500;background:#475569;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)';
