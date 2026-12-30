@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T05:09:56+01:00",
+ "updated": "2026-12-30T05:09:52+01:00",
  "items": {
   "2026-12-30|data|USA|Zásoby ropy": {
    "den": "2026-12-28",
@@ -542,6 +542,40 @@
     }
    ]
   },
+  "2027-02-03|vysledky|googl|": {
+   "den": "2026-12-30",
+   "veta": "Googlu se daří a cloud raketově roste, za umělou inteligenci ale utrácí víc, než mu zbývá.",
+   "body": [
+    "Minule tržby vzrostly o 25 % na 127,6 miliardy dolarů. Cloud, tedy pronájem výpočetního výkonu, se víc než zdvojnásobil.",
+    "Po zaplacení investic firmě za čtvrtletí chybělo 9,1 miliardy dolarů.",
+    "Letos investuje 195 až 205 miliard, příští rok má jít o výrazně víc. Rozhodne, kolik přesně a jestli cloud udrží tempo."
+   ],
+   "zdroje": [
+    {
+     "n": "9to5Google",
+     "u": "https://9to5google.com/2026/10/28/alphabet-q3-2026-earnings/"
+    },
+    {
+     "n": "MarketBeat",
+     "u": "https://marketbeat.com/instant-alerts/transcript-alphabet-q3-earnings-call-highlights-2026-10-29/"
+    }
+   ]
+  },
+  "2027-02-03|vysledky|jci|": {
+   "den": "2026-12-30",
+   "veta": "Výrobce klimatizací a chlazení pro velké budovy má rekord v zakázkách. Pomáhají mu datová centra.",
+   "body": [
+    "Minule tržby vzrostly o 10 % na 7,1 miliardy dolarů. Nasmlouvanou práci má za 23 miliard, o 43 % víc než před rokem.",
+    "Za toto čtvrtletí firma čeká zisk 1,15 až 1,20 dolaru na akcii a růst tržeb o 12 až 14 %.",
+    "Rozhodne, jestli zakázek dál přibývá a jestli firma potvrdí celoroční plán."
+   ],
+   "zdroje": [
+    {
+     "n": "Johnson Controls, SEC",
+     "u": "https://www.sec.gov/Archives/edgar/data/0000833444/000083344426000101/q4exh991xq4fy26earningsrel.htm"
+    }
+   ]
+  },
   "2027-02-03|vysledky|lly|": {
    "den": "2026-12-25",
    "veta": "Léky na hubnutí a cukrovku táhnou firmu nahoru a přidává se i nová tableta.",
@@ -554,6 +588,25 @@
     {
      "n": "Motley Fool",
      "u": "https://fool.com/investing/2026/12/02/eli-lilly-is-a-buy-before-2027-here-s-why"
+    }
+   ]
+  },
+  "2027-02-03|vysledky|nvo|": {
+   "den": "2026-12-30",
+   "veta": "Výrobci léku Wegovy pomáhá nová tableta na hubnutí, v USA ale musí zlevňovat.",
+   "body": [
+    "V listopadu zlepšil plán na rok 2026: tržby i provozní zisk se mají změnit o −2 až +2 %. Dřív čekal pokles až o 6 %.",
+    "V prosinci mu USA schválily silnější injekci na hubnutí Glemway. Naplno se má prodávat od ledna.",
+    "Od ledna v USA snižuje ceníkovou cenu Wegovy asi o polovinu. Hlavní proto bude výhled na rok 2027."
+   ],
+   "zdroje": [
+    {
+     "n": "Novo Nordisk, SEC",
+     "u": "https://www.sec.gov/Archives/edgar/data/0000353278/000162828026069805/caq32026.htm"
+    },
+    {
+     "n": "Stock Analysis",
+     "u": "https://stockanalysis.com/news/fda-approves-novo-glemway-obesity-shot/"
     }
    ]
   },
