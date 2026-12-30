@@ -1,76 +1,76 @@
 {
- "updated": "2026-12-29T06:44:56+01:00",
- "den": "2026-12-29",
- "nadpis": "Úder na Kubu a spor o čipy trhy jen lehce zchladily",
- "shrnuti": "Americké akcie v pondělí mírně klesly, index S&P 500 o 0,16 %. Náladu zhoršil americký úder na Kubu a chystané omezení vývozu čipů do Číny. V úterý ráno se už asijské burzy zvedly. Koruna je k euru nejslabší od března, a to hodnotu zahraničních akcií v korunách zvyšuje.",
+ "updated": "2026-12-30T06:49:33+01:00",
+ "den": "2026-12-30",
+ "nadpis": "Technologie táhly Ameriku dolů, Evropa se držela",
+ "shrnuti": "Americký index S&P 500 v úterý klesl o 0,3 %, hlavně kvůli velkým technologickým firmám a výrobcům čipů. Evropa a Praha mírně rostly. Ve středu ráno část asijských burz klesala. Večer vyjde zápis z jednání americké centrální banky, který napoví, jak to bude s úroky.",
  "temata": [
   {
-   "n": "Americký úder na Kubu",
-   "co": "USA v pondělí zasáhly vojenské cíle v Havaně. Nejvíc klesly firmy s výletními loděmi, celý trh jen málo. V úterý ráno asijské burzy rostly, protože Kuba hned neodpověděla.",
-   "dopad": "Zatím malý pokles, žádná panika. Kdyby se spor rozhořel, akcie by nejspíš klesly i s fondem.",
+   "n": "Výrobci čipů klesli před novým zákonem",
+   "co": "V pátek má v USA začít platit zákon, který Číně dál omezí přístup k pokročilým čipům a strojům na jejich výrobu. AMD ztratilo 1,5 %, Nvidia 1,2 %, Intel 1,6 %.",
+   "dopad": "Akcie výrobců čipů, třeba Broadcom, kvůli tomu mohou dál kolísat. Hodně záleží na tom, jak odpoví Čína.",
+   "smer": -1,
+   "k": [
+    "avgo",
+    "amd",
+    "nvda",
+    "intc",
+    "tsm",
+    "asml"
+   ]
+  },
+  {
+   "n": "Kyberútoky a pochybnosti o umělé inteligenci",
+   "co": "Google oznámil, že hacker ukradl kód dvou jeho modelů umělé inteligence. Akcie jeho majitele Alphabet klesly o 1,6 %. Investoři také pochybují, jak dlouho nadšení z umělé inteligence vydrží.",
+   "dopad": "Technologie mají ve světovém fondu velkou váhu. Když klesají, brzdí i fond.",
+   "smer": -1,
+   "k": [
+    "googl",
+    "msft",
+    "meta",
+    "ndx"
+   ]
+  },
+  {
+   "n": "Čeká se na zápis americké centrální banky",
+   "co": "V prosinci zvedla sazbu na 4 až 4,25 %. Trh čeká, že v roce 2027 přidá ještě aspoň dvakrát. Stát si tam na deset let půjčuje za 5,06 % ročně.",
+   "dopad": "Kdyby zápis zněl přísněji, než trh čeká, akcie by mohly klesnout. Vyšší úroky obvykle nejvíc vadí drahým technologiím a zlatu.",
    "smer": -1,
    "k": [
     "spx",
     "ndx",
-    "etf"
-   ]
-  },
-  {
-   "n": "Omezení vývozu čipů do Číny",
-   "co": "Zákon má začít platit kolem Nového roku i bez podpisu prezidenta Trumpa. Čína pohrozila odpovědí. Výrobci čipů v USA nejdřív klesali, do večera ale ztrátu smazali a Broadcom i AMD skončily v plusu.",
-   "dopad": "Pro výrobce čipů je to dál riziko. Záleží hlavně na tom, jak tvrdě Čína odpoví.",
-   "smer": -1,
-   "k": [
-    "amd",
-    "nvda",
-    "avgo",
-    "asml",
-    "tsm",
-    "intc"
-   ]
-  },
-  {
-   "n": "Úroky v USA mají dál růst",
-   "co": "Trh čeká, že americká centrální banka v roce 2027 zvedne sazby ještě aspoň dvakrát. Stát si tam na deset let půjčuje zhruba za 5 % ročně. Ve středu vyjde zápis z jejího prosincového jednání.",
-   "dopad": "Vyšší úroky brzdí hlavně drahé technologické akcie a zlato. Silnější dolar naopak zvedá cenu amerických akcií v korunách.",
-   "smer": -1,
-   "k": [
-    "msft",
-    "aapl",
-    "amzn",
-    "meta",
+    "etf",
     "gold"
    ]
   },
   {
-   "n": "Ropa zlevnila i přes napětí",
-   "co": "Ropa Brent v pondělí klesla o 0,6 % zhruba na 90 dolarů za barel. Trh čeká, že jí bude přebytek.",
-   "dopad": "Levnější ropa časem ubírá zisk ropným firmám. Nový konflikt by ji ale mohl rychle zdražit.",
-   "smer": -1,
+   "n": "Kuba: trhy zůstávají v klidu",
+   "co": "Pondělní americký úder dál tíží hlavně cestovní firmy. Podle analytika Société Générale má Kuba malé vazby na světovou ekonomiku a dodávky ropy výrazně neohrožuje. Ropa Brent zlevnila asi na 89 dolarů.",
+   "dopad": "Dopad na peníze je zatím malý. Levnější ropa pomáhá řidičům a firmám, ropným firmám časem ubírá zisk.",
+   "smer": 0,
    "k": [
+    "brent",
     "omv",
     "tte",
-    "xom",
-    "brent"
+    "xom"
    ]
   },
   {
-   "n": "Česko: slabší koruna, Praha rostla",
-   "co": "Euro stojí 24,53 Kč, nejvíc od března. Podle Komerční banky za to může nervozita po úderu na Kubu a silný dolar. Pražská burza přidala 0,55 %, ČEZ 1,7 %.",
-   "dopad": "Fond a zahraniční akcie mají díky slabší koruně v korunách vyšší hodnotu. Až koruna zase posílí, část toho zmizí.",
+   "n": "Česko: Praha rostla poosmé v řadě",
+   "co": "Index PX přidal 0,17 %. Moneta stoupla o 1,1 % a Erste o 0,5 %, ČEZ ale klesl o 1,2 %. Euro stojí asi 24,5 Kč, dolar 23 Kč.",
+   "dopad": "Koruna se skoro nehnula, takže hodnotu fondu a zahraničních akcií v korunách změnila jen málo.",
    "smer": 1,
    "k": [
-    "etf",
     "px",
-    "cez",
+    "moneta",
     "erste",
+    "cez",
     "kb"
    ]
   },
   {
-   "n": "Hypotéky trochu zlevnily",
-   "co": "Průměrná nabídka na začátku prosince klesla na 5,81 % po osmi měsících zdražování. Je to ale o 0,9 procentního bodu víc než před rokem. Sazba ČNB je 4 %.",
-   "dopad": "U půjčky 3,5 milionu Kč na 25 let klesla splátka asi o 319 Kč měsíčně. Na další zlevnění nemají odborníci jednotný názor.",
+   "n": "Hypotéky zůstávají drahé",
+   "co": "Průměrná nabídka na začátku prosince byla 5,81 %, o 0,9 procentního bodu víc než před rokem. Sazba ČNB je 4 % a znovu se o ní rozhoduje 4. února.",
+   "dopad": "Kdo si bere novou hypotéku nebo mu končí stará sazba, platí víc než před rokem.",
    "smer": 0,
    "k": [
     "kb",
@@ -83,7 +83,7 @@
   {
    "n": "Pomalý růst s výkyvy",
    "p": 55,
-   "co": "Zisky firem rostou, úroky přestanou stoupat během roku. Podle ankety Reuters čekají odborníci index S&P 500 na konci roku 2027 v průměru kolem 8 416 bodů, teď má 7 419."
+   "co": "Zisky firem rostou, úroky přestanou stoupat během roku. Podle ankety Reuters čekají odborníci index S&P 500 na konci roku 2027 v průměru kolem 8 416 bodů, teď má 7 393."
   },
   {
    "n": "Rok na místě",
@@ -123,6 +123,10 @@
    "v": 8300
   },
   {
+   "n": "Jefferies",
+   "v": 8200
+  },
+  {
    "n": "JPMorgan",
    "v": 7700
   },
@@ -141,6 +145,11 @@
    "d": "2027-01-06",
    "n": "Inflace v eurozóně",
    "co": "Vyšší číslo znamená dražší peníze i v Evropě."
+  },
+  {
+   "d": "2027-01-14",
+   "n": "Výsledky banky JPMorgan",
+   "co": "První z velkých firem ukáže, jak se jí v USA dařilo na konci roku."
   },
   {
    "d": "2027-01-27",
@@ -546,13 +555,13 @@
    "drz": null,
    "prod": null,
    "verdikt": "spis koupit",
-   "cil": 83.26,
-   "cena": 76.72,
+   "cil": 83.76,
+   "cena": 70.56,
    "mena": "CHF",
-   "den": "2026-12-11",
+   "den": "2026-12-18",
    "zdroj": {
     "n": "MarketScreener",
-    "u": "https://uk.marketscreener.com/quote/stock/HOLCIM-LTD-2956274/consensus/"
+    "u": "https://www.marketscreener.com/quote/stock/HOLCIM-LTD-2956274/consensus/"
    }
   },
   "sie": {
@@ -651,32 +660,77 @@
     "n": "TipRanks",
     "u": "https://www.tipranks.com/stocks/nvs/forecast"
    }
+  },
+  "hei": {
+   "kup": null,
+   "drz": null,
+   "prod": null,
+   "verdikt": "koupit",
+   "cil": 210.95,
+   "cena": 171.2,
+   "mena": "EUR",
+   "den": "2026-12-29",
+   "zdroj": {
+    "n": "MarketScreener",
+    "u": "https://www.marketscreener.com/quote/stock/HEIDELBERG-MATERIALS-AG-436180/consensus/"
+   }
+  },
+  "vig": {
+   "kup": null,
+   "drz": null,
+   "prod": null,
+   "verdikt": "koupit",
+   "cil": 82.44,
+   "cena": 82.3,
+   "mena": "EUR",
+   "den": "2026-12-18",
+   "zdroj": {
+    "n": "MarketScreener",
+    "u": "https://www.marketscreener.com/quote/stock/VIENNA-INSURANCE-GROUP-AG-6491671/consensus/"
+   }
+  },
+  "brk": {
+   "kup": 1,
+   "drz": 1,
+   "prod": 0,
+   "cil": 628.0,
+   "cena": 587.84,
+   "mena": "USD",
+   "den": "2026-12-24",
+   "zdroj": {
+    "n": "MarketBeat",
+    "u": "https://www.marketbeat.com/stocks/NYSE/BRK-B/forecast/"
+   }
   }
  },
  "zdroje": [
   {
-   "n": "Yahoo Finance: americké burzy 28. 12.",
-   "u": "https://finance.yahoo.com/markets/live/stock-market-today-monday-december-28-dow-sp-500-nasdaq-cuba-strike-143308358.html"
+   "n": "Pittsburgh Post-Gazette: americké burzy 29. 12.",
+   "u": "https://www.post-gazette.com/business/economy/stock-markets-today-december-29-2026-V27NEM334B3E5T2WCBUPFT24R4/"
   },
   {
-   "n": "The Company Chronicle: čipy a Kuba",
-   "u": "https://thecompanychronicle.com/story/stocks-close-chip-index-rises-cuba-china-curbs-december-28-2026"
+   "n": "Reuters přes Yahoo: Asie 30. 12.",
+   "u": "https://finance.yahoo.com/markets/world-indices/articles/asia-shares-stumble-dollar-steady-013311436.html"
   },
   {
-   "n": "Investing.com: Asie 29. 12.",
-   "u": "https://za.investing.com/news/stock-market-news/asia-stocks-rebound-as-investors-shrug-off-us-strikes-on-cuba-chip-curbs-4645165"
+   "n": "FXstreet.cz: dolar a zápis Fedu",
+   "u": "https://www.fxstreet.cz/forex-americky-dolar-dnes-mirne-posiluje-pred-zverejnenim-zapisu-fedu.html"
   },
   {
-   "n": "ČTK: pražská burza a koruna 28. 12.",
-   "u": "https://www.ceskenoviny.cz/zpravy/prazska-burza-po-vanocnich-svatcich-rostla-koruna-oslabila-vuci-euru-i-dolaru/2920347"
+   "n": "FXstreet.cz: pražská burza 29. 12.",
+   "u": "https://www.fxstreet.cz/zpravodajstvi-212534.html"
   },
   {
-   "n": "ČTK: hypotéky v prosinci",
+   "n": "Yahoo Finance: Needham a Disney",
+   "u": "https://finance.yahoo.com/markets/stocks/articles/needham-just-named-disney-top-203943391.html"
+  },
+  {
+   "n": "Journalarta: odhady pro S&P 500",
+   "u": "https://journalarta.com/en/2026/12/21/wall-street-strategists-trim-sp-500-forecasts-after-fed-hikes-but-still-see-a-13-gain-in-2027/"
+  },
+  {
+   "n": "ČTK: hypotéky v prosinci (z minulého rozboru)",
    "u": "https://www.ceskenoviny.cz/zpravy/hypoindex-prumerna-sazba-hypotek-v-prosinci-klesla-na-581-/2912835"
-  },
-  {
-   "n": "Investing.com: tipy bank na rok 2027",
-   "u": "https://www.investing.com/news/stock-market-news/5-big-analyst-ai-moves-micron-and-tesla-downgraded-2027-top-picks-unveiled-5083619"
   },
   {
    "n": "FinanceFeeds: odhady bank (z minulého rozboru)",
@@ -736,7 +790,8 @@
    "Bank of America"
   ],
   "dis": [
-   "Bank of America"
+   "Bank of America",
+   "Needham"
   ],
   "visa": [
    "KBW",
