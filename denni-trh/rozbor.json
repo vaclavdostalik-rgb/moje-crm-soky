@@ -66,9 +66,7 @@
     "kb",
     "moneta",
     "erste",
-    "cez",
-    "usdczk",
-    "eurczk"
+    "cez"
    ]
   },
   {
@@ -200,12 +198,9 @@
   {
    "od": "2026-12-31",
    "do": "2027-01-29",
-   "co": "Euro bude stát méně než 24,60 Kč",
+   "co": "Euro bude podle kurzu ČNB stát méně než 24,60 Kč",
    "p": 65,
    "proc": "Teď stojí asi 24,49 Kč a koruna se k euru obvykle hýbe jen málo.",
-   "k": "eurczk",
-   "smer": "pod",
-   "hodnota": 24.6,
    "ok": null
   }
  ],
