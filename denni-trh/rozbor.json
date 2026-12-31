@@ -1,70 +1,74 @@
 {
- "updated": "2026-12-30T06:49:33+01:00",
- "den": "2026-12-30",
- "nadpis": "Technologie táhly Ameriku dolů, Evropa se držela",
- "shrnuti": "Americký index S&P 500 v úterý klesl o 0,3 %, hlavně kvůli velkým technologickým firmám a výrobcům čipů. Evropa a Praha mírně rostly. Ve středu ráno část asijských burz klesala. Večer vyjde zápis z jednání americké centrální banky, který napoví, jak to bude s úroky.",
+ "updated": "2026-12-31T06:49:54+01:00",
+ "den": "2026-12-31",
+ "nadpis": "Amerika klesla potřetí v řadě, úroky mají dál růst",
+ "shrnuti": "Americký index S&P 500 ve středu klesl o 0,8 % a oslabila většina jeho akcií. Zápis z jednání americké centrální banky ukázal, že skoro všichni její členové čekají další zvyšování úroků. Evropa mírně rostla, Praha zakončila rok beze změny. Dnes se v USA obchoduje letos naposledy, na Nový rok je tam zavřeno.",
  "temata": [
   {
-   "n": "Výrobci čipů klesli před novým zákonem",
-   "co": "V pátek má v USA začít platit zákon, který Číně dál omezí přístup k pokročilým čipům a strojům na jejich výrobu. AMD ztratilo 1,5 %, Nvidia 1,2 %, Intel 1,6 %.",
-   "dopad": "Akcie výrobců čipů, třeba Broadcom, kvůli tomu mohou dál kolísat. Hodně záleží na tom, jak odpoví Čína.",
+   "n": "Americké úroky mají dál růst",
+   "co": "Podle zápisu z prosincového jednání považují skoro všichni členové americké centrální banky další zvýšení za pravděpodobně vhodné. Pár z nich by připustilo i větší krok, kdyby inflace neklesala. Trh dává lednovému zvýšení asi 85% šanci.",
+   "dopad": "Vyšší úroky zdražují firmám půjčky a obvykle brzdí ceny akcií. Světový fond se ve středu obchodoval jen do dvou odpoledne, takže americký pokles v jeho ceně ještě není.",
+   "smer": -1,
+   "k": [
+    "spx",
+    "ndx",
+    "dji",
+    "etf"
+   ]
+  },
+  {
+   "n": "Velké technologie dál ztrácely",
+   "co": "Meta klesla o 2,3 %, Nvidia o 2,5 %, Alphabet o 1,2 % a Broadcom o 1,1 %. Investoři se bojí, že se umělá inteligence staví za příliš mnoho půjčených peněz. Microsoft se udržel těsně v plusu.",
+   "dopad": "Akcie technologických firem na účtu kvůli tomu ztratily část hodnoty. Mají velkou váhu i ve světovém fondu.",
+   "smer": -1,
+   "k": [
+    "meta",
+    "nvda",
+    "googl",
+    "avgo",
+    "amzn",
+    "msft"
+   ]
+  },
+  {
+   "n": "Nový zákon o čipech pro Čínu",
+   "co": "Zákon, který Číně omezí přístup k pokročilým americkým čipům, začíná platit kolem Nového roku. Podle agentur to zhoršuje výhled výrobců čipů.",
+   "dopad": "Akcie výrobců čipů mohou dál kolísat. Hodně záleží na tom, jak odpoví Čína.",
    "smer": -1,
    "k": [
     "avgo",
-    "amd",
     "nvda",
+    "amd",
     "intc",
     "tsm",
     "asml"
    ]
   },
   {
-   "n": "Kyberútoky a pochybnosti o umělé inteligenci",
-   "co": "Google oznámil, že hacker ukradl kód dvou jeho modelů umělé inteligence. Akcie jeho majitele Alphabet klesly o 1,6 %. Investoři také pochybují, jak dlouho nadšení z umělé inteligence vydrží.",
-   "dopad": "Technologie mají ve světovém fondu velkou váhu. Když klesají, brzdí i fond.",
+   "n": "Ropa zlevnila na 87 dolarů",
+   "co": "Brent klesl asi o 2,6 %, protože zásoby ropy v USA nečekaně vzrostly. Útoky na ropná zařízení v Saúdské Arábii cenu nezvedly.",
+   "dopad": "Levnější ropa pomáhá řidičům a firmám, ropným firmám ubírá zisk. V Česku ale končí cenové stropy paliv a podle ekonoma, kterého cituje iROZHLAS, nafta zdraží o víc než dvě koruny.",
    "smer": -1,
-   "k": [
-    "googl",
-    "msft",
-    "meta",
-    "ndx"
-   ]
-  },
-  {
-   "n": "Čeká se na zápis americké centrální banky",
-   "co": "V prosinci zvedla sazbu na 4 až 4,25 %. Trh čeká, že v roce 2027 přidá ještě aspoň dvakrát. Stát si tam na deset let půjčuje za 5,06 % ročně.",
-   "dopad": "Kdyby zápis zněl přísněji, než trh čeká, akcie by mohly klesnout. Vyšší úroky obvykle nejvíc vadí drahým technologiím a zlatu.",
-   "smer": -1,
-   "k": [
-    "spx",
-    "ndx",
-    "etf",
-    "gold"
-   ]
-  },
-  {
-   "n": "Kuba: trhy zůstávají v klidu",
-   "co": "Pondělní americký úder dál tíží hlavně cestovní firmy. Podle analytika Société Générale má Kuba malé vazby na světovou ekonomiku a dodávky ropy výrazně neohrožuje. Ropa Brent zlevnila asi na 89 dolarů.",
-   "dopad": "Dopad na peníze je zatím malý. Levnější ropa pomáhá řidičům a firmám, ropným firmám časem ubírá zisk.",
-   "smer": 0,
    "k": [
     "brent",
+    "xom",
     "omv",
-    "tte",
-    "xom"
+    "tte"
    ]
   },
   {
-   "n": "Česko: Praha rostla poosmé v řadě",
-   "co": "Index PX přidal 0,17 %. Moneta stoupla o 1,1 % a Erste o 0,5 %, ČEZ ale klesl o 1,2 %. Euro stojí asi 24,5 Kč, dolar 23 Kč.",
-   "dopad": "Koruna se skoro nehnula, takže hodnotu fondu a zahraničních akcií v korunách změnila jen málo.",
-   "smer": 1,
+   "n": "Česko: Praha za rok ztratila 2 %",
+   "co": "Index PX ve středu stagnoval, za celý rok klesl o 2,13 %. Komerční banka přidala 0,6 % a Moneta 0,7 %. Koruna k euru mírně posílila na 24,47 Kč, k dolaru oslabila na 23,06 Kč.",
+   "dopad": "Dražší dolar trochu zmírnil ztrátu amerických akcií v korunách. Silnější koruna k euru naopak nepatrně ubrala evropským.",
+   "smer": 0,
    "k": [
     "px",
+    "kb",
     "moneta",
     "erste",
     "cez",
-    "kb"
+    "usdczk",
+    "eurczk"
    ]
   },
   {
@@ -83,7 +87,7 @@
   {
    "n": "Pomalý růst s výkyvy",
    "p": 55,
-   "co": "Zisky firem rostou, úroky přestanou stoupat během roku. Podle ankety Reuters čekají odborníci index S&P 500 na konci roku 2027 v průměru kolem 8 416 bodů, teď má 7 393."
+   "co": "Zisky firem rostou, úroky přestanou stoupat během roku. Podle ankety Reuters čekají odborníci index S&P 500 na konci roku 2027 v průměru kolem 8 416 bodů, teď má 7 331."
   },
   {
    "n": "Rok na místě",
@@ -137,14 +141,14 @@
  ],
  "sledovat": [
   {
-   "d": "2026-12-30",
-   "n": "Zápis z jednání Fedu",
-   "co": "Napoví, kolikrát chce banka v roce 2027 ještě zvyšovat úroky."
-  },
-  {
    "d": "2027-01-06",
    "n": "Inflace v eurozóně",
    "co": "Vyšší číslo znamená dražší peníze i v Evropě."
+  },
+  {
+   "d": "2027-01-08",
+   "n": "Nová pracovní místa v USA",
+   "co": "Silná čísla by podpořila další zvyšování úroků, slabá by ho mohla zbrzdit."
   },
   {
    "d": "2027-01-14",
@@ -191,6 +195,17 @@
    "k": "brent",
    "smer": "pod",
    "hodnota": 90,
+   "ok": null
+  },
+  {
+   "od": "2026-12-31",
+   "do": "2027-01-29",
+   "co": "Euro bude stát méně než 24,60 Kč",
+   "p": 65,
+   "proc": "Teď stojí asi 24,49 Kč a koruna se k euru obvykle hýbe jen málo.",
+   "k": "eurczk",
+   "smer": "pod",
+   "hodnota": 24.6,
    "ok": null
   }
  ],
@@ -396,22 +411,22 @@
    "drz": 13,
    "prod": 0,
    "cil": 302.78,
-   "cena": 284.68,
+   "cena": 288.56,
    "mena": "USD",
-   "den": "2026-12-24",
+   "den": "2026-12-30",
    "zdroj": {
     "n": "MarketBeat",
     "u": "https://www.marketbeat.com/stocks/NYSE/MCD/forecast/"
    }
   },
   "wmt": {
-   "kup": 36,
+   "kup": 35,
    "drz": 4,
    "prod": 0,
-   "cil": 136.5,
-   "cena": 124.36,
+   "cil": 136.83,
+   "cena": 124.61,
    "mena": "USD",
-   "den": "2026-12-25",
+   "den": "2026-12-29",
    "zdroj": {
     "n": "MarketBeat",
     "u": "https://www.marketbeat.com/stocks/NASDAQ/WMT/forecast/"
@@ -705,36 +720,36 @@
  },
  "zdroje": [
   {
-   "n": "Pittsburgh Post-Gazette: americké burzy 29. 12.",
-   "u": "https://www.post-gazette.com/business/economy/stock-markets-today-december-29-2026-V27NEM334B3E5T2WCBUPFT24R4/"
+   "n": "Eurasia Business News: americké burzy 30. 12.",
+   "u": "https://eurasiabusinessnews.com/2026/12/31/stock-market-today-december-30-2026-wall-street-falls-for-a-third-day-after-hawkish-fed-minutes/"
   },
   {
-   "n": "Reuters přes Yahoo: Asie 30. 12.",
-   "u": "https://finance.yahoo.com/markets/world-indices/articles/asia-shares-stumble-dollar-steady-013311436.html"
+   "n": "Babypips: zápis Fedu, ropa a měny 30. 12.",
+   "u": "https://babypips.com/news/daily-financial-forex-market-recap-2026-12-30"
   },
   {
-   "n": "FXstreet.cz: dolar a zápis Fedu",
-   "u": "https://www.fxstreet.cz/forex-americky-dolar-dnes-mirne-posiluje-pred-zverejnenim-zapisu-fedu.html"
+   "n": "Investing.com přes Yahoo: Asie 31. 12.",
+   "u": "https://finance.yahoo.com/markets/world-indices/articles/asia-stocks-ease-ai-worries-040436927.html"
   },
   {
-   "n": "FXstreet.cz: pražská burza 29. 12.",
-   "u": "https://www.fxstreet.cz/zpravodajstvi-212534.html"
+   "n": "ČTK: koruna a pražská burza 30. 12.",
+   "u": "https://www.ceskenoviny.cz/zpravy/koruna-posilila-vuci-euru-ztracela-naopak-k-dolaru-burza-stagnovala/2921040"
   },
   {
-   "n": "Yahoo Finance: Needham a Disney",
-   "u": "https://finance.yahoo.com/markets/stocks/articles/needham-just-named-disney-top-203943391.html"
+   "n": "iROZHLAS: konec cenových stropů paliv",
+   "u": "https://www.irozhlas.cz/ekonomika/cenove-stropy-paliv-konci-nafta-zdrazi-o-vic-nez-dve-koruny-ceny-benzinu-se_2612301500_ako"
   },
   {
-   "n": "Journalarta: odhady pro S&P 500",
-   "u": "https://journalarta.com/en/2026/12/21/wall-street-strategists-trim-sp-500-forecasts-after-fed-hikes-but-still-see-a-13-gain-in-2027/"
+   "n": "Money.it: nejlepší tipy bank na rok 2027",
+   "u": "https://en.money.it/Analysts-top-stock-picks-for-2027-across-seven-sectors"
   },
   {
    "n": "ČTK: hypotéky v prosinci (z minulého rozboru)",
    "u": "https://www.ceskenoviny.cz/zpravy/hypoindex-prumerna-sazba-hypotek-v-prosinci-klesla-na-581-/2912835"
   },
   {
-   "n": "FinanceFeeds: odhady bank (z minulého rozboru)",
-   "u": "https://financefeeds.com/stock-market-forecast-2027-sp-500-targets-wall-street/"
+   "n": "Journalarta: odhady pro S&P 500 (z minulého rozboru)",
+   "u": "https://journalarta.com/en/2026/12/21/wall-street-strategists-trim-sp-500-forecasts-after-fed-hikes-but-still-see-a-13-gain-in-2027/"
   }
  ],
  "tipy": {
@@ -809,7 +824,8 @@
    "Goldman Sachs"
   ],
   "asml": [
-   "Bank of America"
+   "Bank of America",
+   "Wells Fargo"
   ]
  }
 }
