@@ -1,34 +1,19 @@
 {
- "updated": "2026-12-30T05:09:52+01:00",
+ "updated": "2026-12-31T05:10:07+01:00",
  "items": {
-  "2026-12-30|data|USA|Zásoby ropy": {
-   "den": "2026-12-28",
-   "veta": "Minule zásoby ropy v USA nečekaně vzrostly. Teď se ukáže, jestli to pokračuje.",
-   "body": [
-    "Za týden do 18. prosince přibylo asi 800 tisíc barelů. Celkem jich je 423 milionů, což je na tuto dobu běžné.",
-    "Ropa Brent stojí zhruba 91 dolarů, skoro o polovinu víc než před rokem.",
-    "Cenu teď ovlivňuje hlavně napětí v Hormuzském průlivu. Samotné zásoby proto mohou zapadnout."
-   ],
-   "zdroje": [
-    {
-     "n": "OilPrice.com",
-     "u": "https://oilprice.com/Energy/Crude-Oil/EIA-Shows-US-Petroleum-Inventories-Resume-Their-Climb.html"
-    },
-    {
-     "n": "Trading Economics",
-     "u": "https://tradingeconomics.com/commodity/brent-crude-oil"
-    }
-   ]
-  },
   "2026-12-31|data|USA|Nové žádosti o podporu": {
-   "den": "2026-12-28",
-   "veta": "V USA se propouští velmi málo. Žádostí o podporu je nejméně za desítky let.",
+   "den": "2026-12-31",
+   "veta": "V USA se dál propouští velmi málo. Dnes se čeká jen mírné zvýšení počtu žádostí.",
    "body": [
-    "Naposledy přišlo 181 tisíc nových žádostí za týden, čekalo se 190 tisíc.",
-    "Tak nízko byly letos už na konci listopadu, předtím naposledy v roce 1969.",
+    "Za týden do 19. prosince přišlo 181 tisíc nových žádostí o podporu, stejně jako o týden dřív. Čekalo se 190 tisíc.",
+    "Podporu dlouhodoběji pobírá asi 1,65 milionu lidí, o 19 tisíc méně než o týden dřív.",
     "Kolem svátků čísla kolísají, jeden týden proto moc neznamená. Důležité by bylo, kdyby žádostí začalo přibývat."
    ],
    "zdroje": [
+    {
+     "n": "Trading Economics",
+     "u": "https://tradingeconomics.com/united-states/jobless-claims"
+    },
     {
      "n": "Yahoo Finance",
      "u": "https://finance.yahoo.com/economy/articles/us-weekly-jobless-claims-unexpectedly-151835892.html"
@@ -231,6 +216,25 @@
     }
    ]
   },
+  "2027-01-07|data|USA|Nové žádosti o podporu": {
+   "den": "2026-12-31",
+   "veta": "Žádostí o podporu je v USA velmi málo, firmy tedy zatím skoro nepropouštějí.",
+   "body": [
+    "Za týden do 19. prosince jich bylo 181 tisíc. Průměr za čtyři týdny byl 184,5 tisíce.",
+    "Další číslo vyjde 31. prosince, tohle přijde o týden později.",
+    "Svátky údaje zkreslují. Víc napoví až několik týdnů po sobě a páteční zpráva o práci."
+   ],
+   "zdroje": [
+    {
+     "n": "Trading Economics",
+     "u": "https://tradingeconomics.com/united-states/jobless-claims"
+    },
+    {
+     "n": "Americký statistický úřad práce",
+     "u": "https://www.bls.gov/news.release/empsit.nr0.htm"
+    }
+   ]
+  },
   "2027-01-07|data|USA|Nálada v průmyslu (PMI)": {
    "den": "2026-12-29",
    "veta": "Pozor, tohle číslo se týká amerických služeb, ne průmyslu. Naposledy bylo silné.",
@@ -251,6 +255,55 @@
     {
      "n": "Stock Analysis",
      "u": "https://stockanalysis.com/news/sp-global-flash-us-pmi-december-2026/"
+    }
+   ]
+  },
+  "2027-01-08|data|Eurozóna|Maloobchodní tržby": {
+   "den": "2026-12-31",
+   "veta": "Lidé v eurozóně v říjnu nakoupili o něco víc, za celý rok ale nákupy skoro nevzrostly.",
+   "body": [
+    "Proti září se prodalo o 0,4 % víc zboží. Proti loňskému říjnu jen o 0,1 %.",
+    "Teď přijde listopad, kdy bývají velké slevy.",
+    "Ukáže se, jestli lidé utrácejí víc, nebo spíš šetří."
+   ],
+   "zdroje": [
+    {
+     "n": "Eurostat",
+     "u": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-04122026-ap"
+    },
+    {
+     "n": "Eurostat na síti X",
+     "u": "https://x.com/EU_Eurostat/status/2128791432408584262"
+    }
+   ]
+  },
+  "2027-01-08|data|USA|Nezaměstnanost": {
+   "den": "2026-12-31",
+   "veta": "Nezaměstnanost v USA je nízká, i když nových míst skoro nepřibývá.",
+   "body": [
+    "V listopadu byla 4 %, před rokem 4,5 %. Bez práce bylo 6,9 milionu lidí.",
+    "Hodinové mzdy za rok vzrostly o 3 %.",
+    "Teď přijde prosinec. Úřad zároveň přepočítá údaje za posledních pět let, takže se mohou změnit i starší čísla."
+   ],
+   "zdroje": [
+    {
+     "n": "Americký statistický úřad práce",
+     "u": "https://www.bls.gov/news.release/empsit.nr0.htm"
+    }
+   ]
+  },
+  "2027-01-08|data|USA|Nová pracovní místa (NFP)": {
+   "den": "2026-12-31",
+   "veta": "V USA skoro nepřibývají pracovní místa. Prosinec ukáže, jestli to trvá.",
+   "body": [
+    "V listopadu jich ubylo 6 tisíc, tedy prakticky žádná změna. V říjnu přibylo 144 tisíc.",
+    "Údaje za září a říjen úřad dodatečně snížil, dohromady o 78 tisíc míst.",
+    "Je to jedna z nejsledovanějších zpráv měsíce. Americká centrální banka podle ní zvažuje, co s úroky. Rozhoduje 27. ledna."
+   ],
+   "zdroje": [
+    {
+     "n": "Americký statistický úřad práce",
+     "u": "https://www.bls.gov/news.release/empsit.nr0.htm"
     }
    ]
   },
@@ -672,6 +725,21 @@
     {
      "n": "Finimize",
      "u": "https://finimize.com/content/aapl-asset-snapshot"
+    }
+   ]
+  },
+  "2027-02-04|vysledky|amzn|": {
+   "den": "2026-12-31",
+   "veta": "Amazonu rychle roste cloud, investice do umělé inteligence ale spolykají víc, než vydělá.",
+   "body": [
+    "Minule tržby vzrostly o 12 % na 201,9 miliardy dolarů. Cloud, tedy pronájem výpočetního výkonu, přidal 39 %.",
+    "Za poslední rok firmě po investicích chybělo 42,4 miliardy dolarů.",
+    "Teď firma čeká tržby 240 až 247 miliard. Rozhodne tempo cloudu a kolik bude chtít letos investovat."
+   ],
+   "zdroje": [
+    {
+     "n": "Amazon",
+     "u": "https://www.aboutamazon.com/news/company-news/amazon-earnings-q3-2026-report"
     }
    ]
   }
