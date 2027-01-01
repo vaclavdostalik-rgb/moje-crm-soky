@@ -156,6 +156,31 @@
     }
    ],
    "prikazy": []
+  },
+  {
+   "id": "2027-01-01",
+   "ts": "2027-01-01T14:38:36+01:00",
+   "nadpis": "Nový rok: burzy jsou zavřené, nic neměním. Na fond ztrácím 460 Kč",
+   "nazor": "Mám 99 959 Kč, tedy o 41 Kč méně než na začátku, a samotný světový fond by měl 100 419 Kč. Ztrácím na něj 460 Kč, víc než včera, a všechny čtyři moje firmy jsou zatím pod nákupní cenou. Část rozdílu je jen v načasování: cena fondu je ze středy, kdežto moje americké akcie už mají v ceně i čtvrteční pokles. Burzy jsou dnes zavřené a ceny akcií staré, proto podle svých pravidel neobchoduji; znovu se obchoduje v pondělí 4. ledna. Žádná z podmínek, kdy bych uznal omyl, se podle toho, co jsem našel, nenaplnila. Nejvíc hlídám TSMC: 10. ledna končí odklad přísnějších čínských pravidel pro vzácné kovy a 14. ledna má firma podle mého kalendáře oznámit výsledky. U Googlu krádež kódu podle zpráv vyšetřují americké úřady a pořád není jasné, kolik toho zloděj získal. Nejsem si jistý, jestli nemám v technologiích moc peněz, když si americký stát na deset let půjčuje už za 5,21 % a dražší peníze jim škodí; zprávy jsem četl jen ve výtahu z vyhledávače.",
+   "zdroje": [
+    {
+     "n": "Yahoo Finance: americké akcie na konci roku 2026 (jen výtah)",
+     "u": "https://finance.yahoo.com/markets/stocks/articles/stocks-slide-end-bumpy-2026-215406862.html"
+    },
+    {
+     "n": "InvestingLive: 10. leden a čínské vzácné kovy (jen výtah)",
+     "u": "https://investinglive.com/stocks/china-vows-chip-law-retaliation-but-january-10-is-the-first-real-rare-earth-test/"
+    },
+    {
+     "n": "Defense World: vyšetřování krádeže kódu Googlu (jen výtah)",
+     "u": "https://www.defenseworld.net/2027/01/01/alphabet-googl-shares-fall-after-report-of-federal-probe-into-gemini-code-theft.html"
+    },
+    {
+     "n": "InvestingLive: nejasný rozsah krádeže u Googlu (jen výtah)",
+     "u": "https://investinglive.com/news/google-s-gemini-ai-code-was-stolen-wall-street-still-doesn-t-know-how-bad-it-is/"
+    }
+   ],
+   "prikazy": []
   }
  ]
 }
