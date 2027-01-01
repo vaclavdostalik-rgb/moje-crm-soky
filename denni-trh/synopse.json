@@ -1,34 +1,19 @@
 {
- "updated": "2026-12-31T05:10:07+01:00",
+ "updated": "2027-01-01T05:15:01+01:00",
  "items": {
-  "2026-12-31|data|USA|Nové žádosti o podporu": {
-   "den": "2026-12-31",
-   "veta": "V USA se dál propouští velmi málo. Dnes se čeká jen mírné zvýšení počtu žádostí.",
-   "body": [
-    "Za týden do 19. prosince přišlo 181 tisíc nových žádostí o podporu, stejně jako o týden dřív. Čekalo se 190 tisíc.",
-    "Podporu dlouhodoběji pobírá asi 1,65 milionu lidí, o 19 tisíc méně než o týden dřív.",
-    "Kolem svátků čísla kolísají, jeden týden proto moc neznamená. Důležité by bylo, kdyby žádostí začalo přibývat."
-   ],
-   "zdroje": [
-    {
-     "n": "Trading Economics",
-     "u": "https://tradingeconomics.com/united-states/jobless-claims"
-    },
-    {
-     "n": "Yahoo Finance",
-     "u": "https://finance.yahoo.com/economy/articles/us-weekly-jobless-claims-unexpectedly-151835892.html"
-    }
-   ]
-  },
   "2027-01-04|data|Eurozóna|Nálada v průmyslu (PMI)": {
-   "den": "2026-12-25",
+   "den": "2027-01-01",
    "veta": "Průmysl v eurozóně roste jen pomalu a v prosinci zklamal.",
    "body": [
-    "Předběžně vyšlo 52,1 bodu, v listopadu to bylo 53,0.",
+    "Předběžně vyšlo za prosinec 52,1 bodu, čekalo se 52,9. V listopadu to bylo 53,0. Nad 50 bodů znamená růst.",
     "Slábne i celá ekonomika včetně služeb: 51,3 bodu místo čekaných 52.",
     "Jde o konečné potvrzení. Zajímavé bude, jen když se číslo výrazně změní."
    ],
    "zdroje": [
+    {
+     "n": "FXStreet, průmysl eurozóny",
+     "u": "https://www.fxstreet.com/news/eurozone-hcob-manufacturing-pmi-comes-lower-at-521-vs-529-estimates-202612160903"
+    },
     {
      "n": "FXStreet",
      "u": "https://www.fxstreet.com/news/euro-declines-against-canadian-dollar-after-weaker-pmi-data-from-eurozone-germany-202612160918"
@@ -36,7 +21,7 @@
    ]
   },
   "2027-01-04|data|Německo|Nálada v průmyslu (PMI)": {
-   "den": "2026-12-25",
+   "den": "2027-01-01",
    "veta": "Německý průmysl v prosinci prudce zpomalil, pořád ale mírně roste.",
    "body": [
     "Předběžný výsledek byl 52,1 bodu. V listopadu to bylo 55,1 a čekalo se 54,8.",
@@ -220,14 +205,14 @@
    "den": "2026-12-31",
    "veta": "Žádostí o podporu je v USA velmi málo, firmy tedy zatím skoro nepropouštějí.",
    "body": [
-    "Za týden do 19. prosince jich bylo 181 tisíc. Průměr za čtyři týdny byl 184,5 tisíce.",
-    "Další číslo vyjde 31. prosince, tohle přijde o týden později.",
+    "Za týden do 19. prosince jich bylo 181 tisíc. Průměr za čtyři týdny je nejnižší od roku 1969.",
+    "Novější číslo mělo vyjít 31. prosince, v tomhle souhrnu ještě není.",
     "Svátky údaje zkreslují. Víc napoví až několik týdnů po sobě a páteční zpráva o práci."
    ],
    "zdroje": [
     {
-     "n": "Trading Economics",
-     "u": "https://tradingeconomics.com/united-states/jobless-claims"
+     "n": "Stock Analysis",
+     "u": "https://stockanalysis.com/news/jobless-claims-december-23-2026/"
     },
     {
      "n": "Americký statistický úřad práce",
@@ -304,6 +289,21 @@
     {
      "n": "Americký statistický úřad práce",
      "u": "https://www.bls.gov/news.release/empsit.nr0.htm"
+    }
+   ]
+  },
+  "2027-01-11|data|Německo|Průmyslová výroba": {
+   "den": "2027-01-01",
+   "veta": "Německé továrny v říjnu vyrobily citelně méně, hlavně kvůli autům.",
+   "body": [
+    "Výroba klesla proti září o 2,8 % a proti loňskému říjnu o 2,4 %.",
+    "Automobilky ubraly 12,3 %. Měsíc předtím ale prudce přidaly, takže část poklesu je jen návrat zpět.",
+    "Teď přijde listopad. Ukáže, jestli šlo o jednorázový výkyv, nebo průmysl opravdu slábne."
+   ],
+   "zdroje": [
+    {
+     "n": "Německý statistický úřad",
+     "u": "https://www.destatis.de/EN/Press/2026/12/PE26_426_421.html"
     }
    ]
   },
@@ -399,6 +399,21 @@
     {
      "n": "MarketScale",
      "u": "https://www.marketscale.com/industries/transportation/boeing-737-line-will-not-reach-500-deliveries-this-year"
+    }
+   ]
+  },
+  "2027-01-26|vysledky|jci|": {
+   "den": "2026-12-30",
+   "veta": "Výrobce klimatizací a chlazení pro velké budovy má rekord v zakázkách. Pomáhají mu datová centra.",
+   "body": [
+    "Minule tržby vzrostly o 10 % na 7,1 miliardy dolarů. Nasmlouvanou práci má za 23 miliard, o 43 % víc než před rokem.",
+    "Za toto čtvrtletí firma čeká zisk 1,15 až 1,20 dolaru na akcii a růst tržeb o 12 až 14 %.",
+    "Rozhodne, jestli zakázek dál přibývá a jestli firma potvrdí celoroční plán."
+   ],
+   "zdroje": [
+    {
+     "n": "Johnson Controls, SEC",
+     "u": "https://www.sec.gov/Archives/edgar/data/0000833444/000083344426000101/q4exh991xq4fy26earningsrel.htm"
     }
    ]
   },
@@ -614,21 +629,6 @@
     }
    ]
   },
-  "2027-02-03|vysledky|jci|": {
-   "den": "2026-12-30",
-   "veta": "Výrobce klimatizací a chlazení pro velké budovy má rekord v zakázkách. Pomáhají mu datová centra.",
-   "body": [
-    "Minule tržby vzrostly o 10 % na 7,1 miliardy dolarů. Nasmlouvanou práci má za 23 miliard, o 43 % víc než před rokem.",
-    "Za toto čtvrtletí firma čeká zisk 1,15 až 1,20 dolaru na akcii a růst tržeb o 12 až 14 %.",
-    "Rozhodne, jestli zakázek dál přibývá a jestli firma potvrdí celoroční plán."
-   ],
-   "zdroje": [
-    {
-     "n": "Johnson Controls, SEC",
-     "u": "https://www.sec.gov/Archives/edgar/data/0000833444/000083344426000101/q4exh991xq4fy26earningsrel.htm"
-    }
-   ]
-  },
   "2027-02-03|vysledky|lly|": {
    "den": "2026-12-25",
    "veta": "Léky na hubnutí a cukrovku táhnou firmu nahoru a přidává se i nová tableta.",
@@ -740,6 +740,21 @@
     {
      "n": "Amazon",
      "u": "https://www.aboutamazon.com/news/company-news/amazon-earnings-q3-2026-report"
+    }
+   ]
+  },
+  "2027-02-04|vysledky|cat|": {
+   "den": "2027-01-01",
+   "veta": "Výrobce bagrů a velkých motorů rychle roste a má rekordní množství zakázek.",
+   "body": [
+    "Minule tržby vzrostly o 17 % na 20,7 miliardy dolarů. Očištěný zisk byl 7,20 dolaru na akcii, před rokem 4,95.",
+    "Pomohlo hlavně to, že prodal víc strojů, a částečně i vyšší ceny.",
+    "Teď analytici čekají 6,59 dolaru na akcii. Důležité bude, jestli zakázek dál přibývá a co firma řekne o roce 2027."
+   ],
+   "zdroje": [
+    {
+     "n": "Caterpillar",
+     "u": "https://www.caterpillar.com/en/news/corporate-press-releases/h/3q26-results-caterpillar-inc.html"
     }
    ]
   }
