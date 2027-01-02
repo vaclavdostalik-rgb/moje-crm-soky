@@ -1,13 +1,24 @@
 {
- "updated": "2027-01-01T06:44:51+01:00",
- "den": "2027-01-01",
- "nadpis": "Amerika skončila rok poklesem, ropa skočila o 7 %",
- "shrnuti": "Americký index S&P 500 ve čtvrtek klesl o 0,9 %, už počtvrté v řadě. Za celý rok 2026 ale přidal 6,1 %. Ropa zdražila o 7 %, protože USA podle novin New York Times zvažují nové údery na Írán. Dnes je Nový rok a burzy jsou zavřené, obchoduje se zase v pondělí 4. ledna.",
+ "updated": "2027-01-02T06:45:04+01:00",
+ "den": "2027-01-02",
+ "nadpis": "USA a Izrael znovu udeřily na Írán, ropa může podražit",
+ "shrnuti": "USA a Izrael v noci na sobotu zahájily nové velké údery na Írán. Burzy jsou o víkendu zavřené, takže akcie a ropa zareagují naplno až v pondělí 4. ledna. Bitcoin se obchoduje i o víkendu a hned klesl. Podle analytiků teď záleží hlavně na tom, jak Írán odpoví a jestli bude zasažena těžba a doprava ropy.",
  "temata": [
   {
-   "n": "Ropa skočila nad 90 dolarů",
-   "co": "Brent zdražil o 7,1 % na 90,33 dolaru, za celý rok o 48 %. USA zvažují nové údery na Írán, které by mohly ukončit křehké příměří. V prosinci bylo v oblasti zasaženo 22 lodí.",
-   "dopad": "Ropným firmám to pomáhá, ExxonMobil přidal 1,2 %. Ostatním firmám i řidičům dražší ropa zvedá náklady a může držet inflaci výš.",
+   "n": "Válka s Íránem se znovu rozhořela",
+   "co": "USA a Izrael zaútočily na Teherán a další města. Írán odpověděl raketami na Izrael a podle deníku The National i útoky na sousední země. Izraelská armáda říká, že je připravená na dlouhou operaci.",
+   "dopad": "Nejistota obvykle akciím škodí. Hodnota účtu se ale přes víkend skoro nepohne, protože burzy stojí. V pondělí může být změna větší než obvykle.",
+   "smer": -1,
+   "k": [
+    "spx",
+    "ndx",
+    "etf"
+   ]
+  },
+  {
+   "n": "Ropa: čeká se další zdražení",
+   "co": "Brent ve čtvrtek před údery zdražil o 7,1 % na 90,33 dolaru. Americká ropa v sobotním náhradním obchodování přidala skoro 8 %. Jeden z analytiků čeká Brent v dalších dnech kolem 95 dolarů; nad 100 by ho mohla dostat odveta Íránu.",
+   "dopad": "Ropným firmám dražší ropa obvykle pomáhá. Řidičům a většině ostatních firem zvedá náklady a může znovu popohnat zdražování.",
    "smer": 1,
    "k": [
     "brent",
@@ -17,35 +28,33 @@
    ]
   },
   {
-   "n": "Americké akcie klesly počtvrté v řadě",
-   "co": "S&P 500 ztratil 0,9 % a klesala skoro všechna odvětví kromě energií. Agentury to spojují s dražší ropou, rostoucími úroky a slabšími výrobci čipů. Index byl v minusu i za celý prosinec, čtvrtý měsíc po sobě.",
-   "dopad": "Světový fond se naposledy obchodoval ve středu. Pokles amerických akcií ze středečního večera a ze čtvrtka se v jeho ceně může ukázat až v pondělí.",
+   "n": "Bitcoin po úderech spadl",
+   "co": "Bitcoin klesl zhruba na 46 500 dolarů. Ještě v pátek dřív stál kolem 49 600 a na Silvestra krátce přes 51 000. Ethereum ztratilo asi 3 %.",
+   "dopad": "Kryptoměny reagovaly jako jedny z prvních, protože se obchodují pořád. Kdo je drží, má teď méně. Účet strategie v nich podle posledních dat žádné peníze nemá.",
    "smer": -1,
    "k": [
-    "spx",
-    "ndx",
-    "dji",
-    "etf"
+    "btc",
+    "eth",
+    "sol"
    ]
   },
   {
-   "n": "Technologie na účtu ztrácely",
-   "co": "Broadcom klesl o 1,7 %, Microsoft o 1,1 %, Amazon o 0,7 % a Meta o 0,3 %. AMD ztratilo 1,4 % a Nvidia 1,3 %. Zákon, který má Číně omezit přístup k pokročilým čipům, může začít platit už dnes.",
-   "dopad": "Tyto poklesy ubraly z hodnoty účtu, nejvíc v procentech Broadcom. Brokeři akcie, které účet drží, dál většinou radí koupit.",
+   "n": "Akcie šly do víkendu už oslabené",
+   "co": "Americký index S&P 500 ve čtvrtek klesl o 0,9 %, už počtvrté v řadě. Broadcom ztratil 1,7 %, Microsoft 1,1 % a Amazon 0,7 %. Za celý rok 2026 index přesto přidal 6,1 %.",
+   "dopad": "Světový fond se naposledy obchodoval ve středu, čtvrteční pokles v jeho ceně ještě není. V pondělí se v ní může sejít čtvrtek i reakce na údery.",
    "smer": -1,
    "k": [
+    "spx",
+    "etf",
     "avgo",
     "msft",
-    "amzn",
-    "meta",
-    "amd",
-    "nvda"
+    "amzn"
    ]
   },
   {
-   "n": "Americký stát si půjčuje stále dráž",
-   "co": "Americký stát si na deset let půjčuje za 5,21 % ročně, na konci roku nejvíc od roku 1999. Americká centrální banka letos počítá s dalšími dvěma až třemi zvýšeními úroků.",
-   "dopad": "Když bezpečné dluhopisy vynášejí víc, akcie obvykle hůř lákají kupce. Firmám i lidem se zároveň prodražují půjčky.",
+   "n": "Dražší ropa může držet úroky vysoko",
+   "co": "Americký stát si na deset let půjčuje asi za 5,2 % ročně, na konci roku nejvíc od roku 1999. Americká centrální banka letos počítá s dalšími dvěma až třemi zvýšeními úroků.",
+   "dopad": "Když ropa zůstane drahá, mohou úroky zůstat vysoko déle. Půjčky pak zůstanou drahé a akcie obvykle hůř lákají kupce.",
    "smer": -1,
    "k": [
     "spx",
@@ -54,19 +63,10 @@
    ]
   },
   {
-   "n": "Měď zdražila o 10 % kvůli clu",
-   "co": "USA od dneška vybírají 15% clo na dovoz čisté mědi, od roku 2028 to má být 30 %. Cena mědi na americké burze kvůli tomu vyskočila o 10 %.",
-   "dopad": "Těžařům v USA to pomáhá. Firmám, které měď kupují, třeba na kabely a stavby, to zvedá náklady.",
-   "smer": 1,
-   "k": [
-    "copper"
-   ]
-  },
-  {
-   "n": "Česko: hypotéky letos asi moc nezlevní",
-   "co": "Panel České bankovní asociace čeká, že sazba ČNB bude i na konci roku 2027 na dnešních 4 % a hypotéky zůstanou nad 5 %. Koruna se na konci roku skoro nehnula: euro stojí 24,50 Kč a dolar 23,16 Kč.",
-   "dopad": "Komu letos končí stará nízká sazba, měl by počítat s vyšší splátkou. Mírně dražší dolar trochu zmenšil ztrátu amerických akcií v korunách.",
-   "smer": 0,
+   "n": "Česko: letos skončí levné hypotéky za miliardy",
+   "co": "Podle květnového odhadu ČNB letos skončí pevná sazba u hypoték, na kterých zbývá splatit asi 530 miliard korun. Sazba ČNB je 4 % a hypotéky mají podle panelu bankovní asociace zůstat nad 5 %. Euro stojí 24,50 Kč, dolar 23,16 Kč.",
+   "dopad": "Příklad: u dluhu 3 miliony na 20 let vzroste měsíční splátka z asi 15 900 na 21 500 Kč, když se sazba zvedne z 2,5 na 6 %. Dražší ropa může časem zvednout i ceny u českých pump.",
+   "smer": -1,
    "k": [
     "kb",
     "moneta",
@@ -77,7 +77,7 @@
  "scenare": [
   {
    "n": "Pomalý růst s výkyvy",
-   "p": 55,
+   "p": 50,
    "co": "Zisky firem rostou, úroky přestanou stoupat během roku. Podle ankety Reuters čekají odborníci index S&P 500 na konci roku 2027 v průměru kolem 8 416 bodů, teď má 7 266."
   },
   {
@@ -87,8 +87,8 @@
   },
   {
    "n": "Větší pokles",
-   "p": 20,
-   "co": "Úroky vystoupají výš, konflikt s Íránem dál zdraží ropu, nebo ochladne nadšení z umělé inteligence. Goldman Sachs dává recesi v USA do roka 20% šanci."
+   "p": 25,
+   "co": "Obnovená válka s Íránem dál zdraží ropu, úroky kvůli tomu vystoupí výš, nebo ochladne nadšení z umělé inteligence. Po víkendových úderech je tahle možnost o něco pravděpodobnější než včera."
   }
  ],
  "scenareZdroje": "Pravděpodobnosti jsou odhad Claudea, ne jistota ani údaj od bank.",
@@ -132,6 +132,11 @@
  ],
  "sledovat": [
   {
+   "d": "2027-01-04",
+   "n": "Burzy poprvé zareagují na údery",
+   "co": "Ukáže se, jak moc podraží ropa a co to udělá s akciemi. Vyjdou i čísla o náladě v průmyslu."
+  },
+  {
    "d": "2027-01-06",
    "n": "Inflace v eurozóně",
    "co": "Vyšší číslo znamená dražší peníze i v Evropě."
@@ -140,11 +145,6 @@
    "d": "2027-01-08",
    "n": "Nová pracovní místa v USA",
    "co": "Silná čísla by podpořila další zvyšování úroků, slabá by ho mohla zbrzdit."
-  },
-  {
-   "d": "2027-01-14",
-   "n": "Výsledky banky JPMorgan",
-   "co": "První z velkých firem ukáže, jak se jí v USA dařilo na konci roku."
   },
   {
    "d": "2027-01-27",
@@ -567,12 +567,12 @@
    "prod": null,
    "verdikt": "spis koupit",
    "cil": 83.76,
-   "cena": 70.56,
+   "cena": 73.14,
    "mena": "CHF",
-   "den": "2026-12-18",
+   "den": "2026-12-23",
    "zdroj": {
     "n": "MarketScreener",
-    "u": "https://www.marketscreener.com/quote/stock/HOLCIM-LTD-2956274/consensus/"
+    "u": "https://in.marketscreener.com/quote/stock/HOLCIM-LTD-2956274/consensus/"
    }
   },
   "sie": {
@@ -622,13 +622,13 @@
    "drz": null,
    "prod": null,
    "verdikt": "spis koupit",
-   "cil": 21.07,
-   "cena": 19.61,
+   "cil": 21.17,
+   "cena": 19.38,
    "mena": "EUR",
-   "den": "2026-12-10",
+   "den": "2026-12-30",
    "zdroj": {
     "n": "MarketScreener",
-    "u": "https://www.marketscreener.com/quote/stock/EON-SE-3818998/consensus/"
+    "u": "https://in.marketscreener.com/quote/stock/EON-SE-3818998/consensus/"
    }
   },
   "rwe": {
@@ -691,13 +691,13 @@
    "drz": null,
    "prod": null,
    "verdikt": "koupit",
-   "cil": 82.44,
-   "cena": 82.3,
+   "cil": 93.04,
+   "cena": 87.2,
    "mena": "EUR",
-   "den": "2026-12-18",
+   "den": "2026-12-23",
    "zdroj": {
     "n": "MarketScreener",
-    "u": "https://www.marketscreener.com/quote/stock/VIENNA-INSURANCE-GROUP-AG-6491671/consensus/"
+    "u": "https://in.marketscreener.com/quote/stock/VIENNA-INSURANCE-GROUP-AG-6491671/consensus/"
    }
   },
   "brk": {
@@ -740,32 +740,54 @@
     "n": "MarketScreener",
     "u": "https://www.marketscreener.com/quote/stock/GEBERIT-AG-598981/consensus/"
    }
+  },
+  "kofola": {
+   "kup": null,
+   "drz": null,
+   "prod": null,
+   "verdikt": "spis koupit",
+   "cil": 504.0,
+   "cena": 503.0,
+   "mena": "CZK",
+   "den": "2026-12-30",
+   "zdroj": {
+    "n": "MarketScreener",
+    "u": "https://in.marketscreener.com/quote/stock/KOFOLA-CESKOSLOVENSKO-26652298/consensus/"
+   }
   }
  },
  "zdroje": [
   {
-   "n": "StockTitan: americké burzy, ropa a měď 31. 12.",
-   "u": "https://www.stocktitan.net/articles/stock-market-today-live-december-31-2026"
+   "n": "The National: údery na Írán a výhled ropy 2. 1.",
+   "u": "https://thenationalnews.com/business/energy/2027/01/02/oil-prices-expected-to-surge-further-after-latest-strikes-on-iran"
   },
   {
-   "n": "Yahoo Finance: poslední obchodní den roku 2026",
+   "n": "Reuters přes Investing.com: ropa po nových útocích",
+   "u": "https://za.investing.com/news/commodities-news/renewed-attacks-on-iran-put-fresh-upward-pressure-on-oil-prices-4648591"
+  },
+  {
+   "n": "Axios: USA a Izrael obnovily boje s Íránem",
+   "u": "https://www.axios.com/2027/01/01/us-strikes-iran-major-combat"
+  },
+  {
+   "n": "GNcrypto: bitcoin po úderech na Írán",
+   "u": "https://www.gncrypto.news/news/bitcoin-slides-46500-us-israeli-strikes-iran/"
+  },
+  {
+   "n": "ESTAV.cz: končící sazby hypoték v roce 2027 (sponzorovaný článek)",
+   "u": "https://www.estav.cz/cz/15210.v-roce-2027-konci-fixace-hypotek-za-530-miliard-korun-rodinam-s-levnym-uverem-muze-splatka-vzrust-o-tisice"
+  },
+  {
+   "n": "TipRanks: Eli Lilly je nejlepší tip BMO na rok 2027",
+   "u": "https://www.tipranks.com/news/the-fly/eli-lilly-named-2027-top-pick-at-bmo-capital-thefly-news"
+  },
+  {
+   "n": "TipRanks: pět tipů UBS mezi výrobci léků",
+   "u": "https://www.tipranks.com/news/ubs-names-top-5-pharma-and-biotech-stocks-to-buy-for-2027"
+  },
+  {
+   "n": "Yahoo Finance: poslední obchodní den roku 2026 (z minulého rozboru)",
    "u": "https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-31-dow-sp-500-nasdaq-final-trading-day-123612599.html"
-  },
-  {
-   "n": "Kurzy.cz: hypotéky a bydlení v roce 2027",
-   "u": "https://zpravy.kurzy.cz/885905-co-prinese-rok-2027-na-trhu-bydleni-hypoteky-zrejme-vyrazne-nezlevni-ceny-nemovitosti-dal-porostou/"
-  },
-  {
-   "n": "Tomáš Kopa: prosincové rozhodnutí ČNB a hypotéky",
-   "u": "https://tomaskopa.cz/blog/cnb-prosincove-rozhodnuti-hypoteky-2027/"
-  },
-  {
-   "n": "Journalarta: odhady pro S&P 500 (z minulého rozboru)",
-   "u": "https://journalarta.com/en/2026/12/21/wall-street-strategists-trim-sp-500-forecasts-after-fed-hikes-but-still-see-a-13-gain-in-2027/"
-  },
-  {
-   "n": "Money.it: nejlepší tipy bank na rok 2027 (z minulého rozboru)",
-   "u": "https://en.money.it/Analysts-top-stock-picks-for-2027-across-seven-sectors"
   }
  ],
  "tipy": {
@@ -842,6 +864,10 @@
   "asml": [
    "Bank of America",
    "Wells Fargo"
+  ],
+  "lly": [
+   "BMO Capital",
+   "UBS"
   ]
  }
 }
